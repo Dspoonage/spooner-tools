@@ -128,6 +128,8 @@
   .check span{flex:1;font-weight:500}
   .check .open{border:0;background:none;color:var(--moss);font-size:.8rem;font-weight:600}
 
+  .acct{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
+  .acct.ok{color:var(--moss);font-weight:600}
   footer.credits{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
   footer.credits a{color:var(--moss)}
   .basemap{filter:sepia(.18) saturate(1.1)}
@@ -236,7 +238,7 @@
       </div>
       <div class="progress" style="margin-top:12px"><i id="listBar" style="width:0"></i></div>
       <div id="listGroups"></div>
-      <p class="mapnote">Your list is saved in this browser only.</p>
+      <div class="acct" id="acct"><span id="acctText">Your list is saved in this browser only.</span> <button class="btn primary" id="acctLogin" hidden>Log in to save it to your account</button></div>
     </div>
   </section>
 
@@ -419,7 +421,34 @@ $("#geo").onclick=function(){
 };
 
 /* ---------- tick list ---------- */
-function toggleSeen(id){if(seen[id])delete seen[id];else seen[id]=new Date().toISOString().slice(0,10);store.set("sp-birds-seen",seen);updateTickCount();buildList()}
+function toggleSeen(id){if(seen[id])delete seen[id];else seen[id]=new Date().toISOString().slice(0,10);store.set("sp-birds-seen",seen);updateTickCount();buildList();if(host.loggedIn)post({type:"save",seen:seen})}
+
+/* ---------- Wix members: talks to the page code around this embed ---------- */
+var inFrame=window.parent!==window, host={loggedIn:null,answered:false};
+function post(m){if(!inFrame)return;m.source="sp-birds";try{window.parent.postMessage(m,"*")}catch(e){}}
+function cleanSeen(o){var r={};if(!o||typeof o!=="object")return r;Object.keys(o).forEach(function(k){if(byId[k]&&/^\d{4}-\d{2}-\d{2}$/.test(String(o[k])))r[k]=String(o[k])});return r}
+function setAcct(){
+  var box=$("#acct"),t=$("#acctText"),btn=$("#acctLogin");
+  box.className="acct"+(host.loggedIn?" ok":""); btn.hidden=!(inFrame&&host.loggedIn===false);
+  t.textContent=host.loggedIn?"✓ Your tick list is saved to your Spooner Photography account"+(host.name?" ("+host.name+")":"")+"."
+    :host.loggedIn===false?"Your list is saved in this browser only.":"Your list is saved in this browser only.";
+}
+$("#acctLogin").onclick=function(){post({type:"login"})};
+window.addEventListener("message",function(e){
+  var d=e.data; if(!d||typeof d!=="object"||d.source!=="sp-birds-host")return;
+  if(d.type==="member"){
+    host.answered=true; host.name=typeof d.name==="string"?d.name.slice(0,40):"";
+    if(d.mode==="mybirds"&&!host.modeSet){host.modeSet=true;$("h1").textContent="My birds";showView("list")}
+    if(d.loggedIn){
+      var server=cleanSeen(d.seen), extra=false;
+      Object.keys(seen).forEach(function(k){if(!byId[k])return;if(!server[k]){server[k]=seen[k];extra=true}else if(seen[k]<server[k])server[k]=seen[k]});
+      seen=server; host.loggedIn=true; store.set("sp-birds-seen",seen);
+      if(extra)post({type:"save",seen:seen});
+    }else host.loggedIn=false;
+    updateTickCount(); buildList(); render(); if(current)setTickBtn(); setAcct();
+  }
+});
+function hello(n){if(!inFrame||host.answered||n>20)return;post({type:"ready"});setTimeout(function(){hello(n+1)},1000)}
 function updateTickCount(){$("#tickCount").textContent=Object.keys(seen).filter(function(k){return byId[k]}).length}
 function buildList(){
   var f=$("#listFilter").value, n=Object.keys(seen).filter(function(k){return byId[k]}).length;
@@ -505,8 +534,9 @@ function showView(v){
 }
 document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){if(t.dataset.view==="quiz")quiz=null;showView(t.dataset.view)}});
 
-if(BIRDS)start(BIRDS);
-else fetch(IMG+"birds.json").then(function(r){return r.json()}).then(start).catch(function(){$("#grid").innerHTML='<p class="empty">Sorry, the bird guide couldn\'t load. Please refresh the page.</p>'});
+setAcct();
+if(BIRDS){start(BIRDS);hello(0)}
+else fetch(IMG+"birds.json").then(function(r){return r.json()}).then(function(d){start(d);hello(0)}).catch(function(){$("#grid").innerHTML='<p class="empty">Sorry, the bird guide couldn\'t load. Please refresh the page.</p>'});
 })();
 </script>
 </body>
