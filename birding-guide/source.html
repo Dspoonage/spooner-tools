@@ -1,0 +1,504 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>British Birding Guide – Spooner Photography</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<style>
+  :root{--paper:#f7f3ea;--card:#fffdf8;--ink:#2b2a26;--muted:#6f6a5f;--line:#e5ddcc;--moss:#3f6b4f;--moss-2:#e4ece3;--rust:#b5562d;--chip:#efe9dc;
+        --red:#c0392b;--amber:#d99a00;--green:#3a8a4f;--grey:#8b877d;--radius:14px;--shadow:0 1px 2px rgba(60,50,30,.06),0 6px 18px rgba(60,50,30,.07)}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--paper);color:var(--ink);font:15px/1.5 Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  h1,h2,h3,.serif{font-family:Fraunces,Georgia,"Times New Roman",serif;font-weight:650;letter-spacing:-.01em}
+  button,input,select{font:inherit;color:inherit}
+  button{cursor:pointer}
+  .app{max-width:1120px;margin:0 auto;padding:18px 16px 28px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  h1{font-size:1.9rem;margin:0;line-height:1.1}
+  .sub{margin:4px 0 0;color:var(--muted);max-width:60ch;font-size:.92rem}
+  .tabs{display:flex;gap:6px;background:var(--chip);padding:4px;border-radius:999px}
+  .tab{border:0;background:transparent;padding:8px 14px;border-radius:999px;font-weight:600;font-size:.88rem;color:var(--muted)}
+  .tab[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:var(--shadow)}
+  .tab .n{display:inline-block;min-width:1.6em;padding:0 .4em;margin-left:4px;border-radius:999px;background:var(--moss);color:#fff;font-size:.75rem}
+  .view[hidden]{display:none!important}
+
+  /* toolbar */
+  .toolbar{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:12px;display:grid;gap:10px;box-shadow:var(--shadow)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .search{flex:1 1 240px;position:relative}
+  .search input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--line);border-radius:10px;background:var(--paper)}
+  .search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);opacity:.5}
+  select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);min-width:0}
+  .swatches{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .swatches .lab{font-size:.8rem;color:var(--muted);margin-right:2px}
+  .sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);outline:1px solid var(--line);padding:0}
+  .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+  .linkbtn{border:0;background:none;color:var(--moss);font-weight:600;font-size:.85rem;padding:4px}
+  .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:14px 2px 10px}
+
+  /* grid */
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:12px}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;text-align:left;padding:0;box-shadow:var(--shadow);transition:transform .15s,box-shadow .15s;display:flex;flex-direction:column}
+  .card:hover{transform:translateY(-2px);box-shadow:0 2px 4px rgba(60,50,30,.08),0 12px 24px rgba(60,50,30,.1)}
+  .card img{width:100%;aspect-ratio:1;object-fit:cover;display:block;background:#f3eee2}
+  .card .body{padding:8px 10px 10px}
+  .card .nm{font-family:Fraunces,Georgia,serif;font-weight:650;font-size:1.02rem;line-height:1.2}
+  .card .sci{font-style:italic;color:var(--muted);font-size:.78rem}
+  .card .tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .pill{font-size:.7rem;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--chip);color:var(--muted);white-space:nowrap}
+  .pill.red{background:#f8e1de;color:var(--red)}.pill.amber{background:#fbefcf;color:#9a6d00}.pill.green{background:#e0f0e3;color:var(--green)}.pill.na{background:var(--chip);color:var(--grey)}
+  .pill.seen{background:var(--moss);color:#fff}
+  .card .seenmark{position:absolute;top:8px;right:8px;width:26px;height:26px;border-radius:50%;background:var(--moss);color:#fff;display:grid;place-items:center;font-size:.85rem;box-shadow:var(--shadow)}
+  .empty{padding:40px;text-align:center;color:var(--muted)}
+
+  /* detail */
+  .detail{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
+  .dnav{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid var(--line);gap:8px}
+  .btn{border:1px solid var(--line);background:var(--card);border-radius:10px;padding:8px 12px;font-weight:600;font-size:.86rem}
+  .btn.primary{background:var(--moss);border-color:var(--moss);color:#fff}
+  .btn.on{background:var(--moss);border-color:var(--moss);color:#fff}
+  .dmain{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:0}
+  .dimg{background:#f7f3ea;display:flex;align-items:center;justify-content:center}
+  .dimg img{width:100%;max-width:520px;aspect-ratio:1;object-fit:contain;display:block}
+  .dtext{padding:18px 20px 20px}
+  .dtext h2{font-size:2rem;margin:0;line-height:1.1}
+  .dtext .sci{font-style:italic;color:var(--muted);margin-top:2px}
+  .dtext .tags{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 14px}
+  .dtext .tags .pill{font-size:.76rem;padding:3px 9px}
+  .dtext h3{font-size:1.05rem;margin:16px 0 4px}
+  .dtext p{margin:0}
+  .notes{margin-top:16px;background:var(--moss-2);border-radius:12px;padding:12px 14px}
+  .notes h3{margin:0 0 8px;font-size:1rem;display:flex;gap:6px;align-items:center}
+  .notes dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;margin:0 0 8px;font-size:.9rem}
+  .notes dt{color:var(--muted)}.notes dd{margin:0;font-weight:600}
+  .mapwrap{border-top:1px solid var(--line);padding:16px 20px 20px}
+  .maphead{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .maphead h3{margin:0;font-size:1.15rem}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+  .seg button{border:0;background:var(--card);padding:7px 12px;font-weight:600;font-size:.84rem;color:var(--muted)}
+  .seg button[aria-pressed=true]{background:var(--moss);color:#fff}
+  #map{height:420px;border-radius:12px;border:1px solid var(--line);background:#e9e5da;z-index:0}
+  .mapnote{font-size:.8rem;color:var(--muted);margin-top:8px}
+  .mapnote a{color:var(--moss)}
+  .near{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+  .near input{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--paper);width:150px;text-transform:uppercase}
+  .nearlist{margin:10px 0 0;padding:0;list-style:none;display:grid;gap:6px}
+  .nearlist li{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:.88rem;display:flex;justify-content:space-between;gap:10px}
+  .nearlist .d{font-weight:700;color:var(--moss);white-space:nowrap}
+
+  /* quiz */
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;max-width:760px;margin:0 auto}
+  .panel h2{margin:0 0 6px;font-size:1.6rem}
+  .choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:14px 0}
+  .opt{border:1px solid var(--line);background:var(--paper);border-radius:12px;padding:10px 12px;text-align:left;font-weight:600}
+  .opt:hover{border-color:var(--moss)}
+  .opt.good{background:#e0f0e3;border-color:var(--green);color:#215a30}
+  .opt.bad{background:#f8e1de;border-color:var(--red);color:#7e241b}
+  .qimg{width:100%;max-width:380px;aspect-ratio:1;object-fit:contain;display:block;margin:6px auto;background:var(--paper);border-radius:12px}
+  .imgchoices{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:14px 0}
+  .imgopt{border:2px solid var(--line);background:var(--paper);border-radius:12px;padding:0;overflow:hidden}
+  .imgopt img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+  .imgopt.good{border-color:var(--green)}.imgopt.bad{border-color:var(--red);opacity:.7}
+  .progress{height:8px;background:var(--chip);border-radius:99px;overflow:hidden}
+  .progress i{display:block;height:100%;background:var(--moss);border-radius:99px;transition:width .3s}
+  .qtop{display:flex;justify-content:space-between;color:var(--muted);font-size:.85rem;margin-bottom:6px}
+  .feedback{min-height:1.5em;font-weight:600;margin-bottom:8px}
+  .score{font-family:Fraunces,Georgia,serif;font-size:3rem;font-weight:650;margin:6px 0}
+  .optrow{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+
+  /* list */
+  .listhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+  .group{margin-top:16px}
+  .group h3{margin:0 0 6px;font-size:1.05rem}
+  .checks{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px}
+  .check{display:flex;align-items:center;gap:10px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:6px 8px}
+  .check img{width:38px;height:38px;border-radius:8px;object-fit:cover}
+  .check input{width:18px;height:18px;accent-color:var(--moss)}
+  .check span{flex:1;font-weight:500}
+  .check .open{border:0;background:none;color:var(--moss);font-size:.8rem;font-weight:600}
+
+  footer.credits{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
+  footer.credits a{color:var(--moss)}
+  .leaflet-popup-content{font:13px/1.4 Inter,system-ui,sans-serif}
+
+  @media (max-width:760px){
+    h1{font-size:1.5rem}
+    .dmain{grid-template-columns:1fr}
+    .dimg img{max-width:360px}
+    .dtext h2{font-size:1.6rem}
+    #map{height:340px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="top">
+    <div>
+      <h1>British Birding Guide</h1>
+      <p class="sub">Identify over 100 British birds, see where each was reported in the last fortnight, and pick up tips for photographing them.</p>
+    </div>
+    <nav class="tabs" role="tablist">
+      <button class="tab" role="tab" data-view="birds" aria-selected="true">Birds</button>
+      <button class="tab" role="tab" data-view="quiz" aria-selected="false">Quiz</button>
+      <button class="tab" role="tab" data-view="list" aria-selected="false">My tick list <span class="n" id="tickCount">0</span></button>
+    </nav>
+  </header>
+
+  <!-- BIRDS -->
+  <section class="view" id="view-birds">
+    <div id="browse">
+      <div class="toolbar">
+        <div class="row">
+          <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input id="q" type="search" placeholder="Search by name, e.g. robin, owl, Turdus…" aria-label="Search birds"></label>
+          <select id="fHab" aria-label="Habitat"><option value="">All habitats</option><option value="garden">Garden</option><option value="town">Town &amp; park</option><option value="woodland">Woodland</option><option value="farmland">Farmland</option><option value="wetland">Wetland &amp; rivers</option><option value="coast">Coast &amp; sea</option><option value="upland">Moor &amp; mountain</option></select>
+          <select id="fSeason" aria-label="When"><option value="">Any time of year</option><option value="resident">All year (resident)</option><option value="summer">Summer visitor</option><option value="winter">Winter visitor</option><option value="now">Reported this fortnight</option></select>
+          <select id="fSize" aria-label="Size"><option value="">Any size</option><option value="s">Tiny (under 15cm)</option><option value="m">Small (15–24cm)</option><option value="l">Medium (25–44cm)</option><option value="xl">Large (45cm+)</option></select>
+          <select id="fStatus" aria-label="Conservation status"><option value="">Any status</option><option value="Red">Red list</option><option value="Amber">Amber list</option><option value="Green">Green list</option></select>
+          <select id="sort" aria-label="Sort"><option value="az">A–Z</option><option value="group">By family</option><option value="recent">Most reported</option><option value="small">Smallest first</option><option value="large">Largest first</option></select>
+        </div>
+        <div class="row" style="justify-content:space-between">
+          <div class="swatches" id="swatches"><span class="lab">Colours:</span></div>
+          <button class="linkbtn" id="reset">Reset filters</button>
+        </div>
+      </div>
+      <div class="meta"><span id="count"></span><span id="updated">Loading recent sightings…</span></div>
+      <div class="grid" id="grid"></div>
+    </div>
+
+    <div id="detailView" hidden>
+      <article class="detail">
+        <div class="dnav">
+          <button class="btn" id="back">← All birds</button>
+          <div class="row"><button class="btn" id="prev" aria-label="Previous bird">‹ Prev</button><button class="btn" id="next" aria-label="Next bird">Next ›</button></div>
+        </div>
+        <div class="dmain">
+          <div class="dimg"><img id="dImg" alt=""></div>
+          <div class="dtext">
+            <h2 id="dName"></h2>
+            <div class="sci" id="dSci"></div>
+            <div class="tags" id="dTags"></div>
+            <button class="btn" id="dTick"></button>
+            <h3>How to identify</h3><p id="dId"></p>
+            <h3>Where &amp; when</h3><p id="dWhere"></p>
+            <div class="notes">
+              <h3>📷 Photographer's notes</h3>
+              <dl><dt>Best months</dt><dd id="dMonths"></dd><dt>Lens</dt><dd id="dLens"></dd><dt>Starting settings</dt><dd id="dSettings"></dd></dl>
+              <p id="dTip"></p>
+            </div>
+          </div>
+        </div>
+        <div class="mapwrap">
+          <div class="maphead">
+            <h3 id="mapTitle">Where it's been seen</h3>
+            <div class="seg" role="group" aria-label="Map layer">
+              <button id="layRecent" aria-pressed="true">Recent sightings</button>
+              <button id="layDist" aria-pressed="false">UK distribution</button>
+            </div>
+          </div>
+          <div id="map"></div>
+          <div class="mapnote" id="mapNote"></div>
+          <div class="near">
+            <input id="pc" placeholder="Postcode" aria-label="Your postcode" maxlength="8">
+            <button class="btn" id="pcGo">Nearest sightings</button>
+            <button class="btn" id="geo">Use my location</button>
+          </div>
+          <ul class="nearlist" id="nearList"></ul>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="view" id="view-quiz" hidden>
+    <div class="panel" id="quizPanel"></div>
+  </section>
+
+  <!-- LIST -->
+  <section class="view" id="view-list" hidden>
+    <div class="panel" style="max-width:none">
+      <div class="listhead">
+        <div><h2>My tick list</h2><div class="sub" id="listSub"></div></div>
+        <div class="row"><select id="listFilter" aria-label="Show"><option value="all">Show all</option><option value="seen">Seen</option><option value="unseen">Still to see</option></select><button class="btn" id="clearList">Clear list</button></div>
+      </div>
+      <div class="progress" style="margin-top:12px"><i id="listBar" style="width:0"></i></div>
+      <div id="listGroups"></div>
+      <p class="mapnote">Your list is saved in this browser only.</p>
+    </div>
+  </section>
+
+  <footer class="credits">
+    Recent sightings: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a> (Cornell Lab of Ornithology), reports from the last 14 days, updated every 6 hours. Some sensitive species' locations are hidden by eBird.
+    UK distribution: <a href="https://nbnatlas.org" target="_blank" rel="noopener">NBN Atlas</a> and its data partners.
+    Conservation status: UK Birds of Conservation Concern 5 (2021, seabirds updated 2024).
+    Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>.
+    Illustrations and photography notes © Spooner Photography.
+  </footer>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+(function(){
+"use strict";
+var IMG = /*IMGBASE*/"";            // folder holding birds/*.webp
+var SIGHTINGS_URL = /*SIGHTINGS*/"sightings.json";
+var BIRDS = /*BIRDS*/null;
+var NBN_WMS = "https://records-ws.nbnatlas.org/ogc/wms/reflect";
+
+var $ = function(s){return document.querySelector(s)};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]})}
+function img(id,sm){return IMG+"birds/"+id+(sm?"-sm":"")+".webp"}
+var store={get:function(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set:function(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+var birds=[], byId={}, sightings=null, seen=store.get("sp-birds-seen",{});
+var COLOURS={black:"#222",white:"#fff",grey:"#9a9a98",brown:"#8a5a35",buff:"#d9bf8c",red:"#c8352b",orange:"#e8862e",yellow:"#f2cf2c",green:"#5d8f3a",blue:"#2f6db5",pink:"#e7a2a6",chestnut:"#8e3b1f"};
+var colourAlias={olive:"green",gold:"yellow",copper:"chestnut",cream:"buff",purple:"blue"};
+var activeColours={};
+
+function sizeClass(cm){return cm<15?"s":cm<25?"m":cm<45?"l":"xl"}
+function statusPill(s){var c=s==="Red"?"red":s==="Amber"?"amber":s==="Green"?"green":"na";return '<span class="pill '+c+'">'+(s==="Not assessed"?"Introduced":esc(s)+" list")+'</span>'}
+var seasonName={resident:"All year",summer:"Summer visitor",winter:"Winter visitor",passage:"Passage migrant"};
+function reports(id){return sightings&&sightings.birds[id]?sightings.birds[id].n:0}
+
+/* ---------- load ---------- */
+function start(data){
+  birds=data.birds.slice();
+  birds.forEach(function(b){byId[b.id]=b;b.colours=b.colours.map(function(c){return colourAlias[c]||c})});
+  buildSwatches(); render(); updateTickCount(); buildList();
+  var hour=Math.floor(Date.now()/36e5);
+  fetch(SIGHTINGS_URL+(SIGHTINGS_URL.indexOf("?")<0?"?":"&")+"h="+hour).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(s){
+    sightings=s; $("#updated").textContent="Sightings updated "+ago(s.updated)+" · eBird, last "+s.days+" days"; render(); if(current)showMap();
+  }).catch(function(){ $("#updated").textContent="Recent sightings aren't available right now."; });
+}
+function ago(iso){var t=Date.parse(iso.replace("Z",":00Z"));if(isNaN(t))return "recently";var m=Math.round((Date.now()-t)/6e4);if(m<60)return m+" min ago";var h=Math.round(m/60);if(h<48)return h+" hour"+(h==1?"":"s")+" ago";return Math.round(h/24)+" days ago"}
+
+/* ---------- browse ---------- */
+function buildSwatches(){
+  var w=$("#swatches");
+  Object.keys(COLOURS).forEach(function(c){
+    var b=document.createElement("button");b.className="sw";b.style.background=COLOURS[c];b.title=c;b.setAttribute("aria-label",c);b.setAttribute("aria-pressed","false");
+    b.onclick=function(){activeColours[c]=!activeColours[c];b.setAttribute("aria-pressed",activeColours[c]?"true":"false");render()};
+    w.appendChild(b);
+  });
+}
+function filtered(){
+  var q=$("#q").value.trim().toLowerCase(),hab=$("#fHab").value,sea=$("#fSeason").value,sz=$("#fSize").value,st=$("#fStatus").value;
+  var cols=Object.keys(activeColours).filter(function(k){return activeColours[k]});
+  var list=birds.filter(function(b){
+    if(q&&(b.name+" "+b.sci+" "+b.group).toLowerCase().indexOf(q)<0)return false;
+    if(hab&&b.habitats.indexOf(hab)<0)return false;
+    if(sea==="now"){if(!reports(b.id))return false}else if(sea&&b.season!==sea)return false;
+    if(sz&&sizeClass(b.cm)!==sz)return false;
+    if(st&&b.status!==st)return false;
+    for(var i=0;i<cols.length;i++)if(b.colours.indexOf(cols[i])<0)return false;
+    return true;
+  });
+  var s=$("#sort").value;
+  list.sort(function(a,b){
+    if(s==="recent")return reports(b.id)-reports(a.id)||a.name.localeCompare(b.name);
+    if(s==="small")return a.cm-b.cm; if(s==="large")return b.cm-a.cm;
+    if(s==="group")return a.group.localeCompare(b.group)||a.name.localeCompare(b.name);
+    return a.name.localeCompare(b.name);
+  });
+  return list;
+}
+var shown=[];
+function render(){
+  shown=filtered();
+  $("#count").textContent=shown.length+" of "+birds.length+" birds";
+  var g=$("#grid");
+  if(!shown.length){g.innerHTML='<div class="empty" style="grid-column:1/-1">No birds match those filters. <button class="linkbtn" onclick="document.getElementById(\'reset\').click()">Reset filters</button></div>';return}
+  g.innerHTML=shown.map(function(b){
+    var n=reports(b.id);
+    return '<button class="card" data-id="'+b.id+'">'+(seen[b.id]?'<span class="seenmark" title="On your list">✓</span>':'')+
+      '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
+      '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status)+
+      '<span class="pill">'+esc(seasonName[b.season]||b.season)+'</span>'+(sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"none recent")+'</span>':'')+'</div></div></button>';
+  }).join("");
+}
+$("#grid").addEventListener("click",function(e){var c=e.target.closest(".card");if(c)openBird(c.getAttribute("data-id"))});
+["#q","#fHab","#fSeason","#fSize","#fStatus","#sort"].forEach(function(s){$(s).addEventListener(s==="#q"?"input":"change",render)});
+$("#reset").onclick=function(){$("#q").value="";["#fHab","#fSeason","#fSize","#fStatus"].forEach(function(s){$(s).value=""});$("#sort").value="az";activeColours={};document.querySelectorAll(".sw").forEach(function(b){b.setAttribute("aria-pressed","false")});render()};
+
+/* ---------- detail ---------- */
+var current=null, map=null, recentLayer=null, distLayer=null, layerMode="recent", userMark=null;
+function openBird(id){
+  var b=byId[id]; if(!b)return; current=b;
+  $("#browse").hidden=true; $("#detailView").hidden=false;
+  $("#dImg").src=img(b.id); $("#dImg").alt=b.name+" – field guide illustration";
+  $("#dName").textContent=b.name; $("#dSci").textContent=b.sci;
+  $("#dTags").innerHTML=statusPill(b.status)+'<span class="pill">'+esc(seasonName[b.season])+'</span><span class="pill">'+b.cm+' cm</span><span class="pill">'+esc(b.group)+'</span>'+
+    b.habitats.map(function(h){return '<span class="pill">'+esc($("#fHab").querySelector('option[value="'+h+'"]').textContent)+'</span>'}).join("");
+  $("#dId").textContent=b.idtext; $("#dWhere").textContent=b.where;
+  $("#dMonths").textContent=b.photo.months; $("#dLens").textContent=b.photo.lens; $("#dSettings").textContent=b.photo.settings; $("#dTip").textContent=b.photo.tip;
+  setTickBtn(); $("#nearList").innerHTML="";
+  $("#mapTitle").textContent="Where to see a "+b.name;
+  window.scrollTo({top:0,behavior:"smooth"});
+  setTimeout(showMap,30);
+}
+function setTickBtn(){var on=!!seen[current.id];var t=$("#dTick");t.className="btn"+(on?" on":"");t.textContent=on?"✓ On my tick list":"+ I've seen this bird"}
+$("#dTick").onclick=function(){toggleSeen(current.id);setTickBtn()};
+$("#back").onclick=function(){$("#detailView").hidden=true;$("#browse").hidden=false;render();current=null};
+function step(d){var list=shown.length?shown:birds;var i=list.indexOf(current);if(i<0)i=0;openBird(list[(i+d+list.length)%list.length].id)}
+$("#prev").onclick=function(){step(-1)}; $("#next").onclick=function(){step(1)};
+
+function showMap(){
+  if(!current||typeof L==="undefined")return;
+  if(!map){
+    map=L.map("map",{scrollWheelZoom:false,zoomSnap:.5}).setView([54.6,-3.2],5);
+    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+  }
+  map.invalidateSize();
+  if(recentLayer){map.removeLayer(recentLayer);recentLayer=null}
+  if(distLayer){map.removeLayer(distLayer);distLayer=null}
+  var b=current, note=$("#mapNote");
+  if(layerMode==="dist"){
+    var sci=b.sci.split(" ").slice(0,2).join(" ");
+    distLayer=L.tileLayer.wms(NBN_WMS+"?q="+encodeURIComponent('taxon_name:"'+sci+'"')+"&fq="+encodeURIComponent('-occurrence_status:"absent"'),
+      {layers:"ALA:occurrences",format:"image/png",transparent:true,version:"1.1.1",ENV:"colourmode:osgrid;color:b5562d;opacity:0.6;gridres:singlegrid",attribution:'Records © <a href="https://nbnatlas.org">NBN Atlas</a>'}).addTo(map);
+    map.setView([54.6,-3.2],5);
+    note.innerHTML='Shaded squares show where '+esc(b.name)+' records are held by the <a href="https://records.nbnatlas.org/occurrences/search?q='+encodeURIComponent('taxon_name:"'+sci+'"')+'" target="_blank" rel="noopener">NBN Atlas</a> (all years). Zoom in for finer squares.';
+    return;
+  }
+  var s=sightings&&sightings.birds[b.id];
+  if(!sightings){note.textContent="Recent sightings aren't available right now. Try the UK distribution map instead.";return}
+  var pts=s?s.obs:[];
+  recentLayer=L.layerGroup(pts.map(function(o){
+    return L.circleMarker([o[0],o[1]],{radius:6,color:"#fff",weight:1.5,fillColor:"#3f6b4f",fillOpacity:.85})
+      .bindPopup('<strong>'+esc(o[4]||"Unnamed location")+'</strong><br>'+esc(fmtDate(o[2]))+(o[3]?'<br>Count: '+esc(o[3]):'')+'<br><a href="https://ebird.org/species/'+esc(s.code)+'/GB" target="_blank" rel="noopener">See on eBird</a>');
+  })).addTo(map);
+  if(pts.length){map.fitBounds(L.latLngBounds(pts.map(function(o){return [o[0],o[1]]})).pad(.15),{maxZoom:9})}else map.setView([54.6,-3.2],5);
+  note.innerHTML=pts.length
+    ? 'Showing the '+pts.length+' most recent of '+s.n+(s.n>=300?"+":"")+' locations where '+esc(b.name)+' was reported in the last '+sightings.days+' days. Data: <a href="https://ebird.org/species/'+esc(s.code)+'/GB" target="_blank" rel="noopener">eBird.org</a>, updated '+ago(sightings.updated)+'.'
+    : 'No '+esc(b.name)+' reports on eBird in the last '+sightings.days+' days'+(b.season==="summer"?" (it's a summer visitor)":b.season==="winter"?"":"")+'. Switch to <em>UK distribution</em> to see where it usually lives.';
+}
+function fmtDate(d){if(!d)return "";var t=new Date(d.replace(" ","T"));if(isNaN(t))return d;return t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(d.length>10?" "+d.slice(11):"")}
+$("#layRecent").onclick=function(){layerMode="recent";this.setAttribute("aria-pressed","true");$("#layDist").setAttribute("aria-pressed","false");showMap()};
+$("#layDist").onclick=function(){layerMode="dist";this.setAttribute("aria-pressed","true");$("#layRecent").setAttribute("aria-pressed","false");showMap()};
+
+/* nearest sightings */
+function km(a,b,c,d){var R=6371,x=(c-a)*Math.PI/180,y=(d-b)*Math.PI/180,h=Math.sin(x/2)*Math.sin(x/2)+Math.cos(a*Math.PI/180)*Math.cos(c*Math.PI/180)*Math.sin(y/2)*Math.sin(y/2);return 2*R*Math.asin(Math.sqrt(h))}
+function nearest(lat,lng,label){
+  var ul=$("#nearList"), s=sightings&&sightings.birds[current.id];
+  if(userMark)map.removeLayer(userMark);
+  userMark=L.circleMarker([lat,lng],{radius:8,color:"#b5562d",weight:3,fillColor:"#fff",fillOpacity:1}).addTo(map).bindTooltip(label||"You");
+  if(!s||!s.obs.length){ul.innerHTML='<li>No recent '+esc(current.name)+' reports to compare with.</li>';return}
+  var arr=s.obs.map(function(o){return {o:o,d:km(lat,lng,o[0],o[1])}}).sort(function(a,b){return a.d-b.d}).slice(0,5);
+  var mi=function(k){return (k*0.621371).toFixed(k<16?1:0)+" miles"};
+  ul.innerHTML=arr.map(function(x){return '<li><span>'+esc(x.o[4]||"Unnamed location")+' <span style="color:var(--muted)">· '+esc(fmtDate(x.o[2]))+'</span></span><span class="d">'+mi(x.d)+'</span></li>'}).join("");
+  if(layerMode!=="recent")$("#layRecent").click();
+  map.fitBounds(L.latLngBounds([[lat,lng]].concat(arr.map(function(x){return [x.o[0],x.o[1]]}))).pad(.25),{maxZoom:11});
+}
+function lookupPostcode(){
+  var pc=$("#pc").value.trim().replace(/\s+/g,"").toUpperCase(); if(!pc)return;
+  var full=pc.length>4, url="https://api.postcodes.io/"+(full?"postcodes/":"outcodes/")+encodeURIComponent(pc);
+  $("#nearList").innerHTML="<li>Looking up "+esc(pc)+"…</li>";
+  fetch(url).then(function(r){return r.json()}).then(function(j){
+    if(!j.result||j.result.latitude==null)throw 0; nearest(j.result.latitude,j.result.longitude,pc);
+  }).catch(function(){$("#nearList").innerHTML="<li>Couldn't find that postcode. Try the first half only, e.g. SW1A.</li>"});
+}
+$("#pcGo").onclick=lookupPostcode; $("#pc").addEventListener("keydown",function(e){if(e.key==="Enter")lookupPostcode()});
+$("#geo").onclick=function(){
+  if(!navigator.geolocation){$("#nearList").innerHTML="<li>Location isn't available here. Use your postcode instead.</li>";return}
+  navigator.geolocation.getCurrentPosition(function(p){nearest(p.coords.latitude,p.coords.longitude,"You")},function(){$("#nearList").innerHTML="<li>Location isn't available here. Use your postcode instead.</li>"},{timeout:10000});
+};
+
+/* ---------- tick list ---------- */
+function toggleSeen(id){if(seen[id])delete seen[id];else seen[id]=new Date().toISOString().slice(0,10);store.set("sp-birds-seen",seen);updateTickCount();buildList()}
+function updateTickCount(){$("#tickCount").textContent=Object.keys(seen).filter(function(k){return byId[k]}).length}
+function buildList(){
+  var f=$("#listFilter").value, n=Object.keys(seen).filter(function(k){return byId[k]}).length;
+  $("#listSub").textContent=n+" of "+birds.length+" British birds seen";
+  $("#listBar").style.width=(birds.length?100*n/birds.length:0)+"%";
+  var groups={};
+  birds.slice().sort(function(a,b){return a.name.localeCompare(b.name)}).forEach(function(b){
+    if(f==="seen"&&!seen[b.id])return; if(f==="unseen"&&seen[b.id])return;
+    (groups[b.group]=groups[b.group]||[]).push(b);
+  });
+  $("#listGroups").innerHTML=Object.keys(groups).sort().map(function(g){
+    return '<div class="group"><h3>'+esc(g)+'</h3><div class="checks">'+groups[g].map(function(b){
+      return '<label class="check"><input type="checkbox" data-id="'+b.id+'"'+(seen[b.id]?" checked":"")+'><img loading="lazy" src="'+img(b.id,true)+'" alt=""><span>'+esc(b.name)+(seen[b.id]?'<br><small style="color:var(--muted)">Seen '+esc(seen[b.id])+'</small>':'')+'</span><button class="open" data-open="'+b.id+'">View</button></label>';
+    }).join("")+'</div></div>';
+  }).join("")||'<p class="empty">Nothing here yet.</p>';
+}
+$("#listGroups").addEventListener("change",function(e){if(e.target.dataset.id)toggleSeen(e.target.dataset.id)});
+$("#listGroups").addEventListener("click",function(e){var o=e.target.closest("[data-open]");if(o){e.preventDefault();showView("birds");openBird(o.dataset.open)}});
+$("#listFilter").onchange=buildList;
+$("#clearList").onclick=function(){if(confirm("Clear every bird from your tick list?")){seen={};store.set("sp-birds-seen",seen);updateTickCount();buildList()}};
+
+/* ---------- quiz ---------- */
+var QSETS={garden:{label:"Garden & town birds",test:function(b){return b.habitats.indexOf("garden")>=0||b.habitats.indexOf("town")>=0}},
+  wild:{label:"Coast, wetland & moor",test:function(b){return /coast|wetland|upland/.test(b.habitats.join(" "))}},
+  all:{label:"All "+0+" birds",test:function(){return true}}};
+var quiz=null;
+function shuffle(a){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+function quizIntro(){
+  QSETS.all.label="All "+birds.length+" birds";
+  var best=store.get("sp-birds-best",{});
+  $("#quizPanel").innerHTML='<h2>Name that bird</h2><p class="sub">Ten questions. Can you tell a Dunnock from a House Sparrow?</p>'+
+    '<h3 style="margin:16px 0 6px;font-size:1rem">Choose your birds</h3><div class="optrow" id="qset">'+Object.keys(QSETS).map(function(k,i){return '<button class="btn'+(i==0?' on':'')+'" data-set="'+k+'">'+QSETS[k].label+(best[k]!=null?' · best '+best[k]+'/10':'')+'</button>'}).join("")+'</div>'+
+    '<h3 style="margin:16px 0 6px;font-size:1rem">Question type</h3><div class="optrow" id="qmode"><button class="btn on" data-mode="name">See the bird, pick the name</button><button class="btn" data-mode="pic">See the name, pick the bird</button><button class="btn" data-mode="mix">Mixed</button></div>'+
+    '<div class="optrow" style="margin-top:18px"><button class="btn primary" id="qStart">Start quiz</button></div>';
+  ["#qset","#qmode"].forEach(function(s){$(s).onclick=function(e){var b=e.target.closest("button");if(!b)return;this.querySelectorAll("button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}});
+  $("#qStart").onclick=function(){
+    var set=$("#qset .on").dataset.set, mode=$("#qmode .on").dataset.mode;
+    var pool=birds.filter(QSETS[set].test);
+    quiz={set:set,mode:mode,pool:pool,qs:shuffle(pool.slice()).slice(0,10),i:0,score:0,wrong:[]};
+    quizQ();
+  };
+}
+function quizQ(){
+  var b=quiz.qs[quiz.i], mode=quiz.mode==="mix"?(Math.random()<.5?"name":"pic"):quiz.mode;
+  // distractors: prefer same family for a fair challenge
+  var same=shuffle(quiz.pool.filter(function(x){return x.id!==b.id&&x.group===b.group}));
+  var rest=shuffle(birds.filter(function(x){return x.id!==b.id&&x.group!==b.group}));
+  var opts=shuffle([b].concat(same.slice(0,2)).concat(rest).slice(0,4));
+  var head='<div class="qtop"><span>Question '+(quiz.i+1)+' of '+quiz.qs.length+'</span><span>Score '+quiz.score+'</span></div><div class="progress"><i style="width:'+(100*quiz.i/quiz.qs.length)+'%"></i></div>';
+  if(mode==="name"){
+    $("#quizPanel").innerHTML=head+'<h2 style="margin-top:14px">Which bird is this?</h2><img class="qimg" src="'+img(b.id)+'" alt="Mystery bird"><div class="choices">'+opts.map(function(o){return '<button class="opt" data-id="'+o.id+'">'+esc(o.name)+'</button>'}).join("")+'</div><div class="feedback" id="fb"></div>';
+  }else{
+    $("#quizPanel").innerHTML=head+'<h2 style="margin-top:14px">Which one is the '+esc(b.name)+'?</h2><div class="imgchoices">'+opts.map(function(o){return '<button class="imgopt" data-id="'+o.id+'"><img src="'+img(o.id,true)+'" alt="Option"></button>'}).join("")+'</div><div class="feedback" id="fb"></div>';
+  }
+  $("#quizPanel").onclick=function(e){
+    var o=e.target.closest("[data-id]"); if(!o||quiz.answered)return; quiz.answered=true;
+    var ok=o.dataset.id===b.id;
+    document.querySelectorAll("#quizPanel [data-id]").forEach(function(x){if(x.dataset.id===b.id)x.classList.add("good");else if(x===o)x.classList.add("bad")});
+    if(ok)quiz.score++;else quiz.wrong.push(b.id);
+    $("#fb").innerHTML=(ok?"✓ Correct! ":"✗ That's a "+esc(byId[o.dataset.id].name)+". ")+'<span style="font-weight:400;color:var(--muted)">'+esc(b.idtext.split(". ")[0])+'.</span>'+
+      '<div class="optrow"><button class="btn primary" id="qNext">'+(quiz.i+1<quiz.qs.length?"Next question":"See my score")+'</button></div>';
+    $("#qNext").onclick=function(ev){ev.stopPropagation();quiz.answered=false;quiz.i++;if(quiz.i<quiz.qs.length)quizQ();else quizEnd()};
+  };
+}
+function quizEnd(){
+  var best=store.get("sp-birds-best",{}); if(best[quiz.set]==null||quiz.score>best[quiz.set]){best[quiz.set]=quiz.score;store.set("sp-birds-best",best)}
+  var msg=quiz.score>=9?"Superb – you're a proper birder!":quiz.score>=6?"Good work – a few tricky ones in there.":"Keep at it – practice makes perfect.";
+  $("#quizPanel").onclick=null;
+  $("#quizPanel").innerHTML='<h2>Your score</h2><div class="score">'+quiz.score+' / '+quiz.qs.length+'</div><p>'+msg+'</p>'+
+    (quiz.wrong.length?'<h3 style="font-size:1rem;margin:14px 0 6px">Ones to brush up on</h3><div class="optrow">'+quiz.wrong.map(function(id){return '<button class="btn" data-open="'+id+'">'+esc(byId[id].name)+'</button>'}).join("")+'</div>':'')+
+    '<div class="optrow"><button class="btn primary" id="qAgain">Play again</button></div>';
+  $("#qAgain").onclick=quizIntro;
+  $("#quizPanel").querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){showView("birds");openBird(b.dataset.open)}});
+}
+
+/* ---------- tabs ---------- */
+function showView(v){
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.view===v?"true":"false")});
+  ["birds","quiz","list"].forEach(function(k){$("#view-"+k).hidden=k!==v});
+  if(v==="quiz"&&!quiz)quizIntro();
+  if(v==="list")buildList();
+  if(v==="birds"&&current&&map)setTimeout(function(){map.invalidateSize()},30);
+}
+document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){if(t.dataset.view==="quiz")quiz=null;showView(t.dataset.view)}});
+
+if(BIRDS)start(BIRDS);
+else fetch(IMG+"birds.json").then(function(r){return r.json()}).then(start).catch(function(){$("#grid").innerHTML='<p class="empty">Sorry, the bird guide couldn\'t load. Please refresh the page.</p>'});
+})();
+</script>
+</body>
+</html>

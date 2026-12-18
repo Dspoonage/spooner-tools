@@ -14,3 +14,14 @@ The Wix embed loads these files from
 `https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@main/camera-lens-finder/`, so this repository must stay public.
 
 Links to Clifton Cameras are affiliate links (Awin).
+
+## birding-guide
+
+The British Birding Guide: 113 British birds with watercolour illustrations (made with ChatGPT image generation),
+ID notes, photography tips, a quiz, a personal tick list, and a map of recent UK sightings.
+
+- `birds.json` - the birds (names, habitats, UK conservation status, photo notes).
+- `birds/*.webp` - illustrations.
+- `sightings.json` - recent UK sightings from eBird.org, refreshed every 6 hours by
+  `.github/workflows/birding-sightings.yml` (needs the `EBIRD_API_KEY` repository secret). See `UPDATING.md`.
+- `source.html` - the tool's source. `make.py` builds the Wix embed from it.
