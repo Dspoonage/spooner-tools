@@ -124,6 +124,7 @@
 
   footer.credits{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
   footer.credits a{color:var(--moss)}
+  .basemap{filter:saturate(.55) sepia(.12) brightness(1.03)}
   .leaflet-popup-content{font:13px/1.4 Inter,system-ui,sans-serif}
 
   @media (max-width:760px){
@@ -237,7 +238,7 @@
     Recent sightings: <a href="https://ebird.org" target="_blank" rel="noopener">eBird.org</a> (Cornell Lab of Ornithology), reports from the last 14 days, updated every 6 hours. Some sensitive species' locations are hidden by eBird.
     UK distribution: <a href="https://nbnatlas.org" target="_blank" rel="noopener">NBN Atlas</a> and its data partners.
     Conservation status: UK Birds of Conservation Concern 5 (2021, seabirds updated 2024).
-    Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions" target="_blank" rel="noopener">CARTO</a>.
+    Maps © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.
     Illustrations and photography notes © Spooner Photography.
   </footer>
 </div>
@@ -352,7 +353,7 @@ function showMap(){
   if(!current||typeof L==="undefined")return;
   if(!map){
     map=L.map("map",{scrollWheelZoom:false,zoomSnap:.5}).setView([54.6,-3.2],5);
-    L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png",{maxZoom:18,subdomains:"abcd",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> © <a href="https://carto.com/attributions">CARTO</a>'}).addTo(map);
+    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:18,className:"basemap",attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).addTo(map);
   }
   map.invalidateSize();
   if(recentLayer){map.removeLayer(recentLayer);recentLayer=null}
@@ -361,9 +362,9 @@ function showMap(){
   if(layerMode==="dist"){
     var sci=b.sci.split(" ").slice(0,2).join(" ");
     distLayer=L.tileLayer.wms(NBN_WMS+"?q="+encodeURIComponent('taxon_name:"'+sci+'"')+"&fq="+encodeURIComponent('-occurrence_status:"absent"'),
-      {layers:"ALA:occurrences",format:"image/png",transparent:true,version:"1.1.1",ENV:"colourmode:osgrid;color:b5562d;opacity:0.6;gridres:singlegrid",attribution:'Records © <a href="https://nbnatlas.org">NBN Atlas</a>'}).addTo(map);
+      {layers:"ALA:occurrences",format:"image/png",transparent:true,version:"1.1.1",ENV:"color:b5562d;name:circle;size:2;opacity:0.55",attribution:'Records © <a href="https://nbnatlas.org">NBN Atlas</a>'}).addTo(map);
     map.setView([54.6,-3.2],5);
-    note.innerHTML='Shaded squares show where '+esc(b.name)+' records are held by the <a href="https://records.nbnatlas.org/occurrences/search?q='+encodeURIComponent('taxon_name:"'+sci+'"')+'" target="_blank" rel="noopener">NBN Atlas</a> (all years). Zoom in for finer squares.';
+    note.innerHTML='Dots show where '+esc(b.name)+' records are held by the <a href="https://records.nbnatlas.org/occurrences/search?q='+encodeURIComponent('taxon_name:"'+sci+'"')+'" target="_blank" rel="noopener">NBN Atlas</a> (all years).';
     return;
   }
   var s=sightings&&sightings.birds[b.id];
