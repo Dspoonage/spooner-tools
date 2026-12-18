@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "23 */6 * * *"   # every 6 hours
   workflow_dispatch: {}       # "Run workflow" button on the Actions tab
+  push:                       # also run when the bird list or this job changes
+    branches: [main]
+    paths:
+      - "birding-guide/birds.json"
+      - "birding-guide/fetch_sightings.py"
+      - ".github/workflows/birding-sightings.yml"
 
 permissions:
   contents: write
