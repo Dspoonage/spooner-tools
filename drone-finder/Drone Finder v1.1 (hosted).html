@@ -1,0 +1,527 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone Finder</title>
+<style>
+  :root{--bg:#f5f4f0;--panel:#ffffff;--ink:#1c1c1e;--muted:#6b6b72;--line:#e4e2db;--accent:#e4572e;--blue:#2f6df6;--green:#2e9e6a;--amber:#d9a400;--red:#c8323c;--chip:#f0eee8;--track:#ebe9e2}
+  :root[data-theme=dark]{--bg:#111214;--panel:#1b1c1f;--ink:#f1f1f3;--muted:#9b9ba3;--line:#2d2e33;--blue:#6d9bff;--green:#4cc08a;--chip:#26272b;--track:#26272b}
+  @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#111214;--panel:#1b1c1f;--ink:#f1f1f3;--muted:#9b9ba3;--line:#2d2e33;--blue:#6d9bff;--green:#4cc08a;--chip:#26272b;--track:#26272b}}
+  *{box-sizing:border-box}
+  html,body{margin:0}
+  body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-text-size-adjust:100%}
+  .app{max-width:1100px;margin:0 auto;padding:16px}
+  .topbar{display:flex;gap:8px;justify-content:space-between;align-items:center;margin:0 0 10px;flex-wrap:wrap}
+  h1{font-size:1.35rem;margin:0 0 4px}
+  .lead{margin:0 0 14px;color:var(--muted);font-size:.9rem;line-height:1.45;max-width:66ch}
+  .theme{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:6px 12px;font-size:.78rem;cursor:pointer;white-space:nowrap}
+  .tabs{display:flex;gap:6px;flex-wrap:wrap}
+  .tab{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:.84rem;cursor:pointer;font-weight:600}
+  .tab.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .cols{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;align-items:start}
+  .col{display:flex;flex-direction:column;gap:14px;min-width:0}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}
+  h2{font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:0 0 8px}
+  h3{font-size:1.05rem;margin:0 0 4px}
+  .q{margin-bottom:14px}.q:last-child{margin-bottom:0}
+  .ql{font-size:.86rem;font-weight:600;margin:0 0 6px}
+  .ql small{font-weight:400;color:var(--muted)}
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{border:1px solid var(--line);background:var(--chip);color:var(--ink);padding:7px 11px;border-radius:999px;font-size:.8rem;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:inherit}
+  .chip img{width:24px;height:24px;border-radius:50%;object-fit:cover;flex:none;margin:-4px 0 -4px -6px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:14px;padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 .74rem/1.2 inherit;font-family:inherit;text-align:center;position:relative}
+  .tile img{width:72px;height:72px;border-radius:12px;object-fit:cover;display:block;transition:transform .15s}
+  .tile:hover img{transform:scale(1.04)}
+  .tile.on{border-color:var(--accent);background:var(--panel)}
+  .tile.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:.72rem;line-height:20px}
+  .chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+  .hint{font-size:.76rem;color:var(--muted);line-height:1.45}
+  .hero{display:flex;gap:14px;align-items:center}
+  .hero .dr{width:130px;height:130px;object-fit:contain;flex:none}
+  .badge{display:inline-block;background:var(--accent);color:#fff;font-size:.68rem;font-weight:700;letter-spacing:.04em;text-transform:uppercase;padding:3px 9px;border-radius:999px;margin-bottom:4px}
+  .bars{display:flex;flex-direction:column;gap:7px;margin-top:12px}
+  .bar{display:grid;grid-template-columns:150px 1fr 40px;gap:8px;align-items:center;font-size:.8rem}
+  .bar .t{height:9px;background:var(--track);border-radius:99px;overflow:hidden}
+  .bar .t i{display:block;height:100%;background:var(--blue);border-radius:99px;transition:width .35s}
+  .bar.top .t i{background:var(--accent)}
+  .bar b{font-variant-numeric:tabular-nums;text-align:right;font-size:.76rem;color:var(--muted)}
+  .pc{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px;font-size:.8rem;line-height:1.45}
+  .pc div{background:var(--chip);border-radius:10px;padding:8px 10px}
+  .pc b{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:12px}
+  .stat{background:var(--chip);border-radius:10px;padding:7px 4px;text-align:center}
+  .stat span{display:block;font-size:.62rem;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+  .stat b{display:block;font-size:.86rem;margin-top:2px;font-variant-numeric:tabular-nums;line-height:1.25}
+  .exb{display:flex;flex-direction:column;gap:5px}
+  .exb a{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--chip);border:1px solid transparent;border-radius:9px;padding:7px 10px;font-size:.84rem;color:var(--ink);text-decoration:none}
+  .exb a:hover{border-color:var(--blue)}
+  .exb a.best{border-color:var(--accent)}
+  .exb .pr{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}.exb .pr i{display:block;font-style:normal;font-weight:600;font-size:.7rem;color:var(--blue)}
+  .sub{font-size:.74rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:14px 0 6px}
+  .alts{display:grid;grid-template-columns:1fr;gap:10px}
+  .alt{display:grid;grid-template-columns:84px 1fr;gap:12px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px}
+  .alt img{width:84px;height:84px;object-fit:contain}
+  .alt .nm{font-weight:700;font-size:.92rem}
+  .alt .why{font-size:.78rem;color:var(--muted);line-height:1.4;margin-top:3px}
+  .alt .meta{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;margin-top:6px;font-size:.74rem}
+  .pill{background:var(--chip);border-radius:999px;padding:3px 8px}
+  .lbuy{color:var(--blue);text-decoration:none;font-weight:600;white-space:nowrap}.lbuy:hover{text-decoration:underline}
+  .link{border:0;background:none;color:var(--blue);font-size:.76rem;cursor:pointer;padding:0;font-weight:600;font-family:inherit}
+  .feat{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;font-size:.82rem;margin:0;padding:0;list-style:none}
+  .feat li{display:flex;gap:7px;line-height:1.35}
+  .feat li::before{content:"";flex:none;width:15px;height:15px;margin-top:1px;border-radius:50%;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 8.3l2.5 2.4L12 5.3' fill='none' stroke='white' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat}
+  .split{display:flex;height:14px;border-radius:99px;overflow:hidden;margin:6px 0}
+  .split i{display:block;height:100%}
+  .skey{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.78rem;color:var(--muted)}
+  .skey span::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;background:var(--c)}
+  .skey b{color:var(--ink)}
+  .tips{margin:8px 0 0;padding-left:18px;font-size:.8rem;line-height:1.5}
+  .empty{text-align:center;padding:30px 10px;color:var(--muted);font-size:.9rem}
+  .note{font-size:.82rem;line-height:1.5;margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--chip)}
+  /* id + rules */
+  .ids{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .idb{border-radius:12px;padding:10px 12px;border:1px solid var(--line);border-left:5px solid var(--c)}
+  .idb b{display:block;font-size:.92rem}
+  .idb span{display:block;font-size:.72rem;text-transform:uppercase;letter-spacing:.04em;font-weight:700;color:var(--c);margin:2px 0 4px}
+  .idb p{margin:0;font-size:.78rem;line-height:1.4;color:var(--muted)}
+  .subcat{display:flex;gap:12px;align-items:center;margin-top:10px;padding:10px 12px;border-radius:12px;background:var(--chip)}
+  .subcat .big{flex:none;width:54px;height:54px;border-radius:12px;background:var(--c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem}
+  .subcat p{margin:0;font-size:.8rem;line-height:1.45}
+  .code{margin:0;padding:0;list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .code li{background:var(--chip);border-radius:10px;padding:9px 10px;font-size:.8rem;line-height:1.4}
+  .code li b{display:block;font-size:.86rem;margin-bottom:2px}
+  a.ext{color:var(--blue);font-weight:600;text-decoration:none}a.ext:hover{text-decoration:underline}
+  /* compare */
+  .pick3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+  .pickc{border-top:4px solid var(--c);text-align:center}
+  .pickc img{width:100%;max-width:130px;aspect-ratio:1;object-fit:contain;display:block;margin:6px auto}
+  select{width:100%;padding:9px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:.86rem;font-family:inherit}
+  .ctab{width:100%;border-collapse:collapse;font-size:.82rem}
+  .ctab th,.ctab td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+  .ctab th{font-size:.7rem;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);font-weight:700;width:18%}
+  .ctab td{width:27%}
+  .ctab tr.win td.w{font-weight:700}
+  .ctab td.w::after{content:" ★";color:var(--accent)}
+  .vis{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+  .vbar{display:grid;grid-template-columns:90px 1fr 54px;gap:8px;align-items:center;font-size:.8rem;margin:6px 0}
+  .vbar .t{position:relative;height:12px;background:var(--track);border-radius:99px}
+  .vbar .t i{display:block;height:100%;border-radius:99px;background:var(--c)}
+  .vbar .t u{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.6}
+  .vbar b{text-align:right;font-variant-numeric:tabular-nums}
+  #sensorSvg{width:100%;height:auto;display:block}
+  .foot{text-align:center;font-size:.75rem;color:var(--muted);margin:16px 0 4px}
+  [hidden]{display:none!important}
+  @media (max-width:860px){
+    .cols{display:flex;flex-direction:column}
+    #tab-finder .cols>.col:first-child{display:contents}
+    #cQ{order:1}#results{order:2}#cSplit{order:3}
+    .vis{grid-template-columns:1fr}
+  }
+  @media (max-width:560px){
+    .tile img{width:100%;height:auto;aspect-ratio:1;max-width:72px}.tiles{gap:6px}.tile{font-size:.68rem}
+    .feat,.pc,.ids,.code{grid-template-columns:1fr}
+    .bar{grid-template-columns:110px 1fr 36px}
+    .stats{grid-template-columns:repeat(2,1fr)}
+    .hero .dr{width:90px;height:90px}
+    .alt{grid-template-columns:64px 1fr}.alt img{width:64px;height:64px}
+    .pick3{gap:6px}.pickc{padding:8px}
+    .ctab{font-size:.74rem}.ctab th{width:22%}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-tab="finder" type="button">Find my drone</button>
+      <button class="tab" data-tab="compare" type="button">Compare drones</button>
+      <button class="tab" data-tab="rules" type="button">UK rules check</button>
+    </div>
+    <button class="theme" id="theme" type="button">Light / dark</button>
+  </div>
+
+  <!-- ============ FINDER ============ -->
+  <section id="tab-finder">
+    <h1>Drone Finder</h1>
+    <p class="lead">Tell it what you want to film, how much flying you have done and what you can spend. It picks the camera drone that suits you, the kit worth buying and what you need to fly it legally in the UK, with prices from Clifton Cameras.</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card" id="cQ">
+          <div class="q"><p class="ql">What will you film? <small>(pick all that apply)</small></p><div class="tiles" id="qSubj"></div></div>
+          <div class="q"><p class="ql">Your flying experience</p><div class="chips" id="qExp"></div></div>
+          <div class="q"><p class="ql">Total budget <small>(drone + extras)</small></p><div class="chips" id="qBud"></div></div>
+          <div class="q"><p class="ql">What matters most? <small>(optional)</small></p><div class="chips" id="qPri"></div></div>
+        </div>
+        <div class="card" id="cSplit">
+          <h2>How to split your budget</h2>
+          <div class="split" id="split"></div>
+          <div class="skey" id="skey"></div>
+          <ul class="tips" id="tips"></ul>
+        </div>
+      </div>
+      <div class="col" id="results"></div>
+    </div>
+  </section>
+
+  <!-- ============ COMPARE ============ -->
+  <section id="tab-compare" hidden>
+    <h1>Compare Drones</h1>
+    <p class="lead">Put up to three drones side by side. A star marks the best of the three on each line.</p>
+    <div class="pick3" id="pick3"></div>
+    <div class="card">
+      <table class="ctab" id="ctab"></table>
+      <div class="vis">
+        <div><h2>Flight time per battery</h2><div id="vFlight"></div><h2 style="margin-top:14px">Take-off weight</h2><div id="vWeight"></div><p class="hint" style="margin:6px 0 0">The line marks 250g. Lighter drones have fewer limits on flying near people.</p></div>
+        <div><h2>Sensor size (to scale)</h2><svg id="sensorSvg" viewBox="0 0 360 190" style="max-height:260px" aria-label="Sensor sizes drawn to scale"></svg><p class="hint" style="margin:6px 0 0">A bigger sensor gathers more light: cleaner sunrises, sunsets and dusk shots. Sizes are approximate; 360° drones show one of their two sensors.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ RULES ============ -->
+  <section id="tab-rules" hidden>
+    <h1>UK Drone Rules Check</h1>
+    <p class="lead">Answer three questions about your drone to see which IDs you need and where you can fly it under the UK rules that came in on 1 January 2026. This is a summary: always check the CAA Drone Code before you fly.</p>
+    <div class="cols">
+      <div class="col">
+        <div class="card">
+          <div class="q"><p class="ql">Pick a drone <small>(or fill in the questions below)</small></p><select id="rDrone"></select></div>
+          <div class="q"><p class="ql">Take-off weight</p><div class="chips" id="rW"></div></div>
+          <div class="q"><p class="ql">Does it have a camera?</p><div class="chips" id="rCam"></div></div>
+          <div class="q"><p class="ql">Class mark on the drone</p><div class="chips" id="rCls"></div><p class="hint" style="margin:6px 0 0">Look for a UK0–UK6 or EU C0–C6 label on the drone or box. Drones bought before 2026 often have none.</p></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="card" id="rOut"></div>
+        <div class="card">
+          <h2>Drone Code essentials</h2>
+          <ul class="code">
+            <li><b>Stay below 120m</b>About 400ft above the ground, and keep the drone in direct sight.</li>
+            <li><b>Check the map</b>Airports and some other sites have restricted airspace. Check before every flight.</li>
+            <li><b>No crowds</b>Never fly over crowds or large open-air gatherings.</li>
+            <li><b>Respect privacy</b>Think before you film people or private property, and store footage responsibly.</li>
+            <li><b>Mind the wildlife</b>Keep well away from nesting birds and resting seals. Disturbing protected species can be an offence.</li>
+            <li><b>Use a spotter for goggles</b>Flying with FPV goggles means someone beside you must keep the drone in sight.</li>
+          </ul>
+          <p class="hint" style="margin:10px 0 0">Official rules: <a class="ext" href="https://www.caa.co.uk/drones/open-category/drone-code/getting-what-you-need-to-fly-legally/" target="_blank" rel="noopener">CAA: getting what you need to fly legally →</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="foot">Spooner Photography · General guidance only. Check current models, prices, reviews and the CAA Drone Code before you buy or fly.<br>Links to Clifton Cameras are affiliate links: I may earn a small commission at no extra cost to you.</div>
+</div>
+
+<script>
+(function(){
+"use strict";
+/* ---------- where images and prices live ----------
+   BASE: web address of the hosted folder (ends with /). Leave "" to use the copies built into this file. */
+var BASE="https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@main/drone-finder/";      // prices.json (updated monthly)
+var IMG_BASE="https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@a967d2995eb8e79dd85c16d9d867021dc1d0e974/drone-finder/";  // pictures, pinned to a fixed commit
+var RAW="https://raw.githubusercontent.com/Dspoonage/spooner-tools/main/drone-finder/";           // backup address if the CDN fails
+var INLINE={};
+var PRICES={"checked":"2026-12-18","shop":"Clifton Cameras","note":"Prices at Clifton Cameras. They can change at any time.","drones":[{"id":"neo","brand":"DJI","model":"Neo","img":"palm","weight":135,"sensor":"1/2-inch","q":0.5,"mp":12,"video":"4K/30fps","flight":18,"obs":0,"obsTxt":"None (downward only)","cls":"C0","ctl":"Phone, palm or controller","noCtl":1,"zoom":0,"guards":1,"fpvOk":1,"pros":"Tiny, cheap and launches from your palm. Follows you and flies pre-set selfie shots with no controller.","cons":"No obstacle avoidance, small sensor and it struggles in wind.","kits":[{"n":"Drone only","p":119,"u":"dji-neo"},{"n":"Fly More Combo","p":209,"u":"dji-neo-fly-more-combo"}]},{"id":"neo2","brand":"DJI","model":"Neo 2","img":"palm","weight":151,"sensor":"1/2-inch","q":1,"mp":12,"video":"4K/60fps (4K/100 slow-mo)","flight":19,"obs":2,"obsTxt":"All-round + forward LiDAR","cls":"C0","ctl":"Phone, palm, gestures or controller","noCtl":1,"zoom":0,"guards":1,"fpvOk":1,"pros":"A flying selfie camera with all-round obstacle sensing, gesture control and smooth tracking. No controller needed.","cons":"Short flights and a small sensor. Not the one for big landscape prints.","kits":[{"n":"Drone only","p":209,"u":"dji-neo-2-drone-only"},{"n":"Fly More Combo","p":349,"u":"dji-neo-2-fly-more-combo"},{"n":"Motion Fly More Combo (goggles)","p":509,"u":"dji-neo-2-motion-fly-more-combo"}]},{"id":"flip","brand":"DJI","model":"Flip","img":"guarded","weight":249,"sensor":"1/1.3-inch","q":1.8,"mp":48,"video":"4K/60fps HDR","flight":31,"obs":1,"obsTxt":"Forward 3D infrared","cls":"C0","ctl":"Phone, palm or controller","noCtl":1,"zoom":0,"guards":1,"pros":"Built-in propeller guards make it relaxed to fly near people. Good camera for vlogs, follows you and folds flat.","cons":"Only forward-facing sensing, and the guards catch the wind on gusty coasts.","kits":[{"n":"Drone only","p":239,"u":"dji-flip"},{"n":"With DJI RC 2 screen controller","p":355,"u":"dji-flip-dji-rc-2"},{"n":"Fly More Combo (RC 2)","p":425,"u":"dji-flip-fly-more-combo-dji-rc-2"}]},{"id":"lito1","brand":"DJI","model":"Lito 1","img":"mini","weight":249,"sensor":"1/2-inch","q":1.1,"mp":48,"video":"4K/60fps (4K/100 slow-mo)","flight":36,"obs":2,"obsTxt":"All-round vision","cls":"UK0","ctl":"Controller + phone","noCtl":0,"zoom":0,"guards":0,"pros":"An easy, forgiving first 'proper' drone: long flights, all-round obstacle sensing and a low price.","cons":"Smaller sensor than the X1, with no HDR or Log video for grading.","kits":[{"n":"With RC-N3 controller","p":299,"u":"dji-lito-1"},{"n":"Fly More Combo (RC-N3)","p":429,"u":"dji-lito-1-fly-more-combo-dji-rc-n3"}]},{"id":"litox1","brand":"DJI","model":"Lito X1","img":"mini","weight":249,"sensor":"1/1.3-inch","q":2,"mp":48,"video":"4K/60fps HDR, 10-bit D-Log M","flight":36,"obs":3,"obsTxt":"All-round + forward LiDAR","cls":"UK0","ctl":"Controller + phone","noCtl":0,"zoom":0,"guards":0,"pros":"The best-value all-rounder: bigger sensor, HDR and 10-bit Log video, LiDAR for low light, long flights.","cons":"No zoom camera, and it is still a light drone in strong wind.","kits":[{"n":"With RC-N3 controller","p":369,"u":"dji-lito-x1"},{"n":"Fly More Combo (RC-N3)","p":509,"u":"dji-lito-x1-fly-more-combo-dji-rc-n3"},{"n":"Fly More Combo (RC 2)","p":599,"u":"dji-lito-x1-fly-more-combo-dji-rc-2"},{"n":"Fly More Combo Plus (RC 2)","p":669,"u":"dji-lito-x1-fly-more-combo-plus-rc-2"}]},{"id":"atom2","brand":"Potensic","model":"Atom 2","img":"mini","weight":249,"sensor":"1/2-inch","q":0.9,"mp":48,"video":"4K/30fps","flight":32,"obs":0,"obsTxt":"None","cls":"C0","ctl":"Controller + phone","noCtl":0,"zoom":0,"guards":0,"pros":"A capable non-DJI alternative with a 3-axis gimbal, long flights and good tracking.","cons":"No obstacle avoidance and only 4K/30fps video.","kits":[{"n":"Standard kit","p":299,"u":"potensic-atom-2-standard-kit"}]},{"id":"mini5","brand":"DJI","model":"Mini 5 Pro","img":"mini","weight":249.9,"sensor":"1-inch","q":3,"mp":50,"video":"4K/120fps, 4K/60 HDR, 10-bit","flight":36,"obs":3,"obsTxt":"All-round + forward LiDAR","cls":"C0 (Plus combo C1)","ctl":"Controller","noCtl":0,"zoom":0,"guards":0,"pros":"A 1-inch sensor in a pocket drone: the best image quality you can get at this size, with true vertical shooting.","cons":"Sits right on the 250g line, and it costs about double a Lito X1.","kits":[{"n":"With RC-N3 controller","p":629,"u":"dji-mini-5-pro"},{"n":"Fly More Combo (RC 2)","p":899,"u":"dji-mini-5-pro-fly-more-combo-rc2"},{"n":"Fly More Combo Plus (RC 2)","p":1039,"u":"dji-mini-5-pro-flymore-combo-plus-dji-rc2"}]},{"id":"air3s","brand":"DJI","model":"Air 3S","img":"mid","weight":724,"sensor":"1-inch + 70mm tele","q":3.3,"mp":50,"video":"4K/120fps, 4K/60 HDR, 10-bit","flight":45,"obs":3,"obsTxt":"All-round + forward LiDAR","cls":"C1","ctl":"Controller","noCtl":0,"zoom":1,"guards":0,"pros":"Two cameras (24mm and 70mm), long flights and much steadier in coastal and mountain wind.","cons":"Heavier, so stricter rules on flying near people and in towns.","kits":[{"n":"With RC-N3 controller","p":899,"u":"dji-air-3s-rc-n3"},{"n":"Fly More Combo (RC-N3)","p":1239,"u":"dji-air-3s-fly-more-combo-rc-n3"},{"n":"Fly More Combo (RC 2)","p":1399,"u":"dji-air-3s-fly-more-combo-rc-2"}]},{"id":"mavic4","brand":"DJI","model":"Mavic 4 Pro","img":"flagship","weight":1063,"sensor":"4/3 + 70mm + 168mm","q":4.2,"mp":100,"video":"6K/60fps HDR, 10-bit","flight":51,"obs":3,"obsTxt":"All-round + LiDAR","cls":"C2","ctl":"Controller (DJI RC 2)","noCtl":0,"zoom":2,"guards":0,"pros":"The flagship: a 100MP Four Thirds camera plus two telephotos, 6K video and the longest flights.","cons":"Big, heavy and expensive. Over 900g means the tightest rules on where you can fly.","kits":[{"n":"With DJI RC 2","p":1879,"u":"dji-mavic-4-pro"},{"n":"Fly More Combo (RC 2)","p":2299,"u":"dji-mavic-4-pro-fly-more-combo-rc-2"},{"n":"Creator Combo (RC Pro 2)","p":3049,"u":"dji-mavic-4-pro-creator-combo-rc-pro-2"}]},{"id":"avata2","brand":"DJI","model":"Avata 2","img":"fpv","weight":377,"sensor":"1/1.3-inch","q":1.8,"mp":12,"video":"4K/60fps (4K/100 slow-mo)","flight":23,"obs":0,"obsTxt":"None (downward/back positioning)","cls":"C1","ctl":"FPV goggles + motion controller","noCtl":0,"zoom":0,"guards":1,"fpv":1,"pros":"Proper first-person flying through goggles, with flips, rolls and swoops that are easy to learn.","cons":"No obstacle avoidance, short flights and you need a spotter while wearing goggles.","kits":[{"n":"Fly Smart Combo (1 battery)","p":539,"u":"dji-avata-2-fly-smart-combo-1-battery"},{"n":"Fly Smart Combo (3 batteries)","p":685,"u":"dji-avata-2-fly-smart-combo-3-batteries"},{"n":"Fly More Combo (1 battery)","p":739,"u":"dji-avata-2-fly-more-combo-1-battery"},{"n":"Drone only (needs goggles you already own)","p":359,"u":"dji-avata-2-drone-only","part":1}]},{"id":"avata360","brand":"DJI","model":"Avata 360","img":"threesixty","weight":455,"sensor":"2 \u00d7 1/1.1-inch (360\u00b0)","q":2.6,"mp":120,"video":"8K/60fps 360\u00b0, 4K/60 single lens","flight":23,"obs":3,"obsTxt":"All-round + forward LiDAR","cls":"UK1","ctl":"Controller or goggles","noCtl":0,"zoom":0,"guards":1,"fpv":1,"s360":1,"pros":"Films everything around it in 8K, so you frame the shot afterwards. Fly it normally or with goggles.","cons":"455g puts it above the sub-250g class, and 360 footage takes more editing.","kits":[{"n":"With DJI RC 2","p":579,"u":"dji-avata-360-rc-2"},{"n":"Fly More Combo (RC 2)","p":799,"u":"dji-avata-360-fly-more-combo-rc-2"},{"n":"Motion Fly More Combo (goggles)","p":799,"u":"dji-avata-360-motion-fly-more-combo"}]},{"id":"a1","brand":"Antigravity","model":"A1","img":"threesixty","weight":249,"sensor":"2 \u00d7 1/1.28-inch (360\u00b0)","q":2,"mp":55,"video":"8K/30fps 360\u00b0","flight":24,"obs":1,"obsTxt":"Basic vision sensing","cls":"C0","ctl":"Goggles + grip controller","noCtl":0,"zoom":0,"guards":0,"fpv":1,"s360":1,"pros":"8K 360\u00b0 video under 250g, flown by pointing a grip while you look around in the goggles.","cons":"8K only at 30fps, and you must have a spotter while you wear the goggles.","kits":[{"n":"Standard Bundle (goggles + grip)","p":464,"u":"antigravity-a1-8k-360-drone-standard-bundle"},{"n":"Explorer Bundle","p":869,"u":"antigravity-a1-8k-360-drone-explorer-bundle"},{"n":"Infinity Bundle","p":929,"u":"antigravity-a1-8k-360-drone-infinity-bundle"}]}]};
+/* Affiliate: Awin tracking link for Clifton Cameras. Product pages are added as &ued=... */
+var AFF="https://www.awin1.com/cread.php?awinmid=25687&awinaffid=1302721";
+var SHOP="https://www.cliftoncameras.co.uk/";
+function buyUrl(path){return AFF+'&ued='+encodeURIComponent(/^https?:/.test(path)?path:SHOP+path)}
+function asset(p){return INLINE[p]||((IMG_BASE||BASE)+p)}
+function rawFor(src){var b=IMG_BASE||BASE;return RAW&&b&&src.indexOf(b)===0?RAW+src.slice(b.length):''}
+document.addEventListener('error',function(e){var t=e.target;if(t&&t.tagName==='IMG'&&!t.dataset.fb){var r=rawFor(t.src);if(r){t.dataset.fb=1;t.src=r}}},true);
+var $=function(s){return document.querySelector(s)};
+var el=function(t,c,h){var e=document.createElement(t);if(c)e.className=c;if(h!=null)e.innerHTML=h;return e};
+function gbp(v){return '£'+Math.round(v).toLocaleString('en-GB')}
+function checkedTxt(){if(!PRICES)return'';var d=new Date(PRICES.checked+'T12:00:00');return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+
+/* ---------- theme ---------- */
+$('#theme').onclick=function(){
+  var r=document.documentElement,cur=r.getAttribute('data-theme');
+  var dark=cur?cur==='dark':window.matchMedia('(prefers-color-scheme:dark)').matches;
+  r.setAttribute('data-theme',dark?'light':'dark');
+};
+
+/* ---------- tabs ---------- */
+function showTab(id){
+  document.querySelectorAll('.tab').forEach(function(t){t.classList.toggle('on',t.dataset.tab===id)});
+  ['finder','compare','rules'].forEach(function(k){$('#tab-'+k).hidden=k!==id});
+  if(id==='compare')renderCompare();
+  if(id==='rules')renderRules();
+  try{window.scrollTo({top:0,behavior:'smooth'})}catch(e){}
+}
+document.querySelectorAll('.tab').forEach(function(t){t.onclick=function(){showTab(t.dataset.tab)}});
+
+/* ---------- data ----------
+   Drone types (img) and how well each suits a subject, 0-4 */
+var TYPES=['palm','guarded','mini','mid','flagship','fpv','threesixty'];
+//                     palm guard mini mid  flag fpv  360
+var SUBJ={
+  landscapes:{label:'Landscapes & coast',a:[0,  1.5, 3,   3.5, 3.5, 0.5, 1  ],q:1,feat:['A 1-inch or bigger sensor for sunrise and dusk','HDR or 10-bit Log video for grading','Wind resistance for coasts and hills','Hyperlapse and panorama modes']},
+  travel:    {label:'Travel',a:[2,  2.5, 3.5, 1.5, 0.5, 0.5, 1.5],q:.5,light:1,feat:['Folds small and weighs under 250g','USB-C charging','Long flight time per battery','Vertical shooting for social media']},
+  selfie:    {label:'Vlogs & selfies',a:[4,  3.5, 2,   1,   0.5, 0,   2  ],q:.2,feat:['Follows you (subject tracking)','Palm or app launch with no controller','Gesture or voice control','Propeller guards for flying near people']},
+  action:    {label:'Sport & tracking',a:[1.5,1.5, 2.5, 3,   2.5, 2.5, 3  ],q:.4,obs:1,feat:['All-round obstacle sensing for tracking','4K at 100fps or more for slow motion','Fast, reliable subject tracking']},
+  fpv:       {label:'FPV thrills',a:[0.5,0,   0,   0,   0,   4.5, 3  ],q:0,feat:['FPV goggles with a low-delay video link','Motion controller for easy first flights','Tough frame with ducted propellers','Turtle mode to flip over after a crash']},
+  sphere:    {label:'360° creative',a:[0,  0,   0,   0,   0,   1,   5  ],q:.3,feat:['8K 360° video so you frame it later','Invisible-drone stitching','Reframing app on your phone']},
+  property:  {label:'Property & paid work',a:[0,  0.5, 2.5, 3.5, 3.5, 0,   1  ],q:.8,feat:['Zoom camera for details from a distance','10-bit Log video for client grading','Waypoints for repeatable flights','A Flyer ID now; an A2 CofC or GVC if you go pro']},
+  stills:    {label:'Photos & prints',a:[0,  0.5, 2.5, 3.5, 4,   0,   0.5],q:1.3,feat:['48MP or higher stills in RAW','A big sensor for dynamic range','AEB bracketing for HDR','Telephoto lens for compressed layers']}
+};
+var EXP={first:{label:'First drone'},some:{label:'Flown a few'},pro:{label:'Experienced / pro'}};
+var BUD=[
+  {label:'Under £300',lo:0,hi:300,mid:250},
+  {label:'£300–600',lo:300,hi:600,mid:450},
+  {label:'£600–1,000',lo:600,hi:1000,mid:800},
+  {label:'£1,000–2,000',lo:1000,hi:2000,mid:1500},
+  {label:'£2,000+',lo:2000,hi:4000,mid:2800}
+];
+var PRI={
+  pocket:{label:'Pocket-size (under 250g)',feat:['Under 250g take-off weight']},
+  flight:{label:'Long flights',feat:['30+ minutes per battery']},
+  quality:{label:'Best image quality',feat:['A 1-inch or bigger sensor for sunrise and dusk']},
+  safe:{label:'Easiest & safest',feat:['All-round obstacle sensing']},
+  zoom:{label:'Zoom camera',feat:['Zoom camera for details from a distance']},
+  noctl:{label:'No controller needed',feat:['Palm or app launch with no controller']}
+};
+
+/* ---------- state ---------- */
+var S={subj:{landscapes:1,travel:1},exp:'first',bud:1,pri:{}};
+
+function chip(label,on,img){
+  var b=el('button','chip'+(on?' on':''));b.type='button';
+  b.innerHTML=(img?'<img alt="" src="'+asset(img)+'">':'')+label;return b;
+}
+function buildQuestions(){
+  var q=$('#qSubj');q.innerHTML='';
+  Object.keys(SUBJ).forEach(function(k){var b=el('button','tile'+(S.subj[k]?' on':''),'<img alt="" src="'+asset('subjects/'+k+'.webp')+'"><span>'+SUBJ[k].label+'</span>');b.type='button';b.setAttribute('aria-pressed',S.subj[k]?'true':'false');b.onclick=function(){if(S.subj[k])delete S.subj[k];else S.subj[k]=1;buildQuestions();render()};q.appendChild(b)});
+  q=$('#qExp');q.innerHTML='';
+  Object.keys(EXP).forEach(function(k){var b=chip(EXP[k].label,S.exp===k);b.onclick=function(){S.exp=k;buildQuestions();render()};q.appendChild(b)});
+  q=$('#qBud');q.innerHTML='';
+  BUD.forEach(function(o,i){var b=chip(o.label,S.bud===i);b.onclick=function(){S.bud=i;buildQuestions();render()};q.appendChild(b)});
+  q=$('#qPri');q.innerHTML='';
+  Object.keys(PRI).forEach(function(k){var b=chip(PRI[k].label,S.pri[k]);b.onclick=function(){if(S.pri[k])delete S.pri[k];else S.pri[k]=1;buildQuestions();render()};q.appendChild(b)});
+}
+
+/* ---------- helpers ---------- */
+function drones(){return PRICES&&PRICES.drones||[]}
+function byId(id){var d=drones();for(var i=0;i<d.length;i++)if(d[i].id===id)return d[i];return null}
+function rtf(d){return d.kits.filter(function(k){return!k.part})}
+function fromPrice(d){return Math.min.apply(null,rtf(d).map(function(k){return k.p}))}
+function droneImg(d,cls){return '<img class="'+(cls||'dr')+'" alt="" src="'+asset('drones/'+d.img+'.webp')+'">'}
+function name(d){return d.brand+' '+d.model}
+function loadPrices(){
+  if(!BASE)return;
+  function get(u){return fetch(u,{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.json()})}
+  try{get(BASE+'prices.json').catch(function(){return RAW?get(RAW+'prices.json'):null}).then(function(j){if(j&&j.drones){PRICES=j;render();buildPick3();buildRulesPicker();if(!$('#tab-compare').hidden)renderCompare()}}).catch(function(){})}catch(e){}
+}
+
+/* ---------- scoring ---------- */
+function score(d){
+  var t=TYPES.indexOf(d.img),s=0,subs=Object.keys(S.subj),B=BUD[S.bud],p=fromPrice(d);
+  subs.forEach(function(k){var o=SUBJ[k];s+=o.a[t]+o.q*d.q;if(o.light&&d.weight<=250)s+=1;if(o.obs)s+=d.obs*.4});
+  if(k1('fpv'))s+=d.fpv?2:d.fpvOk?0.5:-2;if(k1('sphere')&&d.s360)s+=1.5;
+  // experience
+  if(S.exp==='first'){s+=d.obs*.6+(d.guards?.5:0)+(d.weight<=250?.6:0)-(d.weight>900?1.5:0)-(d.fpv&&!k1('fpv')&&!k1('sphere')?1:0)}
+  if(S.exp==='pro'){s+=d.q*.6-(d.img==='palm'?1.5:0)}
+  // budget: the drone (cheapest ready-to-fly kit) should leave room for extras
+  var need=p*1.15;
+  if(need<=B.hi){s+=2.5;if(B.lo>0&&p<B.lo*.6)s-=1.2*Math.min(3,B.lo/p-1)}else{s-=3*(need/B.hi-1)*3+1.5}
+  // priorities
+  if(S.pri.pocket)s+=d.weight<=250?2.5:-2;
+  if(S.pri.flight)s+=(d.flight-25)/6;
+  if(S.pri.quality)s+=d.q*.9;
+  if(S.pri.safe)s+=d.obs*.9+(d.guards?.6:0);
+  if(S.pri.zoom)s+=d.zoom?3:-.5;
+  if(S.pri.noctl)s+=d.noCtl?3:-1;
+  return s;
+}
+function k1(k){return!!S.subj[k]}
+function compute(){
+  var list=drones().map(function(d){return{d:d,s:score(d)}}).sort(function(a,b){return b.s-a.s});
+  if(!list.length)return{list:[]};
+  var max=list[0].s,min=list[list.length-1].s;
+  list.forEach(function(o){o.p=Math.max(5,Math.round(100-(max-o.s)*6))});
+  return{list:list,subs:Object.keys(S.subj)};
+}
+function bestKit(d){
+  // the most complete kit that still fits the budget, otherwise the cheapest
+  var B=BUD[S.bud],ks=rtf(d).slice().sort(function(a,b){return a.p-b.p}),best=ks[0];
+  ks.forEach(function(k){if(k.p<=B.hi*.92)best=k});
+  return best;
+}
+
+/* ---------- UK rules ---------- */
+function rulesFor(w,cam,cls){
+  var flyer=w>=100,oper=w>=250||(w>=100&&cam);
+  var c=(cls||'').toUpperCase().replace(/\s.*$/,''),sub,txt,col;
+  if(/^(UK|C)[01]$/.test(c)||(!c||c==='NONE')&&w<250){
+    sub='A1';col='var(--green)';
+    txt=(/1$/.test(c)?'Open A1: you can fly near people, but avoid flying over people you don\'t know and never over crowds.':'Open A1: the most freedom. You can fly over people you don\'t know (not crowds), but keep it to a minimum.');
+  }else if(/^(UK|C)2$/.test(c)){
+    sub='A2';col='var(--amber)';
+    txt='Open A2 with an A2 Certificate of Competency: stay at least 30m from people you don\'t know (5m in low-speed mode). Without the A2 CofC, fly in A3.';
+  }else{
+    sub='A3';col='var(--red)';
+    txt='Open A3: well away from people. Stay at least 50m from people you don\'t know and 150m from homes, shops, offices, factories and parks.';
+  }
+  var rid=/^UK[123]$/.test(c);
+  return{flyer:flyer,oper:oper,sub:sub,txt:txt,col:col,rid:rid,eu:/^C\d/.test(c)};
+}
+function idHtml(r){
+  function box(on,t,what){return'<div class="idb" style="--c:'+(on?'var(--accent)':'var(--green)')+'"><b>'+t+'</b><span>'+(on?'Required':'Not required')+'</span><p>'+what+'</p></div>'}
+  return'<div class="ids">'+box(r.flyer,'Flyer ID','For the person flying. Pass the CAA\'s free online theory test; it lasts 5 years.')+box(r.oper,'Operator ID','For the owner (18 or over). Register with the CAA, renew every year and label the drone with the number.')+'</div>'+
+    '<div class="subcat" style="--c:'+r.col+'"><div class="big">'+r.sub+'</div><p>'+r.txt+'</p></div>'+
+    (r.rid?'<p class="hint" style="margin:8px 0 0">UK1–UK3 class drones must broadcast Remote ID. Keep the firmware up to date.</p>':'')+
+    (r.eu?'<p class="hint" style="margin:8px 0 0">EU C-class marks are accepted in the UK until 31 December 2027.</p>':'');
+}
+
+/* ---------- results ---------- */
+function render(){
+  var R=$('#results');R.innerHTML='';
+  var r=compute();
+  if(!r.list.length){R.appendChild(el('div','card empty','Loading drones…'));return}
+  if(!r.subs.length){R.appendChild(el('div','card empty','Pick at least one thing you want to film and your recommendation appears here.'));renderSplit(null);return}
+  var top=r.list[0].d,kit=bestKit(top);
+
+  var c=el('div','card');
+  var h='<h2>Best drone for you</h2><div class="hero">'+droneImg(top)+'<div><span class="badge">Best match</span><h3>'+name(top)+'</h3><div class="hint">From '+gbp(fromPrice(top))+' · '+top.weight+'g · '+top.sensor+' sensor</div></div></div>';
+  h+='<div class="pc"><div><b>Why it suits you</b>'+top.pros+'</div><div><b>Trade-offs</b>'+top.cons+'</div></div>';
+  h+='<div class="stats"><div class="stat"><span>Video</span><b>'+top.video.split(',')[0]+'</b></div><div class="stat"><span>Flight time</span><b>'+top.flight+' min</b></div><div class="stat"><span>Obstacle sensing</span><b>'+top.obsTxt.replace(/ \(.*\)/,'')+'</b></div><div class="stat"><span>Flown with</span><b>'+top.ctl+'</b></div></div>';
+  h+='<div class="sub">Kits at Clifton Cameras</div><div class="exb">'+top.kits.map(function(k){return'<a class="buy'+(k===kit?' best':'')+'" href="'+buyUrl(k.u)+'" target="_blank" rel="sponsored noopener"><span>'+k.n+(k===kit?' <b style="color:var(--accent)">· best for your budget</b>':'')+'</span><b class="pr">'+gbp(k.p)+'<i>View at Clifton →</i></b></a>'}).join('')+'</div>';
+  h+='<p class="hint" style="margin:6px 0 0">Prices at Clifton Cameras, checked '+checkedTxt()+', and they can change. Links to Clifton Cameras are affiliate links: Spooner Photography may earn a small commission at no extra cost to you.</p>';
+  h+='<div class="sub">How every drone matches</div><div class="bars">';
+  r.list.slice(0,6).forEach(function(o,i){h+='<div class="bar'+(i===0?' top':'')+'"><span>'+name(o.d)+'</span><div class="t"><i style="width:'+o.p+'%"></i></div><b>'+o.p+'%</b></div>'});
+  h+='</div>';
+  var ru=r.list[1];
+  if(ru&&ru.p>=88)h+='<p class="hint" style="margin:10px 0 0">Close call: the <b>'+name(ru.d)+'</b> would also suit you well. <button class="link" type="button" data-cmp="'+top.id+','+ru.d.id+'">Compare them →</button></p>';
+  c.innerHTML=h;R.appendChild(c);
+
+  // alternatives: next two, preferring a cheaper and a different type
+  var alts=[],seen={};seen[top.id]=1;
+  var cheaper=r.list.filter(function(o){return fromPrice(o.d)<fromPrice(top)*.8&&!seen[o.d.id]})[0];
+  r.list.slice(1).forEach(function(o){if(alts.length<1&&!seen[o.d.id]){alts.push({o:o,t:'Runner-up'});seen[o.d.id]=1}});
+  if(cheaper&&!seen[cheaper.d.id]&&cheaper.p>=40){alts.push({o:cheaper,t:'Save money'});seen[cheaper.d.id]=1}
+  var stretch=r.list.filter(function(o){return o.d.q>top.q+.5&&!seen[o.d.id]&&o.p>=40})[0];
+  if(stretch)alts.push({o:stretch,t:'Step up'});
+  if(alts.length){
+    c=el('div','card');
+    var h2='<h2>Also worth a look</h2><div class="alts">';
+    alts.forEach(function(a){var d=a.o.d,k=rtf(d).sort(function(x,y){return x.p-y.p})[0];
+      h2+='<div class="alt">'+droneImg(d,'')+'<div><span class="pill" style="font-size:.68rem;font-weight:700">'+a.t+'</span><div class="nm" style="margin-top:4px">'+name(d)+'</div><div class="why">'+d.pros+'</div><div class="meta"><span class="pill">'+d.weight+'g</span><span class="pill">'+d.flight+' min</span><a class="lbuy" href="'+buyUrl(k.u)+'" target="_blank" rel="sponsored noopener">From '+gbp(k.p)+' at Clifton →</a><button class="link" type="button" data-cmp="'+top.id+','+d.id+'">Compare →</button></div></div></div>'});
+    c.innerHTML=h2+'</div>';R.appendChild(c);
+  }
+
+  // UK rules for this drone
+  var rr=rulesFor(top.weight,true,top.cls);
+  c=el('div','card','<h2>To fly the '+name(top)+' in the UK</h2>'+idHtml(rr)+'<p class="hint" style="margin:8px 0 0">Class: '+top.cls+'. <button class="link" type="button" data-rules="'+top.id+'">See the full rules check →</button></p>');
+  R.appendChild(c);
+
+  // features
+  var feats=[];
+  r.subs.forEach(function(k){SUBJ[k].feat.forEach(function(f){if(feats.indexOf(f)<0)feats.push(f)})});
+  Object.keys(S.pri).forEach(function(k){PRI[k].feat.forEach(function(f){if(feats.indexOf(f)<0)feats.push(f)})});
+  if(S.exp==='first')feats.push('Return-to-home and beginner mode');
+  c=el('div','card','<h2>Features to look for</h2><ul class="feat">'+feats.slice(0,10).map(function(f){return'<li>'+f+'</li>'}).join('')+'</ul>');
+  R.appendChild(c);
+
+  R.querySelectorAll('[data-cmp]').forEach(function(b){b.onclick=function(){var p=b.dataset.cmp.split(',');CMP=[p[0],p[1],CMP.filter(function(x){return p.indexOf(x)<0})[0]];buildPick3();showTab('compare')}});
+  R.querySelectorAll('[data-rules]').forEach(function(b){b.onclick=function(){setRulesDrone(b.dataset.rules);showTab('rules')}});
+  renderSplit(top,kit);
+}
+
+function renderSplit(top,kit){
+  var b=BUD[S.bud],col=['var(--blue)','var(--accent)','var(--green)'];
+  var drone=72,bat=16,extra=12;
+  if(top){var fp=fromPrice(top),kp=kit?kit.p:fp,tot0=Math.max(b.mid,kp*1.1);drone=100*fp/tot0;bat=kp>fp?100*(kp-fp)/tot0:12;extra=Math.max(8,100-drone-bat)}
+  var tot=drone+bat+extra;drone=drone/tot*100;bat=bat/tot*100;extra=extra/tot*100;
+  $('#split').innerHTML='<i style="width:'+drone+'%;background:'+col[0]+'"></i><i style="width:'+bat+'%;background:'+col[1]+'"></i><i style="width:'+extra+'%;background:'+col[2]+'"></i>';
+  function money(p){var v=b.mid*p/100;return'≈ £'+(v>=1000?(Math.round(v/50)*50).toLocaleString('en-GB'):Math.round(v/10)*10)}
+  $('#skey').innerHTML='<span style="--c:'+col[0]+'">Drone <b>'+money(drone)+'</b></span><span style="--c:'+col[1]+'">Spare batteries <b>'+money(bat)+'</b></span><span style="--c:'+col[2]+'">Extras <b>'+money(extra)+'</b></span>';
+  var tips=[];
+  tips.push('A Fly More Combo (spare batteries, charging hub and bag) usually costs less than buying the batteries on their own. One battery rarely feels like enough.');
+  if(top&&/RC-N/.test(JSON.stringify(top.kits))&&S.bud>=2)tips.push('A kit with the DJI RC 2 screen controller saves using your phone, and it is far easier to see in bright sun.');
+  tips.push('Extras: a fast microSD card'+(k1('landscapes')||k1('property')?', ND filters for smooth video in daylight':'')+', a landing pad and drone insurance (third-party cover is sensible for any flying).');
+  tips.push('The CAA Flyer ID test is free. Budget for the yearly Operator ID fee too.');
+  if(k1('fpv'))tips.push('FPV goggles mean you can\'t see the drone yourself, so bring a friend as a spotter.');
+  $('#tips').innerHTML=tips.map(function(t){return'<li>'+t+'</li>'}).join('');
+}
+
+/* ---------- COMPARE ---------- */
+var CMP=['litox1','mini5','air3s'],CCOL=['#e4572e','#2f6df6','#2e9e6a'];
+function buildPick3(){
+  var c=$('#pick3');if(!drones().length)return;c.innerHTML='';
+  CMP.forEach(function(id,i){
+    var d=byId(id)||drones()[i];CMP[i]=d.id;
+    var box=el('div','card pickc');box.style.setProperty('--c',CCOL[i]);
+    box.innerHTML='<select data-i="'+i+'">'+drones().map(function(x){return'<option value="'+x.id+'"'+(x.id===d.id?' selected':'')+'>'+name(x)+'</option>'}).join('')+'</select>'+droneImg(d,'')+'<a class="lbuy" style="font-size:.8rem" href="'+buyUrl(rtf(d).sort(function(a,b){return a.p-b.p})[0].u)+'" target="_blank" rel="sponsored noopener">From '+gbp(fromPrice(d))+' →</a>';
+    c.appendChild(box);
+  });
+  c.querySelectorAll('select').forEach(function(s){s.onchange=function(){CMP[+s.dataset.i]=s.value;buildPick3();renderCompare()}});
+}
+var SENS={'1/2-inch':[6.4,4.8],'1/1.3-inch':[9.6,7.2],'1-inch':[13.2,8.8],'4/3':[17.3,13],'1/1.1-inch':[10.3,10.3],'1/1.28-inch':[9.8,7.3]};
+function sensDim(d){var s=d.sensor.replace(/^2 × /,'').split(/[ +(]/)[0];return SENS[s]||[6.4,4.8]}
+function renderCompare(){
+  if(!drones().length)return;
+  var ds=CMP.map(byId);
+  var rows=[
+    ['From',function(d){return gbp(fromPrice(d))},function(d){return-fromPrice(d)}],
+    ['Weight',function(d){return d.weight+'g'},function(d){return-d.weight}],
+    ['Sensor',function(d){return d.sensor},function(d){var s=sensDim(d);return s[0]*s[1]}],
+    ['Photos',function(d){return d.mp+'MP'},function(d){return d.mp}],
+    ['Video',function(d){return d.video},null],
+    ['Flight time',function(d){return d.flight+' min'},function(d){return d.flight}],
+    ['Obstacle sensing',function(d){return d.obsTxt},function(d){return d.obs}],
+    ['Zoom camera',function(d){return d.zoom?(d.zoom>1?'2 telephotos':'Yes, 70mm'):'No'},function(d){return d.zoom}],
+    ['Flown with',function(d){return d.ctl},null],
+    ['Class mark',function(d){return d.cls},null],
+    ['UK IDs needed',function(d){var r=rulesFor(d.weight,true,d.cls);return(r.flyer?'Flyer ID':'')+(r.flyer&&r.oper?' + ':'')+(r.oper?'Operator ID':'')||'None'},null],
+    ['Where you can fly',function(d){var r=rulesFor(d.weight,true,d.cls);return'<b style="color:'+r.col+'">'+r.sub+'</b>'},function(d){return{A1:3,A2:2,A3:1}[rulesFor(d.weight,true,d.cls).sub]}]
+  ];
+  var h='<tr><th></th>'+ds.map(function(d,i){return'<td style="color:'+CCOL[i]+';font-weight:800">'+name(d)+'</td>'}).join('')+'</tr>';
+  rows.forEach(function(r){
+    var vals=r[2]?ds.map(r[2]):null,best=vals?Math.max.apply(null,vals):null,uniq=vals&&vals.filter(function(v){return v===best}).length<ds.length;
+    h+='<tr><th>'+r[0]+'</th>'+ds.map(function(d,i){return'<td'+(uniq&&vals[i]===best?' class="w"':'')+'>'+r[1](d)+'</td>'}).join('')+'</tr>';
+  });
+  $('#ctab').innerHTML=h;
+  var mf=Math.max.apply(null,ds.map(function(d){return d.flight}).concat([50]));
+  $('#vFlight').innerHTML=ds.map(function(d,i){return'<div class="vbar" style="--c:'+CCOL[i]+'"><span>'+d.model+'</span><div class="t"><i style="width:'+(100*d.flight/mf)+'%"></i></div><b>'+d.flight+' min</b></div>'}).join('');
+  var mw=Math.max.apply(null,ds.map(function(d){return d.weight}).concat([500]));
+  $('#vWeight').innerHTML=ds.map(function(d,i){return'<div class="vbar" style="--c:'+CCOL[i]+'"><span>'+d.model+'</span><div class="t"><i style="width:'+(100*d.weight/mw)+'%"></i><u style="left:'+(100*250/mw)+'%"></u></div><b>'+d.weight+'g</b></div>'}).join('');
+  // sensors, drawn to scale and centred
+  var sc=200/17.3*.8,svg='';
+  ds.forEach(function(d,i){var s=sensDim(d),w=s[0]*sc,hh=s[1]*sc*.9;svg+='<rect x="'+(180-w/2)+'" y="'+(115-hh/2)+'" width="'+w+'" height="'+hh+'" fill="'+CCOL[i]+'" fill-opacity=".12" stroke="'+CCOL[i]+'" stroke-width="2.5" rx="2"'+(i===1?' stroke-dasharray="7 4"':i===2?' stroke-dasharray="2 3"':'')+'/>'});
+  ds.forEach(function(d,i){svg+='<text x="8" y="'+(18+i*18)+'" font-size="12" font-weight="700" fill="'+CCOL[i]+'" font-family="system-ui,sans-serif">'+d.model+': '+d.sensor.replace(/ \+.*/,'').replace(/^2 × /,'')+'</text>'});
+  $('#sensorSvg').innerHTML=svg;
+}
+
+/* ---------- RULES ---------- */
+var W=[{l:'Under 100g',w:90},{l:'100–249g',w:200},{l:'250–899g',w:500},{l:'900g–4kg',w:1500},{l:'4–25kg',w:6000}];
+var CLS=['None','UK0','UK1','UK2','UK3 / UK4','C0','C1','C2'];
+var RS={w:1,cam:true,cls:'None'};
+function buildRulesPicker(){
+  var s=$('#rDrone');if(!drones().length)return;
+  s.innerHTML='<option value="">Choose a drone…</option>'+drones().map(function(d){return'<option value="'+d.id+'">'+name(d)+' ('+d.weight+'g)</option>'}).join('');
+  s.onchange=function(){if(s.value)setRulesDrone(s.value)};
+}
+function setRulesDrone(id){var d=byId(id);if(!d)return;RS.w=d.weight<100?0:d.weight<250?1:d.weight<900?2:d.weight<4000?3:4;RS.realW=d.weight;RS.cam=true;RS.cls=d.cls.split(' ')[0];if(CLS.indexOf(RS.cls)<0)RS.cls='None';$('#rDrone').value=id;renderRules()}
+function renderRules(){
+  var q=$('#rW');q.innerHTML='';
+  W.forEach(function(o,i){var b=chip(o.l,RS.w===i);b.onclick=function(){RS.w=i;RS.realW=null;$('#rDrone').value='';renderRules()};q.appendChild(b)});
+  q=$('#rCam');q.innerHTML='';
+  [['Yes',true],['No',false]].forEach(function(o){var b=chip(o[0],RS.cam===o[1]);b.onclick=function(){RS.cam=o[1];$('#rDrone').value='';renderRules()};q.appendChild(b)});
+  q=$('#rCls');q.innerHTML='';
+  CLS.forEach(function(c){var b=chip(c==='None'?'None / not sure':c,RS.cls===c);b.onclick=function(){RS.cls=c;$('#rDrone').value='';renderRules()};q.appendChild(b)});
+  var w=RS.realW||W[RS.w].w,r=rulesFor(w,RS.cam,RS.cls==='UK3 / UK4'?'UK3':RS.cls);
+  var h='<h2>What you need</h2>'+idHtml(r);
+  if(w<100)h+='<p class="note">Under 100g you need neither ID, but you must still follow the Drone Code. Taking the free Flyer ID test is a good idea anyway.</p>';
+  if(w>249.5&&w<260&&RS.realW)h+='<p class="note">This drone is right on the 250g line. Adding filters, guards or a bigger battery can push it over, and the heavier rules then apply.</p>';
+  h+='<p class="hint" style="margin:10px 0 0">Under 18? You can get a Flyer ID, but a parent or guardian must register as the operator.</p>';
+  h+='<p class="hint" style="margin:6px 0 0"><a class="ext" href="https://www.caa.co.uk/drones/open-category/getting-started-with-drones-and-model-aircraft/class-marks/" target="_blank" rel="noopener">CAA: class marks explained →</a></p>';
+  $('#rOut').innerHTML=h;
+}
+
+/* ---------- init ---------- */
+buildQuestions();render();buildPick3();buildRulesPicker();loadPrices();
+})();
+</script>
+</body>
+</html>
