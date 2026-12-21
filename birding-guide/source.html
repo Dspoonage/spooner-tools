@@ -605,8 +605,10 @@ function showView(v){
 document.querySelectorAll(".tab").forEach(function(t){t.onclick=function(){if(t.dataset.view==="quiz")quiz=null;showView(t.dataset.view)}});
 
 setAcct();
-if(BIRDS){start(BIRDS);hello(0)}
-else fetch(IMG+"birds.json").then(function(r){return r.json()}).then(function(d){start(d);hello(0)}).catch(function(){$("#grid").innerHTML='<p class="empty">Sorry, the bird guide couldn\'t load. Please refresh the page.</p>'});
+var LIVE_BIRDS=IMG+"birds.json";
+(function(){var done=false,t=setTimeout(function(){if(!done&&BIRDS){done=true;start(BIRDS);hello(0)}},4000);
+ fetch(LIVE_BIRDS+"?d="+new Date().toISOString().slice(0,10)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){if(done)return;done=true;clearTimeout(t);start(d&&d.birds&&d.birds.length?d:BIRDS);hello(0)})
+ .catch(function(){if(done)return;done=true;clearTimeout(t);if(BIRDS){start(BIRDS);hello(0)}});})();
 })();
 </script>
 </body>

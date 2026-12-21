@@ -9,12 +9,12 @@ Commit the pictures before building so the pinned picture address exists.
 """
 import json, os, subprocess
 
-VERSION = "v8"
+VERSION = "v9"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = "Dspoonage/spooner-tools"
 SHA = subprocess.run(["git", "log", "-1", "--format=%H", "--", "birds"], cwd=HERE,
                      capture_output=True, text=True).stdout.strip() or "main"
-IMG_BASE = "https://cdn.jsdelivr.net/gh/%s@%s/birding-guide/" % (REPO, SHA)
+IMG_BASE = "https://raw.githubusercontent.com/%s/main/birding-guide/" % REPO
 SIGHTINGS = "https://raw.githubusercontent.com/%s/main/birding-guide/sightings.json" % REPO
 
 src = open(os.path.join(HERE, "source.html"), encoding="utf-8").read()
