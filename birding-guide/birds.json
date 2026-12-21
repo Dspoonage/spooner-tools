@@ -256,7 +256,8 @@
 "lens": "500–800mm",
 "settings": "f/5.6, 1/1000s, ISO 1600",
 "tip": "Watch leks only from a car or official hide before dawn, and never approach. RSPB Lake Vyrnwy and Langholm run guided viewings."
-}
+},
+"ebird": "blagro1"
 },
 {
 "id": "black-guillemot",
@@ -623,13 +624,14 @@
 "season": "resident",
 "status": "Red",
 "idtext": "Huge turkey-sized grouse. Males are dark slate with a glossy green breast, a shaggy 'beard' and red eyebrows. Females are smaller and rusty-brown.",
-"where": "Very rare, only in old Caledonian pinewoods in the Scottish Highlands (mainly Strathspey). Fewer than 600 birds remain.",
+"where": "Very rare, only in old Caledonian pinewoods in the Scottish Highlands (mainly Strathspey). Fewer than 600 birds remain. eBird hides its locations as a sensitive species, so no sightings map is shown.",
 "photo": {
 "months": "Avoid disturbance",
 "lens": "—",
 "settings": "—",
 "tip": "Please don't go looking for them. Capercaillie are critically endangered in Britain and very sensitive to disturbance. Stick to waymarked paths in pinewoods and keep dogs on leads."
-}
+},
+"ebird": "wescap1"
 },
 {
 "id": "carrion-crow",
@@ -3517,7 +3519,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/1600s, ISO 400, +0.7 EV in snow",
 "tip": "Walk slowly on the high tops and scan the boulders. They often sit tight and let you pass. Overexpose slightly on snow."
-}
+},
+"ebird": "rocpta1"
 },
 {
 "id": "puffin",
@@ -4148,7 +4151,8 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Look for flocks drinking at puddles in pinewood car parks. Telling it from Common Crossbill usually needs a sound recording."
-}
+},
+"ebird": "scocro1"
 },
 {
 "id": "sedge-warbler",

@@ -19,12 +19,12 @@ API = "https://api.ebird.org/v2/"
 def get(path, params=None):
     url = API + path + ("?" + urllib.parse.urlencode(params) if params else "")
     req = urllib.request.Request(url, headers={"X-eBirdApiToken": KEY, "User-Agent": "SpoonerPhotographyBirdingGuide/1.0"})
-    for attempt in range(3):
+    for attempt in range(2):
         try:
-            with urllib.request.urlopen(req, timeout=60) as r:
+            with urllib.request.urlopen(req, timeout=25) as r:
                 return json.loads(r.read().decode("utf-8"))
         except Exception as e:  # network blip or rate limit: wait and retry
-            if attempt == 2:
+            if attempt == 1:
                 raise
             print("  retry after error:", e)
             time.sleep(5 * (attempt + 1))
