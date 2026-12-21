@@ -398,7 +398,7 @@ function render(){
       '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
       '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status,true)+
       (sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"0 recent")+'</span>':'')+'</div></div></button>'+
-      '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i><span class="lbl">'+(seen[b.id]?"Seen":"Seen it?")+'</span></button></div>';
+      '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i><span class="lbl">'+(seen[b.id]?"Seen":"Seen?")+'</span></button></div>';
   }).join("");
 }
 $("#grid").addEventListener("click",function(e){var t=e.target.closest("[data-tick]");if(t){toggleSeen(t.getAttribute("data-tick"));render();return}var c=e.target.closest(".open");if(c)openBird(c.getAttribute("data-id"))});
