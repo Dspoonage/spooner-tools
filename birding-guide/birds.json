@@ -1793,14 +1793,15 @@
 ],
 "season": "resident",
 "status": "Red",
-"idtext": "Small, streaky brown finch with a red forehead, a small black bib and buff wing bars. Breeding males have a pink flush on the breast. Gives buzzing flight calls.",
+"idtext": "Small, streaky brown finch with a red forehead, a small black bib and buff wing bars. Breeding males have a pink flush on the breast. Gives buzzing flight calls. (Since 2024, eBird and the BTO treat all redpolls as one species, so the sightings map shows all redpolls.)",
 "where": "Birch and alder woods, young plantations and scrub. In winter, flocks feed in alders and birches and sometimes visit nyjer feeders.",
 "photo": {
 "months": "Jan–Apr",
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Garden nyjer feeders near birch woods bring them in late winter. They're tame, so a perch beside the feeder works well."
-}
+},
+"ebird": "redpol1"
 },
 {
 "id": "lesser-spotted-woodpecker",
