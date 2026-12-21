@@ -135,6 +135,22 @@
   .basemap{filter:sepia(.18) saturate(1.1)}
   .leaflet-popup-content{font:13px/1.4 Inter,system-ui,sans-serif}
 
+  /* desktop: filter bar stays pinned while the birds scroll inside the embed */
+  html{scrollbar-width:thin;scrollbar-color:#c9bfa9 transparent}
+  ::-webkit-scrollbar{width:10px}::-webkit-scrollbar-thumb{background:#c9bfa9;border-radius:10px;border:2px solid var(--paper)}
+  @media (min-width:761px){
+    .toolbar{position:sticky;top:6px;z-index:5;padding:10px 12px;gap:8px}
+    .toolbar select{font-size:.85rem;padding:8px 8px}
+    .search{flex:1 1 190px}
+    .grid{grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+    .card .body{padding:6px 9px 9px}
+    .card .nm{font-size:.95rem}
+    .card img{aspect-ratio:auto;height:140px;padding:6px 10px}
+    .card .tags{flex-wrap:nowrap;overflow:hidden}
+    .card .sci{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .app{padding-top:14px}
+    .meta{margin:10px 2px 8px}
+  }
   @media (max-width:760px){
     h1{font-size:1.5rem}
     .dmain{grid-template-columns:1fr}
@@ -328,7 +344,7 @@ function render(){
     return '<div class="card"><button class="open" data-id="'+b.id+'">'+
       '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
       '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status)+
-      '<span class="pill">'+esc(seasonName[b.season]||b.season)+'</span>'+(sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"none recent")+'</span>':'')+'</div></div></button>'+
+      (sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"0 recent")+'</span>':'')+'</div></div></button>'+
       '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i>'+(seen[b.id]?"Seen":"Seen it?")+'</button></div>';
   }).join("");
 }
