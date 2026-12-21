@@ -232,6 +232,33 @@
 }
 },
 {
+"id": "black-grouse",
+"name": "Black Grouse",
+"sci": "Lyrurus tetrix",
+"group": "Gamebirds",
+"habitats": [
+"upland",
+"woodland"
+],
+"cm": 55,
+"colours": [
+"black",
+"blue",
+"white",
+"red"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "Males are glossy blue-black with a lyre-shaped tail, fluffy white under-tail and red wattles over the eye. Females (greyhens) are mottled brown.",
+"where": "Moorland edges with scattered trees in northern England, Wales and Scotland. Males display at dawn 'leks' in spring.",
+"photo": {
+"months": "Mar–May",
+"lens": "500–800mm",
+"settings": "f/5.6, 1/1000s, ISO 1600",
+"tip": "Watch leks only from a car or official hide before dawn, and never approach. RSPB Lake Vyrnwy and Langholm run guided viewings."
+}
+},
+{
 "id": "black-guillemot",
 "name": "Black Guillemot",
 "sci": "Cepphus grylle",
@@ -575,6 +602,33 @@
 "lens": "100–400mm",
 "settings": "f/7.1, 1/1600s, ISO 400",
 "tip": "Easy and approachable, so great for practising flight shots as they come in to land with feet out."
+}
+},
+{
+"id": "capercaillie",
+"name": "Capercaillie",
+"sci": "Tetrao urogallus",
+"group": "Gamebirds",
+"habitats": [
+"woodland",
+"upland"
+],
+"cm": 80,
+"colours": [
+"black",
+"green",
+"brown",
+"red"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "Huge turkey-sized grouse. Males are dark slate with a glossy green breast, a shaggy 'beard' and red eyebrows. Females are smaller and rusty-brown.",
+"where": "Very rare, only in old Caledonian pinewoods in the Scottish Highlands (mainly Strathspey). Fewer than 600 birds remain.",
+"photo": {
+"months": "Avoid disturbance",
+"lens": "—",
+"settings": "—",
+"tip": "Please don't go looking for them. Capercaillie are critically endangered in Britain and very sensitive to disturbance. Stick to waymarked paths in pinewoods and keep dogs on leads."
 }
 },
 {
@@ -3438,6 +3492,32 @@
 }
 },
 {
+"id": "ptarmigan",
+"name": "Ptarmigan",
+"sci": "Lagopus muta",
+"group": "Gamebirds",
+"habitats": [
+"upland"
+],
+"cm": 35,
+"colours": [
+"white",
+"grey",
+"brown",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Mountain grouse that changes colour with the seasons: pure white in winter, mottled grey-brown with white wings in summer. Males have red eye combs.",
+"where": "High Scottish mountain tops above 700m, e.g. the Cairngorm plateau. Superbly camouflaged among boulders.",
+"photo": {
+"months": "Feb–Apr (white plumage)",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/1600s, ISO 400, +0.7 EV in snow",
+"tip": "Walk slowly on the high tops and scan the boulders. They often sit tight and let you pass. Overexpose slightly on snow."
+}
+},
+{
 "id": "puffin",
 "name": "Puffin",
 "sci": "Fratercula arctica",
@@ -4042,6 +4122,30 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/3200s, ISO 400",
 "tip": "Catch adults bringing sandeels to chicks. Look for the yellow bill tip and the shaggy crest in profile."
+}
+},
+{
+"id": "scottish-crossbill",
+"name": "Scottish Crossbill",
+"sci": "Loxia scotica",
+"group": "Finches",
+"habitats": [
+"woodland"
+],
+"cm": 17,
+"colours": [
+"red",
+"green"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Britain's only endemic bird. Almost identical to the Common Crossbill but with a slightly heavier bill. Best told by its flight call. Males are red, females green.",
+"where": "Only in the Caledonian pinewoods of the Scottish Highlands, e.g. Abernethy and Glen Affric.",
+"photo": {
+"months": "Feb–Apr",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 1600",
+"tip": "Look for flocks drinking at puddles in pinewood car parks. Telling it from Common Crossbill usually needs a sound recording."
 }
 },
 {
