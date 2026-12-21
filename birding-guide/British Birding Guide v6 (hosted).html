@@ -288,7 +288,7 @@ var colourAlias={olive:"green",gold:"yellow",copper:"chestnut",cream:"buff",purp
 var activeColours={};
 
 function sizeClass(cm){return cm<15?"s":cm<25?"m":cm<45?"l":"xl"}
-function statusPill(s){var c=s==="Red"?"red":s==="Amber"?"amber":s==="Green"?"green":"na";return '<span class="pill '+c+'">'+(s==="Not assessed"?"Introduced":esc(s)+" list")+'</span>'}
+function statusPill(s,short){var c=s==="Red"?"red":s==="Amber"?"amber":s==="Green"?"green":"na";return '<span class="pill '+c+'" title="UK '+(s==="Not assessed"?"introduced species, not assessed":esc(s)+" list (conservation status)")+'">'+(s==="Not assessed"?"Introduced":esc(s)+(short?"":" list"))+'</span>'}
 var seasonName={resident:"All year",summer:"Summer visitor",winter:"Winter visitor",passage:"Passage migrant"};
 function reports(id){return sightings&&sightings.birds[id]?sightings.birds[id].n:0}
 
@@ -344,7 +344,7 @@ function render(){
     var n=reports(b.id);
     return '<div class="card"><button class="open" data-id="'+b.id+'">'+
       '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
-      '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status)+
+      '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status,true)+
       (sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"0 recent")+'</span>':'')+'</div></div></button>'+
       '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i>'+(seen[b.id]?"Seen":"Seen it?")+'</button></div>';
   }).join("");
