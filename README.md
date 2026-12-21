@@ -15,6 +15,17 @@ The Wix embed loads these files from
 
 Links to Clifton Cameras are affiliate links (Awin).
 
+## drone-finder
+
+The Drone Finder: camera drone recommendations, a side-by-side drone comparer and a UK drone rules check.
+
+- `prices.json` - the drones, their specs and Clifton Cameras kit prices and product links. Updated monthly; see `UPDATING.md`.
+- `drones/*.webp`, `subjects/*.webp` - pictures used by the tool (made with ChatGPT image generation).
+- `source.html` - the tool's source. `make.py` builds the Wix embed from it.
+
+The Wix embed loads these files from
+`https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@main/drone-finder/`. Links to Clifton Cameras are affiliate links (Awin).
+
 ## birding-guide
 
 The British Birding Guide: 113 British birds with watercolour illustrations (made with ChatGPT image generation),
