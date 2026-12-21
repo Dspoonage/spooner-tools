@@ -1220,7 +1220,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/2000s, ISO 400",
 "tip": "Spring migrants on Pendle Hill or the Norfolk fields can be very tame. Keep low and move slowly."
-}
+},
+"ebird": "eurdot"
 },
 {
 "id": "dunlin",
@@ -2758,7 +2759,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "The yellow eye-ring is the key detail. Shoot at ground level from a hide on gravel-pit reserves."
-}
+},
+"ebird": "lirplo"
 },
 {
 "id": "little-tern",
