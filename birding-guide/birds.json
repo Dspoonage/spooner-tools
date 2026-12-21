@@ -80,6 +80,31 @@
 }
 },
 {
+"id": "bar-tailed-godwit",
+"name": "Bar-tailed Godwit",
+"sci": "Limosa lapponica",
+"group": "Waders",
+"habitats": [
+"coast"
+],
+"cm": 38,
+"colours": [
+"brown",
+"orange",
+"grey"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Shorter-legged than Black-tailed, with a slightly upturned bill, a streaky back and a barred tail. No white wing bar. Breeding males are deep rust-red.",
+"where": "Sandy estuaries and beaches in winter. Holds the world record for non-stop bird flight.",
+"photo": {
+"months": "Sep–Apr",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Feeding flocks follow the tide edge. Position yourself ahead of the rising tide and let them come to you."
+}
+},
+{
 "id": "barn-owl",
 "name": "Barn Owl",
 "sci": "Tyto alba",
@@ -284,6 +309,33 @@
 "lens": "100–400mm",
 "settings": "f/7.1, 1/2500s, ISO 400",
 "tip": "Feeding time at the park makes for great action. Track them in flight with continuous AF and a fast shutter."
+}
+},
+{
+"id": "black-tailed-godwit",
+"name": "Black-tailed Godwit",
+"sci": "Limosa limosa",
+"group": "Waders",
+"habitats": [
+"wetland",
+"coast"
+],
+"cm": 42,
+"colours": [
+"orange",
+"grey",
+"black",
+"white"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Tall, elegant wader with a long, straight bill, a bold white wing bar and a black-and-white tail. Brick-red neck and breast in summer.",
+"where": "Estuaries and wet grassland. A tiny number breed on the Ouse and Nene Washes. Big flocks winter in the south.",
+"photo": {
+"months": "Mar–Apr",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Spring birds moulting into red plumage on reserves like Titchwell are approachable from hides."
 }
 },
 {
@@ -761,6 +813,31 @@
 }
 },
 {
+"id": "common-sandpiper",
+"name": "Common Sandpiper",
+"sci": "Actitis hypoleucos",
+"group": "Waders",
+"habitats": [
+"wetland",
+"upland"
+],
+"cm": 20,
+"colours": [
+"brown",
+"white"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Small, brown and white wader that constantly bobs its rear end. Flies low over water on flickering wings with a thin 'swee-wee-wee' call.",
+"where": "Breeds by upland rivers, lochs and reservoirs. Seen on migration at lakes and estuaries.",
+"photo": {
+"months": "May–Jul",
+"lens": "500–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Upland stream rocks make clean perches. Get down at water level and wait for one to land nearby."
+}
+},
+{
 "id": "common-scoter",
 "name": "Common Scoter",
 "sci": "Melanitta nigra",
@@ -1063,6 +1140,32 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Dippers have favourite rocks, often marked with white droppings. Find one, set up low and wait."
+}
+},
+{
+"id": "dotterel",
+"name": "Dotterel",
+"sci": "Charadrius morinellus",
+"group": "Waders",
+"habitats": [
+"upland"
+],
+"cm": 22,
+"colours": [
+"orange",
+"grey",
+"white",
+"black"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Beautiful mountain plover with a bold white eyebrow forming a V on the nape, a white breast band and a chestnut-orange belly. Females are brighter than males.",
+"where": "Breeds on high plateaus in the Cairngorms. Small 'trips' stop on traditional hills and fields in England in early May.",
+"photo": {
+"months": "May",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/2000s, ISO 400",
+"tip": "Spring migrants on Pendle Hill or the Norfolk fields can be very tame. Keep low and move slowly."
 }
 },
 {
@@ -1403,6 +1506,33 @@
 }
 },
 {
+"id": "golden-plover",
+"name": "Golden Plover",
+"sci": "Pluvialis apricaria",
+"group": "Waders",
+"habitats": [
+"upland",
+"farmland",
+"coast"
+],
+"cm": 27,
+"colours": [
+"gold",
+"black",
+"white"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Plump plover spangled with gold and black above. In summer it has a black face and belly edged with white. Gives a mournful whistle.",
+"where": "Breeds on northern moors and bogs. Big winter flocks gather on farmland and estuaries, often with Lapwings.",
+"photo": {
+"months": "Apr–Jun (moors)",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Breeding birds stand on moorland hummocks near roads in the Pennines and Flow Country. Use the car as a hide."
+}
+},
+{
 "id": "goldeneye",
 "name": "Goldeneye",
 "sci": "Bucephala clangula",
@@ -1716,6 +1846,31 @@
 }
 },
 {
+"id": "green-sandpiper",
+"name": "Green Sandpiper",
+"sci": "Tringa ochropus",
+"group": "Waders",
+"habitats": [
+"wetland"
+],
+"cm": 22,
+"colours": [
+"brown",
+"white",
+"green"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Dark olive-brown above with fine pale spots, clean white below, and a bright white rump that flashes in flight like a giant House Martin.",
+"where": "Small pools, ditches and sewage-farm channels, mainly from July to April.",
+"photo": {
+"months": "Jul–Mar",
+"lens": "500–800mm",
+"settings": "f/6.3, 1/1600s, ISO 1600",
+"tip": "Shy and quick to fly. Use hides overlooking muddy pool edges on reserves."
+}
+},
+{
 "id": "green-woodpecker",
 "name": "Green Woodpecker",
 "sci": "Picus viridis",
@@ -1769,6 +1924,33 @@
 }
 },
 {
+"id": "greenshank",
+"name": "Greenshank",
+"sci": "Tringa nebularia",
+"group": "Waders",
+"habitats": [
+"coast",
+"wetland",
+"upland"
+],
+"cm": 32,
+"colours": [
+"grey",
+"white",
+"green"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Tall, elegant grey wader with long greenish legs and a slightly upturned bill. Ringing 'tew-tew-tew' call.",
+"where": "Breeds in the Flow Country. Winters on estuaries in the south-west and Ireland. Common on migration.",
+"photo": {
+"months": "Aug–Sep",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Greenshanks often dash after fish in shallow pools. Burst mode catches the chase and water splash."
+}
+},
+{
 "id": "grey-heron",
 "name": "Grey Heron",
 "sci": "Ardea cinerea",
@@ -1818,6 +2000,31 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/1250s, ISO 800",
 "tip": "Pairs call at dusk in early spring. Scan field edges from the car at first light, when they feed out in the open."
+}
+},
+{
+"id": "grey-plover",
+"name": "Grey Plover",
+"sci": "Pluvialis squatarola",
+"group": "Waders",
+"habitats": [
+"coast"
+],
+"cm": 28,
+"colours": [
+"grey",
+"black",
+"white"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Bulky plover, silver-grey in winter. In flight, it shows black 'armpits' under the wing. In summer it has a black face and belly. Gives a sad 'tee-oo-ee' call.",
+"where": "Estuaries and mudflats from autumn to spring, usually spread out rather than in tight flocks.",
+"photo": {
+"months": "Sep–Apr",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Spring birds in black breeding plumage are a treat. Look for them on estuaries in late April and May."
 }
 },
 {
@@ -2214,6 +2421,31 @@
 }
 },
 {
+"id": "knot",
+"name": "Knot",
+"sci": "Calidris canutus",
+"group": "Waders",
+"habitats": [
+"coast"
+],
+"cm": 24,
+"colours": [
+"grey",
+"red",
+"white"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Dumpy, short-legged grey wader in winter. In summer it turns brick-red underneath. Gathers in enormous swirling flocks.",
+"where": "Large estuaries in winter, famously the Wash (RSPB Snettisham), Morecambe Bay and the Dee.",
+"photo": {
+"months": "Sep–Mar",
+"lens": "100–600mm",
+"settings": "Flocks: f/8, 1/2500s, ISO 800",
+"tip": "Snettisham's big spring tides push tens of thousands of Knot onto the pits at dawn. Check the RSPB tide table."
+}
+},
+{
 "id": "lapwing",
 "name": "Lapwing",
 "sci": "Vanellus vanellus",
@@ -2446,6 +2678,32 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/800s, ISO 1600",
 "tip": "Drive farm lanes slowly and scan old trees and barn roofs. Shoot from the car window with a bean bag."
+}
+},
+{
+"id": "little-ringed-plover",
+"name": "Little Ringed Plover",
+"sci": "Charadrius dubius",
+"group": "Waders",
+"habitats": [
+"wetland"
+],
+"cm": 15,
+"colours": [
+"brown",
+"white",
+"black",
+"yellow"
+],
+"season": "summer",
+"status": "Green",
+"idtext": "Smaller and slimmer than a Ringed Plover, with a bright yellow eye-ring, a thin dark bill and pale legs. No white wing bar in flight.",
+"where": "Gravel pits, quarries and dry reservoir margins inland, from March to August.",
+"photo": {
+"months": "Apr–Jun",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "The yellow eye-ring is the key detail. Shoot at ground level from a hide on gravel-pit reserves."
 }
 },
 {
@@ -3205,6 +3463,31 @@
 }
 },
 {
+"id": "purple-sandpiper",
+"name": "Purple Sandpiper",
+"sci": "Calidris maritima",
+"group": "Waders",
+"habitats": [
+"coast"
+],
+"cm": 21,
+"colours": [
+"grey",
+"purple",
+"orange"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Stocky, dark slate-grey wader with a faint purple sheen, orange-yellow legs and the base of the bill. Very tame.",
+"where": "Rocky shores, piers and breakwaters in winter, especially on the east coast and in Scotland.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "They feed among wave-washed rocks and can be approached closely. Keep an eye on the waves yourself."
+}
+},
+{
 "id": "quail",
 "name": "Quail",
 "sci": "Coturnix coturnix",
@@ -3661,6 +3944,32 @@
 }
 },
 {
+"id": "ruff",
+"name": "Ruff",
+"sci": "Calidris pugnax",
+"group": "Waders",
+"habitats": [
+"wetland"
+],
+"cm": 26,
+"colours": [
+"brown",
+"buff",
+"orange",
+"black"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Very variable medium wader with a small head and a long neck. Breeding males grow extravagant ruffs in many colours. Non-breeding birds have scaly backs.",
+"where": "Wet grassland and lagoons on migration in spring and autumn. A few winter here. Rarely breeds.",
+"photo": {
+"months": "Aug–Sep; Apr",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Scaly autumn juveniles are approachable on lagoons. Shoot low from hides to show their scaled backs."
+}
+},
+{
 "id": "sand-martin",
 "name": "Sand Martin",
 "sci": "Riparia riparia",
@@ -3682,6 +3991,31 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Many reserves have artificial Sand Martin walls near hides. Pre-focus on a nest hole and wait for a bird to come in."
+}
+},
+{
+"id": "sanderling",
+"name": "Sanderling",
+"sci": "Calidris alba",
+"group": "Waders",
+"habitats": [
+"coast"
+],
+"cm": 20,
+"colours": [
+"white",
+"grey",
+"black"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Very pale, small wader with black legs and bill. Runs like a clockwork toy along the edge of breaking waves.",
+"where": "Sandy beaches around the coast from August to May.",
+"photo": {
+"months": "Sep–Apr",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/2500s, ISO 400, -0.7 EV",
+"tip": "Lie flat on wet sand and let them run towards you. Low sun gives lovely rim-lit wave backgrounds."
 }
 },
 {
@@ -4535,6 +4869,31 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "Spring migrants on coastal headlands can be quite tame. Approach slowly and low, pausing when the bird looks at you."
+}
+},
+{
+"id": "whimbrel",
+"name": "Whimbrel",
+"sci": "Numenius phaeopus",
+"group": "Waders",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 42,
+"colours": [
+"brown",
+"buff"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Like a smaller Curlew with a shorter bill that bends sharply near the tip, and a bold striped crown. Rippling call of seven whistles.",
+"where": "Breeds in Shetland. Passes through coasts in April–May and July–August.",
+"photo": {
+"months": "Apr–May",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Spring migrants feed on coastal fields. The crown stripes are the giveaway, so get a clean head shot."
 }
 },
 {
