@@ -43,6 +43,12 @@
   .vf canvas{width:100%;display:block;border-radius:8px;background:#111}
   .band canvas{width:100%;aspect-ratio:3/2;display:block;border-radius:7px;margin-bottom:8px;background:#111}
   .band em{display:block;font-style:normal;font-size:.74rem;color:var(--blue);font-weight:600;margin-top:6px}
+  .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+  .tile{border:2px solid var(--line);background:var(--chip);color:var(--ink);border-radius:14px;padding:8px 4px 7px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:6px;font:600 .74rem/1.2 inherit;font-family:inherit;text-align:center;position:relative}
+  .tile img{width:72px;height:72px;border-radius:12px;object-fit:cover;display:block;transition:transform .15s}
+  .tile:hover img{transform:scale(1.04)}
+  .tile.on{border-color:var(--accent);background:var(--panel)}
+  .tile.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:.72rem;line-height:20px}
   .chip.on{background:var(--ink);color:var(--panel);border-color:var(--ink)}
   .hint{font-size:.76rem;color:var(--muted);line-height:1.45}
   .hero{display:flex;gap:14px;align-items:center}
@@ -119,6 +125,9 @@
     #cQ{order:1}#results{order:2}#cSplit{order:3}
     .bands{grid-template-columns:1fr 1fr}
   }
+  @media (max-width:560px){
+    .tile img{width:100%;height:auto;aspect-ratio:1;max-width:72px}.tiles{gap:6px}.tile{font-size:.68rem}
+  }
   @media (max-width:520px){
     .feat,.pc{grid-template-columns:1fr}
     .bands{grid-template-columns:1fr}
@@ -147,7 +156,7 @@
     <div class="cols">
       <div class="col">
         <div class="card" id="cQ">
-          <div class="q"><p class="ql">What do you shoot? <small>(pick all that apply)</small></p><div class="chips" id="qSubj"></div></div>
+          <div class="q"><p class="ql">What do you shoot? <small>(pick all that apply)</small></p><div class="tiles" id="qSubj"></div></div>
           <div class="q"><p class="ql">Your experience</p><div class="chips" id="qExp"></div></div>
           <div class="q"><p class="ql">Total budget <small>(body + lenses)</small></p><div class="chips" id="qBud"></div></div>
           <div class="q"><p class="ql">What matters most? <small>(optional)</small></p><div class="chips" id="qPri"></div></div>
@@ -316,7 +325,8 @@ function chip(label,on,img){
 }
 function buildQuestions(){
   var q=$('#qSubj');q.innerHTML='';
-  Object.keys(SUBJ).forEach(function(k){var b=chip(SUBJ[k].label,S.subj[k],'subjects/'+k+'.webp');b.onclick=function(){if(S.subj[k])delete S.subj[k];else S.subj[k]=1;buildQuestions();render()};q.appendChild(b)});
+  Object.keys(SUBJ).forEach(function(k){var b=el('button','tile'+(S.subj[k]?' on':''),'<img alt="" src="'+asset('subjects/'+k+'.webp')+'"><span>'+SUBJ[k].label+'</span>');
+    b.type='button';b.setAttribute('aria-pressed',S.subj[k]?'true':'false');b.onclick=function(){if(S.subj[k])delete S.subj[k];else S.subj[k]=1;buildQuestions();render()};q.appendChild(b)});
   q=$('#qExp');q.innerHTML='';
   Object.keys(EXP).forEach(function(k){var b=chip(EXP[k].label,S.exp===k);b.onclick=function(){S.exp=k;buildQuestions();render()};q.appendChild(b)});
   q=$('#qBud');q.innerHTML='';

@@ -1,8 +1,8 @@
 """Build the Camera & Lens Finder embed for Wix.
 
-python3 make.py            -> "Camera Lens Finder (hosted).html": small file that loads
+python3 make.py            -> "Camera Lens Finder v2 (hosted).html": small file that loads
                               prices.json and the pictures from this repo via jsDelivr
-python3 make.py --inline   -> "Camera Lens Finder.html": everything built in (no internet needed)
+python3 make.py --inline   -> "Camera Lens Finder v2.html": everything built in (no internet needed)
 """
 import base64, glob, json, os, sys
 
@@ -37,6 +37,6 @@ def build(out, base, inline, img_base="", raw=""):
 
 if __name__ == "__main__":
     if "--inline" in sys.argv:
-        build(os.path.join(HERE, "Camera Lens Finder.html"), "", True)
+        build(os.path.join(HERE, "Camera Lens Finder v2.html"), "", True)
     else:
-        build(os.path.join(HERE, "Camera Lens Finder (hosted).html"), BASE, False, IMG_BASE, RAW)
+        build(os.path.join(HERE, "Camera Lens Finder v2 (hosted).html"), BASE, False, IMG_BASE, RAW)
