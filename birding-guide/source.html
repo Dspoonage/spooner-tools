@@ -38,6 +38,7 @@
   .swatches .lab{font-size:.8rem;color:var(--muted);margin-right:2px}
   .sw{width:24px;height:24px;border-radius:50%;border:2px solid var(--card);outline:1px solid var(--line);padding:0}
   .sw[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:1px}
+  .sortlab{font-size:.8rem;color:var(--muted)}
   .linkbtn{border:0;background:none;color:var(--moss);font-weight:600;font-size:.85rem;padding:4px}
   .meta{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:var(--muted);font-size:.85rem;margin:14px 2px 10px}
 
@@ -186,11 +187,11 @@
           <select id="fSeason" aria-label="When"><option value="">Any time of year</option><option value="resident">All year (resident)</option><option value="summer">Summer visitor</option><option value="winter">Winter visitor</option><option value="now">Reported this fortnight</option></select>
           <select id="fSize" aria-label="Size"><option value="">Any size</option><option value="s">Tiny (under 15cm)</option><option value="m">Small (15–24cm)</option><option value="l">Medium (25–44cm)</option><option value="xl">Large (45cm+)</option></select>
           <select id="fStatus" aria-label="Conservation status"><option value="">Any status</option><option value="Red">Red list</option><option value="Amber">Amber list</option><option value="Green">Green list</option></select>
-          <select id="sort" aria-label="Sort"><option value="az">A–Z</option><option value="group">By family</option><option value="recent">Most reported</option><option value="small">Smallest first</option><option value="large">Largest first</option></select>
         </div>
         <div class="row" style="justify-content:space-between">
           <div class="swatches" id="swatches"><span class="lab">Colours:</span></div>
-          <button class="linkbtn" id="reset">Reset filters</button>
+          <div class="row"><label class="sortlab" for="sort">Sort</label><select id="sort"><option value="az">A–Z</option><option value="group">By family</option><option value="recent">Most reported</option><option value="small">Smallest first</option><option value="large">Largest first</option></select>
+          <button class="linkbtn" id="reset">Reset filters</button></div>
         </div>
       </div>
       <div class="meta"><span id="count"></span><span id="updated">Loading recent sightings…</span></div>

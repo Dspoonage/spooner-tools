@@ -9,7 +9,7 @@ Commit the pictures before building so the pinned picture address exists.
 """
 import json, os, subprocess
 
-VERSION = "v5"
+VERSION = "v6"
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = "Dspoonage/spooner-tools"
 SHA = subprocess.run(["git", "log", "-1", "--format=%H", "--", "birds"], cwd=HERE,
