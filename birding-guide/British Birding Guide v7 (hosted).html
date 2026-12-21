@@ -152,6 +152,8 @@
     .app{padding-top:14px}
     .meta{margin:10px 2px 8px}
   }
+  .more{display:contents}
+  .filtbtn{display:none}
   @media (max-width:760px){
     h1{font-size:1.5rem}
     .dmain{grid-template-columns:1fr}
@@ -159,6 +161,53 @@
     .dtext h2{font-size:1.6rem}
     #map{height:340px}
     .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+  }
+  @media (max-width:480px){
+    body{font-size:14px}
+    .app{padding:10px 8px 18px}
+    header.top{gap:8px;margin-bottom:8px}
+    h1{font-size:1.3rem}
+    .sub{display:none}
+    .tabs{width:100%}
+    .tab{flex:1;padding:7px 2px;font-size:.72rem;white-space:nowrap}
+    .tab .n{min-width:1.4em;font-size:.66rem;margin-left:2px}
+    .dnav{padding:8px}
+    .dnav .row{flex-wrap:nowrap;gap:5px}
+    .dnav .btn{padding:6px 9px;font-size:.76rem;white-space:nowrap}
+    .dimg img{max-height:230px}
+    .toolbar{position:sticky;top:0;z-index:5;padding:8px;gap:8px;border-radius:12px}
+    .toolbar>.row:first-child{flex-wrap:wrap}
+    .search{flex:1 1 0;min-width:0}
+    .search input{padding:8px 8px 8px 30px;font-size:.85rem}
+    .search svg{left:9px}
+    .filtbtn{display:inline-block;padding:8px 10px;font-size:.8rem;white-space:nowrap}
+    .more{display:none}
+    .toolbar.open .more{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%}
+    .more select{font-size:.8rem;padding:7px 6px;width:100%}
+    .more2{display:none!important}
+    .toolbar.open .more2{display:flex!important}
+    .sw{width:22px;height:22px}
+    .meta{font-size:.72rem;margin:8px 2px 6px}
+    .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+    .card{border-radius:10px}
+    .card img{aspect-ratio:auto;height:96px;padding:4px 8px}
+    .card .body{padding:5px 7px 7px}
+    .card .nm{font-size:.84rem}
+    .card .sci{font-size:.68rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .card .tags{margin-top:4px;gap:3px;flex-wrap:nowrap;overflow:hidden}
+    .pill{font-size:.62rem;padding:1px 5px}
+    .tickbox{top:5px;right:5px;padding:3px;border-radius:7px}
+    .tickbox i{width:17px;height:17px}
+    .tickbox .lbl{display:none}
+    .dtext{padding:14px}
+    .dtext h2{font-size:1.4rem}
+    .mapwrap{padding:12px}
+    #map{height:260px}
+    .panel{padding:14px}
+    .panel h2{font-size:1.3rem}
+    .checks{grid-template-columns:1fr}
+    .choices{grid-template-columns:1fr}
+    footer.credits{font-size:.68rem}
   }
 </style>
 </head>
@@ -183,12 +232,15 @@
         <div class="row">
           <label class="search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
             <input id="q" type="search" placeholder="Search by name, e.g. robin, owl, Turdus…" aria-label="Search birds"></label>
+          <button class="btn filtbtn" id="filtBtn" aria-expanded="false" aria-controls="moreFilters">Filters ▾</button>
+          <div class="more" id="moreFilters">
           <select id="fHab" aria-label="Habitat"><option value="">All habitats</option><option value="garden">Garden</option><option value="town">Town &amp; park</option><option value="woodland">Woodland</option><option value="farmland">Farmland</option><option value="wetland">Wetland &amp; rivers</option><option value="coast">Coast &amp; sea</option><option value="upland">Moor &amp; mountain</option></select>
           <select id="fSeason" aria-label="When"><option value="">Any time of year</option><option value="resident">All year (resident)</option><option value="summer">Summer visitor</option><option value="winter">Winter visitor</option><option value="now">Reported this fortnight</option></select>
           <select id="fSize" aria-label="Size"><option value="">Any size</option><option value="s">Tiny (under 15cm)</option><option value="m">Small (15–24cm)</option><option value="l">Medium (25–44cm)</option><option value="xl">Large (45cm+)</option></select>
           <select id="fStatus" aria-label="Conservation status"><option value="">Any status</option><option value="Red">Red list</option><option value="Amber">Amber list</option><option value="Green">Green list</option></select>
+          </div>
         </div>
-        <div class="row" style="justify-content:space-between">
+        <div class="row more2" style="justify-content:space-between">
           <div class="swatches" id="swatches"><span class="lab">Colours:</span></div>
           <div class="row"><label class="sortlab" for="sort">Sort</label><select id="sort"><option value="az">A–Z</option><option value="group">By family</option><option value="recent">Most reported</option><option value="small">Smallest first</option><option value="large">Largest first</option></select>
           <button class="linkbtn" id="reset">Reset filters</button></div>
@@ -346,11 +398,12 @@ function render(){
       '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
       '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status,true)+
       (sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"0 recent")+'</span>':'')+'</div></div></button>'+
-      '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i>'+(seen[b.id]?"Seen":"Seen it?")+'</button></div>';
+      '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i><span class="lbl">'+(seen[b.id]?"Seen":"Seen it?")+'</span></button></div>';
   }).join("");
 }
 $("#grid").addEventListener("click",function(e){var t=e.target.closest("[data-tick]");if(t){toggleSeen(t.getAttribute("data-tick"));render();return}var c=e.target.closest(".open");if(c)openBird(c.getAttribute("data-id"))});
 ["#q","#fHab","#fSeason","#fSize","#fStatus","#sort"].forEach(function(s){$(s).addEventListener(s==="#q"?"input":"change",render)});
+$("#filtBtn").onclick=function(){var t=document.querySelector(".toolbar"),o=t.classList.toggle("open");this.setAttribute("aria-expanded",o?"true":"false");this.textContent=o?"Filters ▴":"Filters ▾"};
 $("#reset").onclick=function(){$("#q").value="";["#fHab","#fSeason","#fSize","#fStatus"].forEach(function(s){$(s).value=""});$("#sort").value="az";activeColours={};document.querySelectorAll(".sw").forEach(function(b){b.setAttribute("aria-pressed","false")});render()};
 
 /* ---------- detail ---------- */
