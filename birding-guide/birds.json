@@ -77,7 +77,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/2000s, ISO 400, -0.7 EV",
 "tip": "Hides at Minsmere and Titchwell give close views. Shoot in soft light to hold detail in the whites."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "bar-tailed-godwit",
@@ -128,7 +129,8 @@
 "lens": "300–600mm",
 "settings": "f/5.6, 1/1600s, ISO 3200–6400",
 "tip": "Watch a hunting beat from the same spot each evening. Barn Owls quarter the same route, so you can learn where to stand."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "barnacle-goose",
@@ -179,7 +181,8 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/2000s, ISO 800",
 "tip": "On calm autumn mornings they collect grit from the paths at reserves like Minsmere. Get there at dawn and keep low."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "bewicks-swan",
@@ -204,7 +207,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/1600s, ISO 1600, -0.7 EV",
 "tip": "Floodlit swan feeds at Slimbridge and Welney give close views. Compare bill patterns with Whooper Swans."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "bittern",
@@ -229,7 +233,8 @@
 "lens": "500–800mm",
 "settings": "f/6.3, 1/1250s, ISO 1600",
 "tip": "Frozen winters push Bitterns into the open along ditch edges. Spring flights over Ham Wall reedbeds are another great chance."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "black-grouse",
@@ -257,7 +262,12 @@
 "settings": "f/5.6, 1/1000s, ISO 1600",
 "tip": "Watch leks only from a car or official hide before dawn, and never approach. RSPB Lake Vyrnwy and Langholm run guided viewings."
 },
-"ebird": "blagro1"
+"ebird": "blagro1",
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
+}
 },
 {
 "id": "black-guillemot",
@@ -308,7 +318,8 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "Wintering birds use the same rocks, walls and rooftops each day. Check harbour walls and seaside promenades in the south-west."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "black-headed-gull",
@@ -364,7 +375,8 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Spring birds moulting into red plumage on reserves like Titchwell are approachable from hides."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "black-throated-diver",
@@ -390,7 +402,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Use public viewpoints only. Breeding divers are Schedule 1 protected and must never be disturbed."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "03-15",
+"to": "08-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "blackbird",
@@ -497,7 +515,13 @@
 "lens": "200–600mm",
 "settings": "f/6.3, 1/1250s, ISO 1600",
 "tip": "Scatter seed under beech trees or along woodland rides and check the Chaffinch flock for the orange birds."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "05-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "brent-goose",
@@ -624,14 +648,20 @@
 "season": "resident",
 "status": "Red",
 "idtext": "Huge turkey-sized grouse. Males are dark slate with a glossy green breast, a shaggy 'beard' and red eyebrows. Females are smaller and rusty-brown.",
-"where": "Very rare, only in old Caledonian pinewoods in the Scottish Highlands (mainly Strathspey). Fewer than 600 birds remain. eBird hides its locations as a sensitive species, so no sightings map is shown.",
+"where": "Very rare, only in old Caledonian pinewoods in the Scottish Highlands (mainly Strathspey). Fewer than 600 birds remain.",
 "photo": {
 "months": "Avoid disturbance",
 "lens": "—",
 "settings": "—",
 "tip": "Please don't go looking for them. Capercaillie are critically endangered in Britain and very sensitive to disturbance. Stick to waymarked paths in pinewoods and keep dogs on leads."
 },
-"ebird": "wescap1"
+"ebird": "wescap1",
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
+},
+"schedule1": "in Scotland"
 },
 {
 "id": "carrion-crow",
@@ -707,7 +737,8 @@
 "lens": "500–600mm",
 "settings": "f/5.6, 1/1250s, ISO 3200",
 "tip": "A real challenge. Wait where the song keeps coming from and watch for a dark shape crossing a gap in the bramble."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "chaffinch",
@@ -785,7 +816,13 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/2500s, ISO 800",
 "tip": "Cliff-top grassland at South Stack or the Lizard is best. Choughs probe the turf and will let you get close."
-}
+},
+"sensitive": {
+"area": "the Isle of Man",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "coal-tit",
@@ -915,7 +952,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2500s, ISO 800",
 "tip": "Hard to get close. Calm days give the best chance as flocks fly past headlands low over the water."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "common-tern",
@@ -1043,6 +1086,11 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Spring display dances in wet fields are the shot. Use a long lens from public paths, because cranes are wary."
+},
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
 }
 },
 {
@@ -1069,7 +1117,8 @@
 "lens": "300–600mm",
 "settings": "f/5.6, 1/1000s, ISO 3200",
 "tip": "Pinewood feeders near Aviemore and Loch Garten attract them in winter. The crest shows best in soft, even light."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "crossbill",
@@ -1094,7 +1143,8 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Crossbills must drink often because of their dry diet. A puddle or pond in a pine forest is the best place to wait."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "cuckoo",
@@ -1171,7 +1221,13 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Males sing from the tops of gorse on calm spring mornings. Flowering gorse makes a beautiful frame."
-}
+},
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
+},
+"schedule1": "all year"
 },
 {
 "id": "dipper",
@@ -1223,7 +1279,13 @@
 "settings": "f/7.1, 1/2000s, ISO 400",
 "tip": "Spring migrants on Pendle Hill or the Norfolk fields can be very tame. Keep low and move slowly."
 },
-"ebird": "eurdot"
+"ebird": "eurdot",
+"sensitive": {
+"area": "Scotland",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "dunlin",
@@ -1383,7 +1445,13 @@
 "lens": "200–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800–1600",
 "tip": "Frosty mornings and windfall apples bring Fieldfares into gardens. Put out old apples and wait for them to come."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "05-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "firecrest",
@@ -1410,7 +1478,8 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 3200",
 "tip": "Ivy and holly thickets on south-coast headlands hold wintering birds. Watch for movement low down and stay patient."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "fulmar",
@@ -1560,7 +1629,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/3200s, ISO 800, +1 EV",
 "tip": "Scan ridgelines on bright, breezy days. On Mull, a wildlife boat or guided tour boosts your chances greatly."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": null,
+"to": null
+},
+"schedule1": "all year"
 },
 {
 "id": "golden-plover",
@@ -1614,7 +1689,13 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/2500s, ISO 800",
 "tip": "Courtship head-throws in late winter make dramatic shots. Use burst mode and a fast shutter."
-}
+},
+"sensitive": {
+"area": "England",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "during the close season (1 February to 31 August)"
 },
 {
 "id": "goldfinch",
@@ -1694,7 +1775,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2500s, ISO 800, +0.7 EV",
 "tip": "Find a forest viewpoint (e.g. New Fancy in the Forest of Dean) on a still, sunny late-winter morning and scan the skyline."
-}
+},
+"sensitive": {
+"area": "the UK",
+"from": "02-01",
+"to": "08-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "grasshopper-warbler",
@@ -1796,7 +1883,8 @@
 "lens": "400–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Some birds come into harbours (e.g. Penzance, Falmouth). Shoot at water level for intimate portraits."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "great-skua",
@@ -1925,7 +2013,13 @@
 "lens": "500–800mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Shy and quick to fly. Use hides overlooking muddy pool edges on reserves."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "green-woodpecker",
@@ -2005,7 +2099,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Greenshanks often dash after fish in shallow pools. Burst mode catches the chase and water splash."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "05-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "grey-heron",
@@ -2135,7 +2235,8 @@
 "lens": "100–500mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Dawn flights from roost are dramatic. Set up under a flight line before first light."
-}
+},
+"schedule1": "during the close season, in the Outer Hebrides, Caithness, Sutherland and Wester Ross only"
 },
 {
 "id": "guillemot",
@@ -2212,7 +2313,13 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/1600s, ISO 3200",
 "tip": "Winter roost watches at dusk are the ethical way to see them. Never disturb breeding birds, which is illegal without a licence."
-}
+},
+"sensitive": {
+"area": "the UK",
+"from": "02-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "herring-gull",
@@ -2266,7 +2373,8 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/3200s, ISO 800, +0.7 EV",
 "tip": "Wetland reserves like Ham Wall and Lakenheath have dozens of Hobbies hawking dragonflies in May. Use tracking AF."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "hooded-crow",
@@ -2449,7 +2557,8 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/2500s, ISO 1600",
 "tip": "Many nature reserves and paid hides have Kingfisher perches. For dive shots, use 1/4000s+ and pre-focus on the water."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "kittiwake",
@@ -2607,6 +2716,11 @@
 "lens": "500–600mm",
 "settings": "f/6.3, 1/1000s, ISO 1600",
 "tip": "Search before the leaves open. Listen for a weak, rattling drum and a 'pee-pee-pee' call, then scan the thin upper branches."
+},
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
 }
 },
 {
@@ -2762,7 +2876,8 @@
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "The yellow eye-ring is the key detail. Shoot at ground level from a hide on gravel-pit reserves."
 },
-"ebird": "lirplo"
+"ebird": "lirplo",
+"schedule1": "all year"
 },
 {
 "id": "little-tern",
@@ -2788,7 +2903,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Shoot from outside the fenced colony. Watch for the courtship 'fish flight' where a male offers a fish."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "long-eared-owl",
@@ -2814,6 +2930,11 @@
 "lens": "500–800mm",
 "settings": "f/5.6, 1/500s, ISO 3200",
 "tip": "Only photograph known public roosts from paths or hides. These owls are easily disturbed and never return if flushed."
+},
+"sensitive": {
+"area": "the UK",
+"from": null,
+"to": null
 }
 },
 {
@@ -2840,7 +2961,8 @@
 "lens": "400–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Harbours and sheltered bays in Orkney and Shetland can bring them close. Wait for the long tail to lift."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "long-tailed-tit",
@@ -3000,7 +3122,8 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/2500s, ISO 800",
 "tip": "Watch for the spring 'food pass', when the male drops prey for the female to catch in mid-air. Track it with continuous AF."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "marsh-tit",
@@ -3078,7 +3201,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/2000s, ISO 400",
 "tip": "South-coast seafronts (e.g. Weymouth, Folkestone) attract them with bread and chips in late winter as hoods grow."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "merlin",
@@ -3105,7 +3229,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2500s, ISO 800",
 "tip": "In winter, check posts and bushes on coastal marshes. Merlins perch low and use the same lookouts repeatedly."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "mistle-thrush",
@@ -3285,7 +3410,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/4000s, ISO 800",
 "tip": "Fishing hides in Aviemore offer dawn Osprey dives at a trout pond. Book early, because they fill a year ahead."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "oystercatcher",
@@ -3338,7 +3464,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/3200s, ISO 1600",
 "tip": "City pairs (e.g. Derby, Norwich, Chichester cathedrals) give dependable views. Check local watchpoints in spring."
-}
+},
+"sensitive": {
+"area": "the UK",
+"from": "03-07",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "pheasant",
@@ -3468,7 +3600,8 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "WWT reserves give close views. Side light highlights the white neck stripe against the dark head."
-}
+},
+"schedule1": "during the close season (1 February to 31 August)"
 },
 {
 "id": "pochard",
@@ -3570,7 +3703,13 @@
 "lens": "200–500mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "They feed among wave-washed rocks and can be approached closely. Keep an eye on the waves yourself."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "05-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "quail",
@@ -3595,7 +3734,8 @@
 "lens": "500–800mm",
 "settings": "f/5.6, 1/800s, ISO 3200",
 "tip": "Very hard to see. Listen at dusk on chalk downland. If you get a sighting, it'll be a bird crossing a track. Record the call as a 'sound portrait'."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "raven",
@@ -3693,7 +3833,8 @@
 "lens": "100–400mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Gigrin Farm hides in Wales give dozens of kites at close range. Use a zoom, because they fill the frame fast."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "red-breasted-merganser",
@@ -3772,7 +3913,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Shetland lochans in summer can give views from the car. Keep your distance; divers are protected at the nest."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "redshank",
@@ -3850,7 +3992,13 @@
 "lens": "200–600mm",
 "settings": "f/6.3, 1/1250s, ISO 1600",
 "tip": "Hawthorn and holly berries are the draw. Shoot from a car or a hide, because winter flocks spook easily."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "05-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "reed-bunting",
@@ -4052,7 +4200,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Scaly autumn juveniles are approachable on lagoons. Shoot low from hides to show their scaled backs."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "sand-martin",
@@ -4152,7 +4301,8 @@
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "Look for flocks drinking at puddles in pinewood car parks. Telling it from Common Crossbill usually needs a sound recording."
 },
-"ebird": "scocro1"
+"ebird": "scocro1",
+"schedule1": "all year"
 },
 {
 "id": "sedge-warbler",
@@ -4358,7 +4508,13 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "RSPB Loch Ruthven has a hide for breeding birds. Use your longest lens and stay in the hide."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "03-15",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "snipe",
@@ -4409,7 +4565,8 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/1600s, ISO 400, -0.7 EV",
 "tip": "Get low on shingle or sand. Flocks often allow a slow, crawling approach as they feed."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "song-thrush",
@@ -4488,7 +4645,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800, -0.7 EV",
 "tip": "They spend a lot of time asleep. Be patient and wait for them to wake and feed or preen."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "spotted-flycatcher",
@@ -5004,7 +5162,8 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Spring migrants feed on coastal fields. The crown stripes are the giveaway, so get a clean head shot."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "whinchat",
@@ -5083,7 +5242,13 @@
 "lens": "100–500mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Boat trips from Mull (Mull Charters) bring eagles diving for fish just metres away. This is a top bucket-list shot."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "02-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "whitethroat",
@@ -5134,7 +5299,13 @@
 "lens": "100–500mm",
 "settings": "f/7.1, 1/2000s, ISO 800, -0.7 EV",
 "tip": "Floodlit evening feeds at WWT reserves give great opportunities. Morning flights from roost into fields are spectacular too."
-}
+},
+"sensitive": {
+"area": "Scotland",
+"from": "04-01",
+"to": "07-31"
+},
+"schedule1": "all year"
 },
 {
 "id": "wigeon",
@@ -5286,7 +5457,8 @@
 "lens": "500–600mm",
 "settings": "f/7.1, 1/1600s, ISO 800",
 "tip": "They sing from the tops of small trees and in circling song flights. Early spring mornings on the heath are best."
-}
+},
+"schedule1": "all year"
 },
 {
 "id": "woodpigeon",

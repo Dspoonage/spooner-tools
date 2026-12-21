@@ -129,6 +129,11 @@
   .check span{flex:1;font-weight:500}
   .check .open{border:0;background:none;color:var(--moss);font-size:.8rem;font-weight:600}
 
+  .pill.sens{background:#ece6f4;color:#5b4a7a}
+  .pill.law{background:#f6e7d6;color:#8a4b17}
+  .lawnote{margin:2px 0 6px;padding:10px 12px;border-left:4px solid #b5562d;background:#fbf1e6;border-radius:8px;font-size:.88rem;line-height:1.45}
+  .lawnote strong{display:block;margin-bottom:2px;color:#7a3b10}
+  .sensnote{color:#5b4a7a;font-weight:600}
   .acct{margin-top:14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:.88rem;color:var(--muted)}
   .acct.ok{color:var(--moss);font-weight:600}
   footer.credits{margin-top:26px;font-size:.78rem;color:var(--muted);line-height:1.6;border-top:1px solid var(--line);padding-top:12px}
@@ -237,7 +242,7 @@
           <select id="fHab" aria-label="Habitat"><option value="">All habitats</option><option value="garden">Garden</option><option value="town">Town &amp; park</option><option value="woodland">Woodland</option><option value="farmland">Farmland</option><option value="wetland">Wetland &amp; rivers</option><option value="coast">Coast &amp; sea</option><option value="upland">Moor &amp; mountain</option></select>
           <select id="fSeason" aria-label="When"><option value="">Any time of year</option><option value="resident">All year (resident)</option><option value="summer">Summer visitor</option><option value="winter">Winter visitor</option><option value="now">Reported this fortnight</option></select>
           <select id="fSize" aria-label="Size"><option value="">Any size</option><option value="s">Tiny (under 15cm)</option><option value="m">Small (15–24cm)</option><option value="l">Medium (25–44cm)</option><option value="xl">Large (45cm+)</option></select>
-          <select id="fStatus" aria-label="Conservation status"><option value="">Any status</option><option value="Red">Red list</option><option value="Amber">Amber list</option><option value="Green">Green list</option></select>
+          <select id="fStatus" aria-label="Conservation status"><option value="">Any status</option><option value="Red">Red list</option><option value="Amber">Amber list</option><option value="Green">Green list</option><option value="s1">Schedule 1 (protected at nest)</option><option value="sens">Sensitive (locations hidden)</option></select>
           </div>
         </div>
         <div class="row more2" style="justify-content:space-between">
@@ -263,6 +268,7 @@
             <div class="sci" id="dSci"></div>
             <div class="tags" id="dTags"></div>
             <button class="btn" id="dTick"></button>
+            <div class="lawnote" id="dLaw" hidden></div>
             <h3>How to identify</h3><p id="dId"></p>
             <h3>Where &amp; when</h3><p id="dWhere"></p>
             <div class="notes">
@@ -373,7 +379,7 @@ function filtered(){
     if(hab&&b.habitats.indexOf(hab)<0)return false;
     if(sea==="now"){if(!reports(b.id))return false}else if(sea&&b.season!==sea)return false;
     if(sz&&sizeClass(b.cm)!==sz)return false;
-    if(st&&b.status!==st)return false;
+    if(st==="s1"){if(!b.schedule1)return false}else if(st==="sens"){if(!b.sensitive)return false}else if(st&&b.status!==st)return false;
     for(var i=0;i<cols.length;i++)if(b.colours.indexOf(cols[i])<0)return false;
     return true;
   });
@@ -396,7 +402,7 @@ function render(){
     var n=reports(b.id);
     return '<div class="card"><button class="open" data-id="'+b.id+'">'+
       '<img loading="lazy" src="'+img(b.id,true)+'" alt="'+esc(b.name)+' illustration" width="240" height="240">'+
-      '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status,true)+
+      '<div class="body"><div class="nm">'+esc(b.name)+'</div><div class="sci">'+esc(b.sci)+'</div><div class="tags">'+statusPill(b.status,true)+(hiddenAllYear(b)?'<span class="pill sens" title="eBird hides this bird\'s locations to protect it">Sensitive</span>':'')+
       (sightings?'<span class="pill" title="eBird reports in the last '+sightings.days+' days">'+(n?n+(n>=300?"+":"")+" recent":"0 recent")+'</span>':'')+'</div></div></button>'+
       '<button class="tickbox" data-tick="'+b.id+'" aria-pressed="'+(seen[b.id]?"true":"false")+'" aria-label="'+(seen[b.id]?"Seen – remove ":"Tick ")+esc(b.name)+(seen[b.id]?" from":" as seen on")+' my list"><i>'+(seen[b.id]?"✓":"")+'</i><span class="lbl">'+(seen[b.id]?"Seen":"Seen?")+'</span></button></div>';
   }).join("");
@@ -413,8 +419,9 @@ function openBird(id){
   $("#browse").hidden=true; $("#detailView").hidden=false;
   $("#dImg").src=img(b.id); $("#dImg").alt=b.name+" – field guide illustration";
   $("#dName").textContent=b.name; $("#dSci").textContent=b.sci;
-  $("#dTags").innerHTML=statusPill(b.status)+'<span class="pill">'+esc(seasonName[b.season])+'</span><span class="pill">'+b.cm+' cm</span><span class="pill">'+esc(b.group)+'</span>'+
+  $("#dTags").innerHTML=statusPill(b.status)+(b.schedule1?'<span class="pill law">Schedule 1</span>':'')+(b.sensitive?'<span class="pill sens">Sensitive</span>':'')+'<span class="pill">'+esc(seasonName[b.season])+'</span><span class="pill">'+b.cm+' cm</span><span class="pill">'+esc(b.group)+'</span>'+
     b.habitats.map(function(h){return '<span class="pill">'+esc($("#fHab").querySelector('option[value="'+h+'"]').textContent)+'</span>'}).join("");
+  var law=$("#dLaw"); if(b.schedule1){law.hidden=false;law.innerHTML='<strong>Schedule 1 bird. Please don\'t disturb at the nest, they are protected by law.</strong> Under the Wildlife and Countryside Act it is an offence to disturb this bird while it is nesting or near its dependent young'+(b.schedule1==="all year"?'':' ('+esc(b.schedule1)+')')+'. Keep your distance and never use playback.'}else{law.hidden=true;law.innerHTML=""}
   $("#dId").textContent=b.idtext; $("#dWhere").textContent=b.where;
   $("#dMonths").textContent=b.photo.months; $("#dLens").textContent=b.photo.lens; $("#dSettings").textContent=b.photo.settings; $("#dTip").textContent=b.photo.tip;
   setTickBtn(); $("#nearList").innerHTML="";
@@ -447,7 +454,8 @@ function showMap(){
     note.innerHTML='Dots show where '+esc(b.name)+' records are held by the <a href="https://records.nbnatlas.org/occurrences/search?q='+encodeURIComponent('taxon_name:"'+sci+'"')+'" target="_blank" rel="noopener">NBN Atlas</a> (all years).';
     return;
   }
-  var s=sightings&&sightings.birds[b.id];
+  var s=sightings&&sightings.birds[b.id], sn=sensText(b);
+  if(hiddenAllYear(b)){note.innerHTML='<span class="sensnote">'+sn+'</span> Switch to <em>UK distribution</em> to see where it has been recorded.';map.setView([54.6,-3.2],5);return}
   if(!sightings){note.textContent="Recent sightings aren't available right now. Try the UK distribution map instead.";return}
   var pts=s?s.obs:[];
   recentLayer=L.layerGroup(pts.map(function(o){
@@ -455,10 +463,17 @@ function showMap(){
       .bindPopup('<strong>'+esc(o[4]||"Unnamed location")+'</strong><br>'+esc(fmtDate(o[2]))+(o[3]?'<br>Count: '+esc(o[3]):'')+'<br><a href="https://ebird.org/species/'+esc(s.code)+'/GB" target="_blank" rel="noopener">See on eBird</a>');
   })).addTo(map);
   if(pts.length){map.fitBounds(L.latLngBounds(pts.map(function(o){return [o[0],o[1]]})).pad(.15),{maxZoom:9})}else map.setView([54.6,-3.2],5);
-  note.innerHTML=pts.length
+  note.innerHTML=(sn?'<span class="sensnote">'+sn+'</span> ':'')+(pts.length
     ? 'Showing the '+pts.length+' most recent of '+s.n+(s.n>=300?"+":"")+' locations where '+esc(b.name)+' was reported in the last '+sightings.days+' days. Data: <a href="https://ebird.org/species/'+esc(s.code)+'/GB" target="_blank" rel="noopener">eBird.org</a>, updated '+ago(sightings.updated)+'.'
-    : 'No '+esc(b.name)+' reports on eBird in the last '+sightings.days+' days'+(b.season==="summer"?" (it's a summer visitor)":b.season==="winter"?"":"")+'. Switch to <em>UK distribution</em> to see where it usually lives.';
+    : 'No '+esc(b.name)+' reports on eBird in the last '+sightings.days+' days'+(b.season==="summer"?" (it's a summer visitor)":b.season==="winter"?"":"")+'. Switch to <em>UK distribution</em> to see where it usually lives.');
 }
+var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
+function md(x){var p=x.split('-');return (+p[1])+' '+MONTHS[+p[0]-1]}
+function hiddenAllYear(b){return !!(b.sensitive&&!b.sensitive.from)}
+function sensText(b){var z=b.sensitive;if(!z)return '';
+  if(!z.from)return 'Sensitive species: eBird hides where this bird is seen in '+esc(z.area)+' to protect it'+', so recent sightings can\'t be shown.';
+  var t=new Date(),now=('0'+(t.getMonth()+1)).slice(-2)+'-'+('0'+t.getDate()).slice(-2),on=now>=z.from&&now<=z.to;
+  return 'Sensitive species: from '+md(z.from)+' to '+md(z.to)+' eBird hides sightings in '+esc(z.area)+' to protect nesting birds'+(on?', so some sightings are missing right now.':'.');}
 function fmtDate(d){if(!d)return "";var t=new Date(d.replace(" ","T"));if(isNaN(t))return d;return t.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})+(d.length>10?" "+d.slice(11):"")}
 $("#layRecent").onclick=function(){layerMode="recent";this.setAttribute("aria-pressed","true");$("#layDist").setAttribute("aria-pressed","false");showMap()};
 $("#layDist").onclick=function(){layerMode="dist";this.setAttribute("aria-pressed","true");$("#layRecent").setAttribute("aria-pressed","false");showMap()};
