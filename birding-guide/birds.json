@@ -105,6 +105,32 @@
 }
 },
 {
+"id": "black-redstart",
+"name": "Black Redstart",
+"sci": "Phoenicurus ochruros",
+"group": "Chats & thrushes",
+"habitats": [
+"town",
+"coast"
+],
+"cm": 14,
+"colours": [
+"black",
+"grey",
+"red"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "Sooty grey-black chat with a shivering orange-red tail. Males have a black face and a white wing patch.",
+"where": "A rare breeder on industrial sites, power stations and city rooftops. More common in winter on south coasts, harbours and cliffs.",
+"photo": {
+"months": "Oct–Mar",
+"lens": "300–600mm",
+"settings": "f/6.3, 1/1600s, ISO 800",
+"tip": "Wintering birds use the same rocks, walls and rooftops each day. Check harbour walls and seaside promenades in the south-west."
+}
+},
+{
 "id": "black-headed-gull",
 "name": "Black-headed Gull",
 "sci": "Chroicocephalus ridibundus",
@@ -370,6 +396,30 @@
 "lens": "100–400mm",
 "settings": "f/6.3, 1/1000s, ISO 400, -0.7 EV",
 "tip": "Shoot black birds in soft overcast light to bring out the purple and blue gloss without harsh highlights."
+}
+},
+{
+"id": "cettis-warbler",
+"name": "Cetti's Warbler",
+"sci": "Cettia cetti",
+"group": "Warblers",
+"habitats": [
+"wetland"
+],
+"cm": 14,
+"colours": [
+"brown",
+"grey"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Dark chestnut-brown warbler with a rounded tail and a short pale eyebrow. Rarely seen, but its sudden, explosive burst of song is unmistakable.",
+"where": "Dense waterside scrub and reedbed edges, mainly in southern England and Wales. Stays all year.",
+"photo": {
+"months": "Feb–Apr",
+"lens": "500–600mm",
+"settings": "f/5.6, 1/1250s, ISO 3200",
+"tip": "A real challenge. Wait where the song keeps coming from and watch for a dark shape crossing a gap in the bramble."
 }
 },
 {
@@ -682,6 +732,32 @@
 }
 },
 {
+"id": "dartford-warbler",
+"name": "Dartford Warbler",
+"sci": "Curruca undata",
+"group": "Warblers",
+"habitats": [
+"upland",
+"coast"
+],
+"cm": 13,
+"colours": [
+"grey",
+"red",
+"brown"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Tiny, dark warbler with a slate-grey back, wine-red underparts, a red eye-ring and a long cocked tail. Gives a buzzy, scolding call.",
+"where": "Lowland heathland with gorse and heather in southern England, e.g. Dorset, the New Forest and the Surrey heaths.",
+"photo": {
+"months": "Mar–May",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Males sing from the tops of gorse on calm spring mornings. Flowering gorse makes a beautiful frame."
+}
+},
+{
 "id": "dipper",
 "name": "Dipper",
 "sci": "Cinclus cinclus",
@@ -915,6 +991,31 @@
 }
 },
 {
+"id": "garden-warbler",
+"name": "Garden Warbler",
+"sci": "Sylvia borin",
+"group": "Warblers",
+"habitats": [
+"woodland"
+],
+"cm": 14,
+"colours": [
+"brown",
+"grey",
+"buff"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Famously plain: a stocky, grey-brown warbler with a stubby bill, a gentle expression and almost no markings. Its rich, flowing song is longer and more even than a Blackcap's.",
+"where": "Despite the name, it isn't a garden bird. It lives in woodland edges, young plantations and dense scrub from late April.",
+"photo": {
+"months": "May–Jun",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1250s, ISO 1600",
+"tip": "Track the song to a regular perch in dense scrub and wait. Patience beats chasing it through the leaves."
+}
+},
+{
 "id": "goldcrest",
 "name": "Goldcrest",
 "sci": "Regulus regulus",
@@ -1042,6 +1143,32 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/2500s, ISO 800, +0.7 EV",
 "tip": "Find a forest viewpoint (e.g. New Fancy in the Forest of Dean) on a still, sunny late-winter morning and scan the skyline."
+}
+},
+{
+"id": "grasshopper-warbler",
+"name": "Grasshopper Warbler",
+"sci": "Locustella naevia",
+"group": "Warblers",
+"habitats": [
+"wetland",
+"farmland",
+"upland"
+],
+"cm": 13,
+"colours": [
+"brown",
+"olive"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Skulking, streaky olive-brown warbler. Its song is a long, mechanical 'reeling' buzz like a fishing reel, which can go on for minutes.",
+"where": "Rough grassland, young plantations, marsh edges and scrub. Sings most at dawn and dusk, from mid-April.",
+"photo": {
+"months": "Apr–May",
+"lens": "500–600mm",
+"settings": "f/6.3, 1/1000s, ISO 1600",
+"tip": "Males sometimes reel from an exposed stem at dawn. The head turns as it sings, so the sound seems to move."
 }
 },
 {
@@ -1701,6 +1828,32 @@
 }
 },
 {
+"id": "lesser-whitethroat",
+"name": "Lesser Whitethroat",
+"sci": "Curruca curruca",
+"group": "Warblers",
+"habitats": [
+"farmland",
+"garden"
+],
+"cm": 13,
+"colours": [
+"grey",
+"white",
+"brown"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Neater and greyer than the Whitethroat, with a dark grey 'bandit' mask through the eye and no rusty wing panel. The song is a dry, rattling trill.",
+"where": "Tall, thick hedges and scrub in England from late April. Usually hidden deep in cover, so listen for the rattle.",
+"photo": {
+"months": "Apr–May",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 1600",
+"tip": "Arrive early in the season, before the hedges are in full leaf, when singing males are easier to see."
+}
+},
+{
 "id": "linnet",
 "name": "Linnet",
 "sci": "Linaria cannabina",
@@ -2093,6 +2246,31 @@
 "lens": "70–400mm",
 "settings": "f/8, 1/1000s, ISO 400, -1 EV",
 "tip": "Shoot at water level for intimate portraits. Cygnets riding on a parent's back in May are a classic shot."
+}
+},
+{
+"id": "nightingale",
+"name": "Nightingale",
+"sci": "Luscinia megarhynchos",
+"group": "Chats & thrushes",
+"habitats": [
+"woodland",
+"farmland"
+],
+"cm": 16,
+"colours": [
+"brown",
+"buff"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Plain brown bird with a rufous tail and large dark eye. Its rich, powerful song, full of whistles, trills and pauses, is famous and sung day and night.",
+"where": "Dense thickets and coppiced woodland in south-east England, e.g. Kent, Sussex and Suffolk, from mid-April to early June.",
+"photo": {
+"months": "Apr–May",
+"lens": "500–600mm",
+"settings": "f/5.6, 1/800s, ISO 3200",
+"tip": "Visit at dawn in late April. Males sometimes sing from the edge of a thicket. RSPB Fingringhoe Wick and Knepp are well known."
 }
 },
 {
@@ -2581,6 +2759,54 @@
 "ebird": "reebun"
 },
 {
+"id": "reed-warbler",
+"name": "Reed Warbler",
+"sci": "Acrocephalus scirpaceus",
+"group": "Warblers",
+"habitats": [
+"wetland"
+],
+"cm": 13,
+"colours": [
+"brown",
+"buff"
+],
+"season": "summer",
+"status": "Green",
+"idtext": "Plain, warm-brown warbler with a pale throat and a long, flat forehead. The song is a steady, rhythmic chatter, less wild than a Sedge Warbler's.",
+"where": "Reedbeds across England and Wales from late April. Often the host for Cuckoos.",
+"photo": {
+"months": "May–Jul",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/2000s, ISO 800",
+"tip": "Shoot from boardwalks at reedbed reserves. Wait for a bird to climb a reed stem into clear view while singing."
+}
+},
+{
+"id": "ring-ouzel",
+"name": "Ring Ouzel",
+"sci": "Turdus torquatus",
+"group": "Chats & thrushes",
+"habitats": [
+"upland"
+],
+"cm": 24,
+"colours": [
+"black",
+"white"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "The 'mountain blackbird': dark with a bold white crescent across the breast and pale edges to the wing feathers. Gives a hard 'tac-tac' call.",
+"where": "Rocky upland moors and crags in the north and west from late March. Passes through coastal headlands in April and October.",
+"photo": {
+"months": "Apr–May",
+"lens": "500–600mm",
+"settings": "f/7.1, 1/1600s, ISO 800",
+"tip": "Migrants feeding on short turf on coastal headlands are easier to approach than breeding birds on the moors."
+}
+},
+{
 "id": "ringed-plover",
 "name": "Ringed Plover",
 "sci": "Charadrius hiaticula",
@@ -2654,6 +2880,30 @@
 "lens": "100–500mm",
 "settings": "f/7.1, 1/1600s, ISO 800",
 "tip": "Rookeries in bare trees against a sunset sky make strong silhouettes in early spring."
+}
+},
+{
+"id": "sand-martin",
+"name": "Sand Martin",
+"sci": "Riparia riparia",
+"group": "Swallows & swifts",
+"habitats": [
+"wetland"
+],
+"cm": 12,
+"colours": [
+"brown",
+"white"
+],
+"season": "summer",
+"status": "Green",
+"idtext": "Our smallest hirundine: earth-brown above and white below, with a neat brown band across the breast. Nests in colonies in sandy banks.",
+"where": "Rivers, gravel pits and quarries with sandy cliffs. One of the first summer migrants, often arriving in March.",
+"photo": {
+"months": "Apr–Jun",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/3200s, ISO 800",
+"tip": "Many reserves have artificial Sand Martin walls near hides. Pre-focus on a nest hole and wait for a bird to come in."
 }
 },
 {
@@ -3275,6 +3525,32 @@
 }
 },
 {
+"id": "whinchat",
+"name": "Whinchat",
+"sci": "Saxicola rubetra",
+"group": "Chats & thrushes",
+"habitats": [
+"upland",
+"farmland"
+],
+"cm": 13,
+"colours": [
+"orange",
+"brown",
+"white"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Like a Stonechat but with a bold creamy-white eyebrow, an orange-buff breast and a streaky brown back. Perches upright on bracken and fence wires.",
+"where": "Upland bracken slopes and rough grassland in the north and west from late April. Passes through coastal fields in autumn.",
+"photo": {
+"months": "May–Jun",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Upland valleys in Wales and Scotland are best. Males perch on the tallest bracken frond or fence wire nearby."
+}
+},
+{
 "id": "white-tailed-eagle",
 "name": "White-tailed Eagle",
 "sci": "Haliaeetus albicilla",
@@ -3298,6 +3574,32 @@
 "lens": "100–500mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Boat trips from Mull (Mull Charters) bring eagles diving for fish just metres away. This is a top bucket-list shot."
+}
+},
+{
+"id": "whitethroat",
+"name": "Whitethroat",
+"sci": "Curruca communis",
+"group": "Warblers",
+"habitats": [
+"farmland",
+"coast"
+],
+"cm": 14,
+"colours": [
+"grey",
+"brown",
+"white"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Lively warbler with a grey head, a bright white throat that it puffs out when singing, and rusty-brown wings. Sings a scratchy, hurried song, often in a short song flight.",
+"where": "Hedgerows, brambles and scrub across lowland Britain from April to September. One of the commonest summer warblers.",
+"photo": {
+"months": "May–Jun",
+"lens": "300–600mm",
+"settings": "f/6.3, 1/2000s, ISO 800",
+"tip": "Males sing from the tops of brambles and hedges. Catch the puffed-out white throat mid-song with a fast shutter."
 }
 },
 {
@@ -3404,6 +3706,31 @@
 }
 },
 {
+"id": "wood-warbler",
+"name": "Wood Warbler",
+"sci": "Phylloscopus sibilatrix",
+"group": "Warblers",
+"habitats": [
+"woodland"
+],
+"cm": 12,
+"colours": [
+"green",
+"yellow",
+"white"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "A bright leaf warbler with a yellow throat and eyebrow, a clean white belly and green upperparts. The song is a shivering trill like a spinning coin.",
+"where": "Mature sessile oak woods with little undergrowth, mostly in Wales, south-west England and western Scotland, from late April.",
+"photo": {
+"months": "May–Jun",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 1600",
+"tip": "Welsh oak woods in May are best. Males sing from low branches in open woodland. Track the trill and look under the canopy."
+}
+},
+{
 "id": "woodcock",
 "name": "Woodcock",
 "sci": "Scolopax rusticola",
@@ -3506,6 +3833,31 @@
 "tip": "Males sing from the same exposed perches over and over in spring. Find one and wait with your focus pre-set."
 },
 "ebird": "winwre4"
+},
+{
+"id": "yellow-wagtail",
+"name": "Yellow Wagtail",
+"sci": "Motacilla flava flavissima",
+"group": "Wagtails & pipits",
+"habitats": [
+"farmland",
+"wetland"
+],
+"cm": 17,
+"colours": [
+"yellow",
+"green"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Slim wagtail with brilliant canary-yellow underparts and an olive-green back. Feeds among cattle, catching insects they disturb.",
+"where": "Wet meadows, grazing marshes and arable fields in England from April. Declining sharply.",
+"photo": {
+"months": "May–Jun",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Look for them around grazing cattle on coastal marshes. Shoot from the car or a hide at ground level."
+}
 },
 {
 "id": "yellowhammer",
