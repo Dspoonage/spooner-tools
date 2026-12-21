@@ -3,6 +3,32 @@
 "status_source": "UK Birds of Conservation Concern 5 (2021) with the 2024 breeding seabird addendum",
 "birds": [
 {
+"id": "arctic-skua",
+"name": "Arctic Skua",
+"sci": "Stercorarius parasiticus",
+"group": "Gulls & terns",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 44,
+"colours": [
+"brown",
+"white",
+"black"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Slim, falcon-like seabird with pointed central tail feathers and white wing flashes. Comes in dark and pale forms. Chases terns and Kittiwakes for their catch.",
+"where": "Breeds in Shetland, Orkney and the Outer Hebrides. Passes all coasts on migration in spring and autumn.",
+"photo": {
+"months": "Jun–Jul",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/3200s, ISO 800",
+"tip": "Watch tern colonies for skua chases. Track the aerobatics with continuous AF at a fast shutter speed."
+}
+},
+{
 "id": "arctic-tern",
 "name": "Arctic Tern",
 "sci": "Sterna paradisaea",
@@ -181,6 +207,31 @@
 }
 },
 {
+"id": "black-guillemot",
+"name": "Black Guillemot",
+"sci": "Cepphus grylle",
+"group": "Seabirds",
+"habitats": [
+"coast"
+],
+"cm": 32,
+"colours": [
+"black",
+"white",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "In summer, an all-black auk with a big white wing patch and bright scarlet feet and mouth. In winter it is mottled grey and white. Locally called 'Tystie'.",
+"where": "Rocky coasts and harbours in Scotland, Northern Ireland, Anglesey and the Isle of Man. Often nests in harbour walls.",
+"photo": {
+"months": "Apr–Jul",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/2000s, ISO 400",
+"tip": "Harbour walls (e.g. Bangor in Co. Down, Oban, Portpatrick) give close views. Wait for a call that shows the red gape."
+}
+},
+{
 "id": "black-redstart",
 "name": "Black Redstart",
 "sci": "Phoenicurus ochruros",
@@ -233,6 +284,32 @@
 "lens": "100–400mm",
 "settings": "f/7.1, 1/2500s, ISO 400",
 "tip": "Feeding time at the park makes for great action. Track them in flight with continuous AF and a fast shutter."
+}
+},
+{
+"id": "black-throated-diver",
+"name": "Black-throated Diver",
+"sci": "Gavia arctica",
+"group": "Divers",
+"habitats": [
+"upland",
+"coast"
+],
+"cm": 68,
+"colours": [
+"black",
+"white",
+"grey"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Elegant summer plumage: a velvet-grey head, a black throat, white-striped neck and a black back chequered with white.",
+"where": "Rare breeder on large Highland lochs. Winters off western coasts, e.g. Cornwall and western Scotland.",
+"photo": {
+"months": "May–Jul",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Use public viewpoints only. Breeding divers are Schedule 1 protected and must never be disturbed."
 }
 },
 {
@@ -578,6 +655,31 @@
 }
 },
 {
+"id": "chough",
+"name": "Chough",
+"sci": "Pyrrhocorax pyrrhocorax",
+"group": "Crows",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 39,
+"colours": [
+"black",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Glossy black crow with a curved, bright red bill and red legs. An acrobatic flier that tumbles over cliffs, calling 'chee-ow'.",
+"where": "Rocky sea cliffs in Cornwall, Wales (Pembrokeshire, Anglesey, Llŷn), the Isle of Man and Islay.",
+"photo": {
+"months": "All year",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/2500s, ISO 800",
+"tip": "Cliff-top grassland at South Stack or the Lizard is best. Choughs probe the turf and will let you get close."
+}
+},
+{
 "id": "coal-tit",
 "name": "Coal Tit",
 "sci": "Periparus ater",
@@ -628,6 +730,58 @@
 "lens": "100–400mm",
 "settings": "f/5.6, 1/640s, ISO 400",
 "tip": "Pairs sit close together on roofs and wires. Wait for the moment they preen each other."
+}
+},
+{
+"id": "common-gull",
+"name": "Common Gull",
+"sci": "Larus canus",
+"group": "Gulls & terns",
+"habitats": [
+"coast",
+"farmland",
+"town"
+],
+"cm": 42,
+"colours": [
+"white",
+"grey",
+"black",
+"yellow"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "Smaller, gentler-looking than a Herring Gull, with a round head, a dark eye, a thin yellow-green bill with no red spot and yellow-green legs.",
+"where": "Breeds mainly in Scotland. Widespread on playing fields, farmland and coasts in winter. Not as common as the name suggests.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/2000s, ISO 400, -0.7 EV",
+"tip": "Playing fields and parks after rain hold winter flocks. Compare their gentle face with Herring Gulls nearby."
+}
+},
+{
+"id": "common-scoter",
+"name": "Common Scoter",
+"sci": "Melanitta nigra",
+"group": "Swans, geese & ducks",
+"habitats": [
+"coast"
+],
+"cm": 49,
+"colours": [
+"black",
+"yellow"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Sea duck. Males are all black with a knob on the bill and a yellow patch. Females are dark brown with pale cheeks. Seen in large rafts offshore.",
+"where": "Large flocks winter off Carmarthen Bay, Liverpool Bay and the east coast. A tiny number breed on Scottish lochs.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2500s, ISO 800",
+"tip": "Hard to get close. Calm days give the best chance as flocks fly past headlands low over the water."
 }
 },
 {
@@ -1382,6 +1536,32 @@
 }
 },
 {
+"id": "great-black-backed-gull",
+"name": "Great Black-backed Gull",
+"sci": "Larus marinus",
+"group": "Gulls & terns",
+"habitats": [
+"coast"
+],
+"cm": 71,
+"colours": [
+"black",
+"white",
+"yellow",
+"pink"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "The world's largest gull: massive, with a jet-black back, a huge yellow bill with a red spot and pale pink legs. Deep, barking calls.",
+"where": "Rocky coasts, islands and harbours all round Britain. Bigger numbers in winter, when birds from Norway arrive.",
+"photo": {
+"months": "All year",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/2000s, ISO 400, -0.7 EV",
+"tip": "Harbour birds are often bold. Expose for the white head while holding detail in the black back."
+}
+},
+{
 "id": "great-crested-grebe",
 "name": "Great Crested Grebe",
 "sci": "Podiceps cristatus",
@@ -1404,6 +1584,56 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "Watch for the courtship 'weed dance' in early spring, when pairs rise up breast to breast with water weed."
+}
+},
+{
+"id": "great-northern-diver",
+"name": "Great Northern Diver",
+"sci": "Gavia immer",
+"group": "Divers",
+"habitats": [
+"coast"
+],
+"cm": 80,
+"colours": [
+"black",
+"white",
+"grey"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Big, heavy-billed diver. Winter birds are dark grey-brown above and white below. Summer adults have a black head and a chequerboard back.",
+"where": "Winters around coasts, mainly in the north and west, e.g. Shetland, Orkney, the Hebrides and Cornwall harbours.",
+"photo": {
+"months": "Dec–Apr",
+"lens": "400–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Some birds come into harbours (e.g. Penzance, Falmouth). Shoot at water level for intimate portraits."
+}
+},
+{
+"id": "great-skua",
+"name": "Great Skua",
+"sci": "Stercorarius skua",
+"group": "Gulls & terns",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 56,
+"colours": [
+"brown",
+"white"
+],
+"season": "summer",
+"status": "Red",
+"idtext": "Bulky, gull-sized, dark brown seabird with bold white wing flashes. A pirate that chases other seabirds for their food and dive-bombs visitors near its nest. Locally called 'Bonxie'.",
+"where": "Breeds on moorland in Shetland, Orkney and the far north of Scotland. Seen passing coasts on migration.",
+"photo": {
+"months": "May–Jul",
+"lens": "100–400mm",
+"settings": "f/7.1, 1/2500s, ISO 800",
+"tip": "On Hermaness or Noss in Shetland, Bonxies come very close. Wear a hat, keep to paths and use a short zoom."
 }
 },
 {
@@ -2011,6 +2241,33 @@
 }
 },
 {
+"id": "lesser-black-backed-gull",
+"name": "Lesser Black-backed Gull",
+"sci": "Larus fuscus",
+"group": "Gulls & terns",
+"habitats": [
+"coast",
+"town",
+"wetland"
+],
+"cm": 58,
+"colours": [
+"grey",
+"white",
+"yellow"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Herring Gull-sized gull with a slate-grey back (paler than a Great Black-back) and bright yellow legs.",
+"where": "Breeds on coasts, islands and town rooftops. Winters inland on reservoirs and rubbish tips.",
+"photo": {
+"months": "Apr–Jul",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/2000s, ISO 400",
+"tip": "Rooftop colonies in towns like Bristol and Gloucester allow close portraits. Look for the bright yellow legs."
+}
+},
+{
 "id": "lesser-redpoll",
 "name": "Lesser Redpoll",
 "sci": "Acanthis cabaret",
@@ -2192,6 +2449,32 @@
 }
 },
 {
+"id": "little-tern",
+"name": "Little Tern",
+"sci": "Sternula albifrons",
+"group": "Gulls & terns",
+"habitats": [
+"coast"
+],
+"cm": 23,
+"colours": [
+"white",
+"grey",
+"black",
+"yellow"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Tiny, fast-flying tern with a white forehead, a black cap, a yellow bill with a black tip and orange-yellow legs. Hovers before plunge-diving.",
+"where": "Nests on shingle and sandy beaches, often protected by wardens, e.g. Winterton (Norfolk), Chesil Beach and Gronant (Wales).",
+"photo": {
+"months": "May–Jul",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/3200s, ISO 800",
+"tip": "Shoot from outside the fenced colony. Watch for the courtship 'fish flight' where a male offers a fish."
+}
+},
+{
 "id": "long-eared-owl",
 "name": "Long-eared Owl",
 "sci": "Asio otus",
@@ -2215,6 +2498,32 @@
 "lens": "500–800mm",
 "settings": "f/5.6, 1/500s, ISO 3200",
 "tip": "Only photograph known public roosts from paths or hides. These owls are easily disturbed and never return if flushed."
+}
+},
+{
+"id": "long-tailed-duck",
+"name": "Long-tailed Duck",
+"sci": "Clangula hyemalis",
+"group": "Swans, geese & ducks",
+"habitats": [
+"coast"
+],
+"cm": 44,
+"colours": [
+"white",
+"brown",
+"black",
+"pink"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Striking sea duck. Winter males are white with a dark cheek patch, a dark breast band, a pink-banded bill and very long, slender central tail feathers.",
+"where": "Winters around northern coasts, especially Orkney, Shetland and the Moray Firth. Gives yodelling calls.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "400–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Harbours and sheltered bays in Orkney and Shetland can bring them close. Wait for the long tail to lift."
 }
 },
 {
@@ -2328,6 +2637,30 @@
 }
 },
 {
+"id": "manx-shearwater",
+"name": "Manx Shearwater",
+"sci": "Puffinus puffinus",
+"group": "Seabirds",
+"habitats": [
+"coast"
+],
+"cm": 34,
+"colours": [
+"black",
+"white"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Slim seabird, black above and white below, that 'shears' low over the waves on stiff wings, tilting from side to side. Comes ashore only at night.",
+"where": "Breeds on islands like Skomer, Rùm and Bardsey. Large rafts gather offshore at dusk from April to August.",
+"photo": {
+"months": "May–Aug",
+"lens": "100–400mm",
+"settings": "f/7.1, 1/3200s, ISO 800",
+"tip": "Boat trips round Skomer at dusk bring rafts close. Use a fast shutter and track birds banking over the swell."
+}
+},
+{
 "id": "marsh-harrier",
 "name": "Marsh Harrier",
 "sci": "Circus aeruginosus",
@@ -2403,6 +2736,32 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "In summer they perch on fence posts and heather. Use heather in bloom (August) for colour."
+}
+},
+{
+"id": "mediterranean-gull",
+"name": "Mediterranean Gull",
+"sci": "Ichthyaetus melanocephalus",
+"group": "Gulls & terns",
+"habitats": [
+"coast",
+"wetland"
+],
+"cm": 38,
+"colours": [
+"white",
+"black",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Like a Black-headed Gull, but in summer it has a true jet-black hood, white eyelids, a thick red bill and pure white wingtips.",
+"where": "Breeds in growing colonies, often with Black-headed Gulls, in the south-east. Winters on south-coast beaches and harbours.",
+"photo": {
+"months": "Feb–Apr",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/2000s, ISO 400",
+"tip": "South-coast seafronts (e.g. Weymouth, Folkestone) attract them with bread and chips in late winter as hoods grow."
 }
 },
 {
@@ -2969,6 +3328,33 @@
 }
 },
 {
+"id": "red-breasted-merganser",
+"name": "Red-breasted Merganser",
+"sci": "Mergus serrator",
+"group": "Swans, geese & ducks",
+"habitats": [
+"coast",
+"wetland"
+],
+"cm": 55,
+"colours": [
+"green",
+"white",
+"red",
+"grey"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Slim diving duck with a spiky, punk-like crest and a thin red bill. Males have a green head, a white collar and a speckled chestnut breast.",
+"where": "Breeds on northern lochs and rivers. Winters on sheltered coasts and estuaries all round Britain.",
+"photo": {
+"months": "Feb–Apr",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Harbours and estuaries in late winter see courtship displays. Track them from harbour walls."
+}
+},
+{
 "id": "red-legged-partridge",
 "name": "Red-legged Partridge",
 "sci": "Alectoris rufa",
@@ -2992,6 +3378,32 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/1250s, ISO 800",
 "tip": "They often stand on walls, mounds and hay bales. A low angle against a soft field background makes a striking portrait."
+}
+},
+{
+"id": "red-throated-diver",
+"name": "Red-throated Diver",
+"sci": "Gavia stellata",
+"group": "Divers",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 60,
+"colours": [
+"grey",
+"red",
+"white"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Slim diver with an upturned bill that it holds pointing upwards. In summer it has a grey head and a dark red throat. Winter birds are pale and speckled.",
+"where": "Breeds on small lochans in north Scotland. Winters off all coasts, especially the east, often in large numbers.",
+"photo": {
+"months": "May–Jul",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Shetland lochans in summer can give views from the car. Keep your distance; divers are protected at the nest."
 }
 },
 {
@@ -3200,6 +3612,31 @@
 }
 },
 {
+"id": "rock-pipit",
+"name": "Rock Pipit",
+"sci": "Anthus petrosus",
+"group": "Wagtails & pipits",
+"habitats": [
+"coast"
+],
+"cm": 17,
+"colours": [
+"grey",
+"olive",
+"brown"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Dark, smoky olive-grey pipit with blurry streaks, dark legs and grey outer tail feathers. Lives on the shoreline.",
+"where": "Rocky coasts and seaweed-covered shores all round Britain. Walks among seaweed catching flies.",
+"photo": {
+"months": "All year",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/1600s, ISO 800",
+"tip": "Lie low on the rocks and wait. Rock Pipits work along the tideline and will come close if you keep still."
+}
+},
+{
 "id": "rook",
 "name": "Rook",
 "sci": "Corvus frugilegus",
@@ -3245,6 +3682,32 @@
 "lens": "300–600mm",
 "settings": "f/7.1, 1/3200s, ISO 800",
 "tip": "Many reserves have artificial Sand Martin walls near hides. Pre-focus on a nest hole and wait for a bird to come in."
+}
+},
+{
+"id": "sandwich-tern",
+"name": "Sandwich Tern",
+"sci": "Thalasseus sandvicensis",
+"group": "Gulls & terns",
+"habitats": [
+"coast"
+],
+"cm": 40,
+"colours": [
+"white",
+"grey",
+"black",
+"yellow"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Our largest common tern: very pale with a shaggy black crest and a long black bill with a yellow tip. Gives a grating 'kirr-ick' call.",
+"where": "Coastal colonies from March to September, e.g. the Farne Islands, Coquet Island, Blakeney Point and Brownsea Island.",
+"photo": {
+"months": "May–Jul",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/3200s, ISO 400",
+"tip": "Catch adults bringing sandeels to chicks. Look for the yellow bill tip and the shaggy crest in profile."
 }
 },
 {
@@ -3427,6 +3890,33 @@
 }
 },
 {
+"id": "slavonian-grebe",
+"name": "Slavonian Grebe",
+"sci": "Podiceps auritus",
+"group": "Grebes",
+"habitats": [
+"coast",
+"wetland"
+],
+"cm": 34,
+"colours": [
+"red",
+"black",
+"gold",
+"white"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "In summer, a small grebe with golden 'horns' behind the eye on a black head and a rich chestnut neck. Winter birds are crisp black and white.",
+"where": "A handful breed on Highland lochs. More winter on sheltered coasts and estuaries.",
+"photo": {
+"months": "Apr–Jun",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "RSPB Loch Ruthven has a hide for breeding birds. Use your longest lens and stay in the hide."
+}
+},
+{
 "id": "snipe",
 "name": "Snipe",
 "sci": "Gallinago gallinago",
@@ -3449,6 +3939,32 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/1000s, ISO 1600",
 "tip": "Snipe feed along reedy edges in front of hides. Scan carefully and wait for one to step into the open."
+}
+},
+{
+"id": "snow-bunting",
+"name": "Snow Bunting",
+"sci": "Plectrophenax nivalis",
+"group": "Sparrows & buntings",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 16,
+"colours": [
+"white",
+"brown",
+"black"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Mostly white bunting with sandy-brown upperparts in winter. Shows a lot of white in the wings in flight. Summer males are white with black backs.",
+"where": "Winters on east-coast beaches and dunes and on Scottish mountain car parks (e.g. Cairngorm). A few breed on the highest tops.",
+"photo": {
+"months": "Nov–Feb",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/1600s, ISO 400, -0.7 EV",
+"tip": "Get low on shingle or sand. Flocks often allow a slow, crawling approach as they feed."
 }
 },
 {
@@ -3634,6 +4150,30 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/1600s, ISO 800",
 "tip": "Stonechats use the same few top perches. Watch which sprigs they favour, then wait within lens range."
+}
+},
+{
+"id": "storm-petrel",
+"name": "Storm Petrel",
+"sci": "Hydrobates pelagicus",
+"group": "Seabirds",
+"habitats": [
+"coast"
+],
+"cm": 15,
+"colours": [
+"black",
+"white"
+],
+"season": "summer",
+"status": "Amber",
+"idtext": "Tiny, sparrow-sized seabird, sooty black with a square white rump and a white bar under the wing. Flutters low over the sea, pattering its feet.",
+"where": "Breeds in stone walls and burrows on remote islands such as Mousa (Shetland) and Skokholm. Rarely seen from land.",
+"photo": {
+"months": "Jun–Aug",
+"lens": "24–70mm (night)",
+"settings": "Low light: f/2.8, 1/250s, ISO 6400",
+"tip": "Night trips to Mousa Broch in Shetland let you see birds coming in at dusk. No flash at the nest."
 }
 },
 {
@@ -3889,6 +4429,32 @@
 "lens": "500–800mm",
 "settings": "f/6.3, 1/1250s, ISO 800",
 "tip": "Listen for the purring song at dawn. Some reserves (e.g. RSPB Fingringhoe area) put out seed for them. Keep your distance."
+}
+},
+{
+"id": "twite",
+"name": "Twite",
+"sci": "Linaria flavirostris",
+"group": "Finches",
+"habitats": [
+"coast",
+"upland"
+],
+"cm": 13,
+"colours": [
+"brown",
+"buff",
+"pink"
+],
+"season": "resident",
+"status": "Red",
+"idtext": "Like a streaky, buff-brown Linnet with a warm orange-buff throat and, in winter, a yellow bill. Males have a pink rump.",
+"where": "Breeds on moorland in the Pennines and north-west Scotland. Winters on east-coast saltmarshes in flocks.",
+"photo": {
+"months": "Nov–Feb",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Winter flocks on saltmarshes (e.g. Titchwell, Gibraltar Point) feed on seeds. Approach slowly and get low."
 }
 },
 {
