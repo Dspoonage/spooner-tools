@@ -80,6 +80,32 @@
 }
 },
 {
+"id": "barnacle-goose",
+"name": "Barnacle Goose",
+"sci": "Branta leucopsis",
+"group": "Swans, geese & ducks",
+"habitats": [
+"coast",
+"farmland"
+],
+"cm": 67,
+"colours": [
+"black",
+"white",
+"grey"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Smart, small goose with a creamy-white face, a black neck and breast, and a silver-grey back barred with black and white.",
+"where": "Winters on Islay, the Solway (WWT Caerlaverock) and north-west Scotland. Feral flocks live elsewhere.",
+"photo": {
+"months": "Oct–Mar",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "WWT Caerlaverock has hides close to feeding flocks. Wait for birds to land with wings up."
+}
+},
+{
 "id": "bearded-tit",
 "name": "Bearded Tit",
 "sci": "Panurus biarmicus",
@@ -102,6 +128,56 @@
 "lens": "300–600mm",
 "settings": "f/6.3, 1/2000s, ISO 800",
 "tip": "On calm autumn mornings they collect grit from the paths at reserves like Minsmere. Get there at dawn and keep low."
+}
+},
+{
+"id": "bewicks-swan",
+"name": "Bewick's Swan",
+"sci": "Cygnus columbianus",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland"
+],
+"cm": 120,
+"colours": [
+"white",
+"yellow",
+"black"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Our smallest swan, with a rounded head and a bill that is mostly black with a small, rounded yellow patch (each bird's pattern is unique).",
+"where": "Winter visitor from Arctic Russia to WWT Slimbridge, Welney and the Ouse Washes. Numbers have fallen sharply.",
+"photo": {
+"months": "Nov–Feb",
+"lens": "300–600mm",
+"settings": "f/7.1, 1/1600s, ISO 1600, -0.7 EV",
+"tip": "Floodlit swan feeds at Slimbridge and Welney give close views. Compare bill patterns with Whooper Swans."
+}
+},
+{
+"id": "bittern",
+"name": "Bittern",
+"sci": "Botaurus stellaris",
+"group": "Herons",
+"habitats": [
+"wetland"
+],
+"cm": 75,
+"colours": [
+"brown",
+"buff",
+"black"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Stocky, golden-brown heron heavily streaked with dark brown, perfectly camouflaged in reeds. Males 'boom' in spring with a deep, foghorn-like call that carries for miles.",
+"where": "Large reedbeds, e.g. RSPB Minsmere, Ham Wall and Leighton Moss. More visible in winter when birds feed along reed edges and ice.",
+"photo": {
+"months": "Dec–Feb",
+"lens": "500–800mm",
+"settings": "f/6.3, 1/1250s, ISO 1600",
+"tip": "Frozen winters push Bitterns into the open along ditch edges. Spring flights over Ham Wall reedbeds are another great chance."
 }
 },
 {
@@ -399,6 +475,32 @@
 }
 },
 {
+"id": "cattle-egret",
+"name": "Cattle Egret",
+"sci": "Ardea ibis",
+"group": "Herons",
+"habitats": [
+"farmland",
+"wetland"
+],
+"cm": 50,
+"colours": [
+"white",
+"yellow",
+"orange"
+],
+"season": "resident",
+"status": "Not assessed",
+"idtext": "Small, stocky white egret with a short yellow bill and a heavy jowl. In breeding season it has orange-buff plumes on the crown, breast and back. Feeds among cattle.",
+"where": "Grazing marshes and fields with livestock, mainly in southern and south-west England, where it now breeds in small numbers.",
+"photo": {
+"months": "Nov–Apr",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/1600s, ISO 800, -0.7 EV",
+"tip": "Shoot from the car at field gates, catching birds at the feet of cattle or perched on their backs."
+}
+},
+{
 "id": "cettis-warbler",
 "name": "Cetti's Warbler",
 "sci": "Cettia cetti",
@@ -630,6 +732,33 @@
 }
 },
 {
+"id": "crane",
+"name": "Crane",
+"sci": "Grus grus",
+"group": "Cranes",
+"habitats": [
+"wetland",
+"farmland"
+],
+"cm": 115,
+"colours": [
+"grey",
+"black",
+"white",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Very tall, elegant grey bird with a black-and-white head and neck, a small red crown and drooping 'bustle' feathers over the tail. Flies with neck outstretched. Trumpeting calls.",
+"where": "The Norfolk Broads, the Somerset Levels (reintroduced) and the Fens, plus growing populations elsewhere.",
+"photo": {
+"months": "Feb–Apr",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Spring display dances in wet fields are the shot. Use a long lens from public paths, because cranes are wary."
+}
+},
+{
 "id": "crested-tit",
 "name": "Crested Tit",
 "sci": "Lophophanes cristatus",
@@ -837,6 +966,34 @@
 }
 },
 {
+"id": "egyptian-goose",
+"name": "Egyptian Goose",
+"sci": "Alopochen aegyptiaca",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland",
+"farmland",
+"town"
+],
+"cm": 68,
+"colours": [
+"brown",
+"buff",
+"white",
+"pink"
+],
+"season": "resident",
+"status": "Not assessed",
+"idtext": "Long-legged, buff-brown goose with a dark chocolate eye-patch and breast spot, and big white wing patches in flight. Introduced from Africa.",
+"where": "Parks, lakes and river valleys, especially in East Anglia and London. Often nests in trees.",
+"photo": {
+"months": "All year",
+"lens": "200–500mm",
+"settings": "f/7.1, 1/1600s, ISO 400",
+"tip": "Tame park birds are easy subjects. Catch the eye patch in warm, low sunlight."
+}
+},
+{
 "id": "eider",
 "name": "Eider",
 "sci": "Somateria mollissima",
@@ -966,6 +1123,32 @@
 }
 },
 {
+"id": "gadwall",
+"name": "Gadwall",
+"sci": "Mareca strepera",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland"
+],
+"cm": 51,
+"colours": [
+"grey",
+"brown",
+"black",
+"white"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "A subtle grey duck. Up close, males are finely patterned with a black stern and a white wing patch. Females are like a female Mallard but with an orange-sided bill.",
+"where": "Lakes, gravel pits and reserves with plenty of vegetation, all year, with more in winter.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 800",
+"tip": "The fine vermiculated pattern needs sharp detail. Get close from a hide and shoot in soft light."
+}
+},
+{
 "id": "gannet",
 "name": "Gannet",
 "sci": "Morus bassanus",
@@ -1063,6 +1246,33 @@
 "lens": "500–800mm",
 "settings": "f/7.1, 1/3200s, ISO 800, +1 EV",
 "tip": "Scan ridgelines on bright, breezy days. On Mull, a wildlife boat or guided tour boosts your chances greatly."
+}
+},
+{
+"id": "goldeneye",
+"name": "Goldeneye",
+"sci": "Bucephala clangula",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland",
+"coast"
+],
+"cm": 46,
+"colours": [
+"black",
+"white",
+"green",
+"yellow"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Diving duck with a triangular, peaked head and a golden eye. Males are crisp black and white with a round white face spot. Males throw their heads back in courtship.",
+"where": "Lakes, reservoirs and sheltered coasts in winter. A few breed in nest boxes in the Scottish Highlands.",
+"photo": {
+"months": "Jan–Mar",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2500s, ISO 800",
+"tip": "Courtship head-throws in late winter make dramatic shots. Use burst mode and a fast shutter."
 }
 },
 {
@@ -1248,6 +1458,31 @@
 "lens": "100–400mm",
 "settings": "f/5.6, 1/1600s, ISO 800",
 "tip": "Use a perch set-up near feeders and shoot with a fast shutter, because tits only pause for a split second."
+}
+},
+{
+"id": "great-white-egret",
+"name": "Great White Egret",
+"sci": "Ardea alba",
+"group": "Herons",
+"habitats": [
+"wetland"
+],
+"cm": 95,
+"colours": [
+"white",
+"yellow",
+"black"
+],
+"season": "resident",
+"status": "Not assessed",
+"idtext": "Heron-sized, all-white egret with a long, kinked neck, a dagger bill (yellow most of the year) and long black legs. Much bigger than a Little Egret.",
+"where": "Wetland reserves, flooded meadows and lakes. It now breeds in the Somerset Levels and is spreading quickly.",
+"photo": {
+"months": "All year",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 400, -1 EV",
+"tip": "Underexpose to keep feather detail. Shoot against dark water or reeds so the bird stands out."
 }
 },
 {
@@ -2066,6 +2301,33 @@
 }
 },
 {
+"id": "mandarin",
+"name": "Mandarin Duck",
+"sci": "Aix galericulata",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland",
+"woodland"
+],
+"cm": 45,
+"colours": [
+"orange",
+"purple",
+"white",
+"green"
+],
+"season": "resident",
+"status": "Not assessed",
+"idtext": "Spectacular males have orange 'sails' on the back, orange whiskers, a white eye-stripe and a purple breast. Females are grey with a white eye-ring 'spectacle'. Introduced from East Asia.",
+"where": "Wooded lakes and rivers, especially in southern England, e.g. Virginia Water and the Forest of Dean. Nests in tree holes.",
+"photo": {
+"months": "Nov–Apr",
+"lens": "300–600mm",
+"settings": "f/6.3, 1/1000s, ISO 800",
+"tip": "Autumn colour on wooded lakes makes a perfect backdrop. Get low to the water for reflections."
+}
+},
+{
 "id": "marsh-harrier",
 "name": "Marsh Harrier",
 "sci": "Circus aeruginosus",
@@ -2478,6 +2740,84 @@
 "lens": "100–400mm",
 "settings": "f/5.6, 1/1600s, ISO 800",
 "tip": "Shoot from ground level on a wet car park or field edge to get reflections and catch the wagging tail."
+}
+},
+{
+"id": "pink-footed-goose",
+"name": "Pink-footed Goose",
+"sci": "Anser brachyrhynchus",
+"group": "Swans, geese & ducks",
+"habitats": [
+"farmland",
+"wetland",
+"coast"
+],
+"cm": 68,
+"colours": [
+"brown",
+"grey",
+"pink"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Compact grey-brown goose with a dark head and neck, a small pink-banded bill and pink legs. Gives high-pitched 'wink-wink' calls.",
+"where": "Arrives from Iceland and Greenland in October. Huge flocks in Norfolk, Lancashire and eastern Scotland.",
+"photo": {
+"months": "Oct–Feb",
+"lens": "100–500mm",
+"settings": "Dawn flights: f/5.6, 1/1600s, ISO 1600",
+"tip": "Dawn flights from roosts on the Norfolk coast (e.g. Snettisham) are spectacular. Arrive before first light."
+}
+},
+{
+"id": "pintail",
+"name": "Pintail",
+"sci": "Anas acuta",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland",
+"coast"
+],
+"cm": 60,
+"colours": [
+"brown",
+"grey",
+"white"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "The most elegant duck: males have a chocolate head, a white stripe up the neck, a long slender neck and a needle-pointed tail.",
+"where": "Estuaries and flooded grassland in winter, e.g. the Ouse Washes, the Dee estuary and WWT Martin Mere.",
+"photo": {
+"months": "Nov–Feb",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 800",
+"tip": "WWT reserves give close views. Side light highlights the white neck stripe against the dark head."
+}
+},
+{
+"id": "pochard",
+"name": "Pochard",
+"sci": "Aythya ferina",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland"
+],
+"cm": 46,
+"colours": [
+"red",
+"grey",
+"black"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Diving duck. Males have a rich chestnut-red head, a red eye, a black breast and a pale grey body. Females are brown-grey with a pale eye-ring.",
+"where": "Lakes, reservoirs and gravel pits, mostly in winter. Often sleeps in rafts during the day.",
+"photo": {
+"months": "Nov–Feb",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 800",
+"tip": "Floodlit evening feeds at WWT Slimbridge and Welney bring Pochard close. Watch for the red eye."
 }
 },
 {
@@ -2956,6 +3296,34 @@
 }
 },
 {
+"id": "shelduck",
+"name": "Shelduck",
+"sci": "Tadorna tadorna",
+"group": "Swans, geese & ducks",
+"habitats": [
+"coast",
+"wetland"
+],
+"cm": 60,
+"colours": [
+"white",
+"black",
+"green",
+"chestnut",
+"red"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Large, goose-like duck with a white body, a dark bottle-green head, a broad chestnut breast band and a bright red bill (with a knob in males).",
+"where": "Estuaries, mudflats and coastal lagoons all year. Nests in rabbit burrows near the coast.",
+"photo": {
+"months": "Mar–Jun",
+"lens": "400–600mm",
+"settings": "f/7.1, 1/2000s, ISO 400, -0.7 EV",
+"tip": "Low light on wet mud gives lovely reflections. Ducklings in large crèches appear from June."
+}
+},
+{
 "id": "short-eared-owl",
 "name": "Short-eared Owl",
 "sci": "Asio flammeus",
@@ -2979,6 +3347,32 @@
 "lens": "400–600mm",
 "settings": "f/6.3, 1/2500s, ISO 1600",
 "tip": "Winter sites with 'resident' birds can draw crowds. Keep to footpaths and let the owls come to you."
+}
+},
+{
+"id": "shoveler",
+"name": "Shoveler",
+"sci": "Spatula clypeata",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland"
+],
+"cm": 48,
+"colours": [
+"green",
+"white",
+"chestnut",
+"black"
+],
+"season": "winter",
+"status": "Amber",
+"idtext": "Duck with a huge, spatula-shaped bill. Males have a green head, a white breast and chestnut flanks. Feeds by sweeping its bill through the water.",
+"where": "Shallow lakes, marshes and wetland reserves. A few breed, but many more arrive for the winter.",
+"photo": {
+"months": "Nov–Mar",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1600s, ISO 800",
+"tip": "Groups spin in circles to stir up food. Shoot from water level as they feed in a swirling group."
 }
 },
 {
@@ -3108,6 +3502,32 @@
 "lens": "100–500mm",
 "settings": "f/6.3, 1/1600s, ISO 1600",
 "tip": "They hit garden feeders unexpectedly. Keep a camera ready by the window on winter mornings."
+}
+},
+{
+"id": "spoonbill",
+"name": "Spoonbill",
+"sci": "Platalea leucorodia",
+"group": "Herons",
+"habitats": [
+"wetland",
+"coast"
+],
+"cm": 85,
+"colours": [
+"white",
+"black",
+"yellow"
+],
+"season": "resident",
+"status": "Amber",
+"idtext": "Big, all-white wading bird with a long, flat black bill ending in a spoon-shaped tip, which it sweeps from side to side through water.",
+"where": "A rare breeder at Holkham in Norfolk. Winters in Poole Harbour and on south-west estuaries, e.g. Arne and Brownsea.",
+"photo": {
+"months": "All year",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800, -0.7 EV",
+"tip": "They spend a lot of time asleep. Be patient and wait for them to wake and feed or preen."
 }
 },
 {
@@ -3472,6 +3892,32 @@
 }
 },
 {
+"id": "water-rail",
+"name": "Water Rail",
+"sci": "Rallus aquaticus",
+"group": "Rails",
+"habitats": [
+"wetland"
+],
+"cm": 25,
+"colours": [
+"brown",
+"grey",
+"red",
+"black"
+],
+"season": "resident",
+"status": "Green",
+"idtext": "Secretive, slim waterbird with a long red bill, slate-grey face and breast, streaked brown back and black-and-white barred flanks. Gives pig-like squeals.",
+"where": "Reedbeds and wet ditches with thick cover. Easier to see in hard frost when it feeds in the open.",
+"photo": {
+"months": "Dec–Feb",
+"lens": "400–600mm",
+"settings": "f/6.3, 1/1000s, ISO 3200",
+"tip": "Hides overlooking narrow reedbed channels are best. Watch for movement at the reed base during frozen weather."
+}
+},
+{
 "id": "waxwing",
 "name": "Waxwing",
 "sci": "Bombycilla garrulus",
@@ -3549,6 +3995,33 @@
 "lens": "400–600mm",
 "settings": "f/7.1, 1/2000s, ISO 800",
 "tip": "Upland valleys in Wales and Scotland are best. Males perch on the tallest bracken frond or fence wire nearby."
+}
+},
+{
+"id": "white-fronted-goose",
+"name": "White-fronted Goose",
+"sci": "Anser albifrons",
+"group": "Swans, geese & ducks",
+"habitats": [
+"wetland",
+"farmland"
+],
+"cm": 70,
+"colours": [
+"grey",
+"brown",
+"white",
+"orange"
+],
+"season": "winter",
+"status": "Red",
+"idtext": "Grey-brown goose with a white blaze around the base of the bill and black bars across the belly. Has orange legs.",
+"where": "Winter visitor. The Russian race visits WWT Slimbridge and the Severn. The Greenland race visits Islay and Wexford.",
+"photo": {
+"months": "Dec–Feb",
+"lens": "500–800mm",
+"settings": "f/7.1, 1/2000s, ISO 800",
+"tip": "Slimbridge hides overlook the Dumbles where they feed. Wait for the flock to lift together in flight."
 }
 },
 {
