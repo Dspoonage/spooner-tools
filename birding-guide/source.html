@@ -421,7 +421,7 @@ function openBird(id){
   $("#dName").textContent=b.name; $("#dSci").textContent=b.sci;
   $("#dTags").innerHTML=statusPill(b.status)+(b.schedule1?'<span class="pill law">Schedule 1</span>':'')+(b.sensitive?'<span class="pill sens">Sensitive</span>':'')+'<span class="pill">'+esc(seasonName[b.season])+'</span><span class="pill">'+b.cm+' cm</span><span class="pill">'+esc(b.group)+'</span>'+
     b.habitats.map(function(h){return '<span class="pill">'+esc($("#fHab").querySelector('option[value="'+h+'"]').textContent)+'</span>'}).join("");
-  var law=$("#dLaw"); if(b.schedule1){law.hidden=false;law.innerHTML='<strong>Schedule 1 bird. Please don\'t disturb at the nest, they are protected by law.</strong> Under the Wildlife and Countryside Act it is an offence to disturb this bird while it is nesting or near its dependent young'+(b.schedule1==="all year"?'':' ('+esc(b.schedule1)+')')+'. Keep your distance and never use playback.'}else{law.hidden=true;law.innerHTML=""}
+  var law=$("#dLaw"); if(b.schedule1){law.hidden=false;law.innerHTML='<strong>Schedule 1 bird. Please don\'t disturb at the nest, they are protected by law.</strong> Under the Wildlife and Countryside Act it is an offence to disturb this bird while it is nesting or near its dependent young'+(b.schedule1==="all year"?'':' ('+esc(b.schedule1)+')')+'. Keep your distance and never play recorded bird calls to attract it.'}else{law.hidden=true;law.innerHTML=""}
   $("#dId").textContent=b.idtext; $("#dWhere").textContent=b.where;
   $("#dMonths").textContent=b.photo.months; $("#dLens").textContent=b.photo.lens; $("#dSettings").textContent=b.photo.settings; $("#dTip").textContent=b.photo.tip;
   setTickBtn(); $("#nearList").innerHTML="";
