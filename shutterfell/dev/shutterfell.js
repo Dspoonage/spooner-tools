@@ -1274,8 +1274,8 @@ function subclip(sourceClip, name, startFrame, endFrame, fps = 30) {
     const times = [];
     const values = [];
     for (let j = 0; j < track.times.length; ++j) {
-      const frame3 = track.times[j] * fps;
-      if (frame3 < startFrame || frame3 >= endFrame) continue;
+      const frame4 = track.times[j] * fps;
+      if (frame4 < startFrame || frame4 >= endFrame) continue;
       times.push(track.times[j]);
       for (let k = 0; k < valueSize; ++k) {
         values.push(track.values[j * valueSize + k]);
@@ -9045,18 +9045,18 @@ var init_three_core = __esm({
        * @param {XRReferenceSpace} referenceSpace - The reference space.
        * @return {WebXRController} A reference to this instance.
        */
-      update(inputSource, frame3, referenceSpace) {
+      update(inputSource, frame4, referenceSpace) {
         let inputPose = null;
         let gripPose = null;
         let handPose = null;
         const targetRay = this._targetRay;
         const grip = this._grip;
         const hand = this._hand;
-        if (inputSource && frame3.session.visibilityState !== "visible-blurred") {
+        if (inputSource && frame4.session.visibilityState !== "visible-blurred") {
           if (hand && inputSource.hand) {
             handPose = true;
             for (const inputjoint of inputSource.hand.values()) {
-              const jointPose = frame3.getJointPose(inputjoint, referenceSpace);
+              const jointPose = frame4.getJointPose(inputjoint, referenceSpace);
               const joint = this._getHandJoint(hand, inputjoint);
               if (jointPose !== null) {
                 joint.matrix.fromArray(jointPose.transform.matrix);
@@ -9088,7 +9088,7 @@ var init_three_core = __esm({
             }
           } else {
             if (grip !== null && inputSource.gripSpace) {
-              gripPose = frame3.getPose(inputSource.gripSpace, referenceSpace);
+              gripPose = frame4.getPose(inputSource.gripSpace, referenceSpace);
               if (gripPose !== null) {
                 grip.matrix.fromArray(gripPose.transform.matrix);
                 grip.matrix.decompose(grip.position, grip.quaternion, grip.scale);
@@ -9116,7 +9116,7 @@ var init_three_core = __esm({
             }
           }
           if (targetRay !== null) {
-            inputPose = frame3.getPose(inputSource.targetRaySpace, referenceSpace);
+            inputPose = frame4.getPose(inputSource.targetRaySpace, referenceSpace);
             if (inputPose === null && gripPose !== null) {
               inputPose = gripPose;
             }
@@ -17533,8 +17533,8 @@ var init_three_core = __esm({
        *
        * @param {VideoFrame} frame - The video frame.
        */
-      setFrame(frame3) {
-        this.image = frame3;
+      setFrame(frame4) {
+        this.image = frame4;
         this.needsUpdate = true;
       }
     };
@@ -32295,8 +32295,8 @@ function getFilteredStack(stack2) {
       line: lineNum,
       column
     };
-  }).filter((frame3) => {
-    return frame3 && !IGNORED_FILES.some((regex2) => regex2.test(frame3.file));
+  }).filter((frame4) => {
+    return frame4 && !IGNORED_FILES.some((regex2) => regex2.test(frame4.file));
   });
 }
 function cyrb53(value, seed2 = 0) {
@@ -33136,10 +33136,10 @@ function getLightData(light2) {
 }
 function lightShadowMatrix(light2) {
   const data = getLightData(light2);
-  return data.shadowMatrix || (data.shadowMatrix = uniform("mat4").setGroup(renderGroup).onRenderUpdate((frame3) => {
-    if (light2.castShadow !== true || frame3.renderer.shadowMap.enabled === false) {
-      if (light2.shadow.camera.coordinateSystem !== frame3.camera.coordinateSystem) {
-        light2.shadow.camera.coordinateSystem = frame3.camera.coordinateSystem;
+  return data.shadowMatrix || (data.shadowMatrix = uniform("mat4").setGroup(renderGroup).onRenderUpdate((frame4) => {
+    if (light2.castShadow !== true || frame4.renderer.shadowMap.enabled === false) {
+      if (light2.shadow.camera.coordinateSystem !== frame4.camera.coordinateSystem) {
+        light2.shadow.camera.coordinateSystem = frame4.camera.coordinateSystem;
         light2.shadow.camera.updateProjectionMatrix();
       }
       light2.shadow.updateMatrices(light2);
@@ -33173,14 +33173,14 @@ function lightViewPosition(light2) {
     }));
   }).once()());
 }
-function getShadowUniforms(shadow2) {
-  let uniforms = _shadowUniforms.get(shadow2);
+function getShadowUniforms(shadow3) {
+  let uniforms = _shadowUniforms.get(shadow3);
   if (uniforms === void 0) {
     uniforms = {
-      mapSize: reference("mapSize", "vec2", shadow2).setGroup(renderGroup),
-      radius: reference("radius", "float", shadow2).setGroup(renderGroup)
+      mapSize: reference("mapSize", "vec2", shadow3).setGroup(renderGroup),
+      radius: reference("radius", "float", shadow3).setGroup(renderGroup)
     };
-    _shadowUniforms.set(shadow2, uniforms);
+    _shadowUniforms.set(shadow3, uniforms);
   }
   return uniforms;
 }
@@ -33395,10 +33395,10 @@ var init_three_tsl = __esm({
         if (this.stack.length === 0) {
           return message;
         }
-        const stackString = this.stack.map((frame3) => {
-          const location2 = `${frame3.file}:${frame3.line}:${frame3.column}`;
-          if (frame3.fn) {
-            return `    at ${frame3.fn} (${location2})`;
+        const stackString = this.stack.map((frame4) => {
+          const location2 = `${frame4.file}:${frame4.line}:${frame4.column}`;
+          if (frame4.fn) {
+            return `    at ${frame4.fn} (${location2})`;
           }
           return `    at ${location2}`;
         }).join("\n");
@@ -35680,8 +35680,8 @@ ${stackString}`;
       }
       onUpdate(callback, updateType) {
         callback = callback.bind(this);
-        return super.onUpdate((frame3) => {
-          const value = callback(frame3, this);
+        return super.onUpdate((frame4) => {
+          const value = callback(frame4, this);
           if (value !== void 0) {
             this.value = value;
           }
@@ -37695,8 +37695,8 @@ ${builder.tab}if ( ${nodeSnippet} ) {
        * @param {NodeFrame} [frame] - The current node frame.
        * @return {NodeUpdateType} The update type.
        */
-      getUpdateBeforeType(frame3) {
-        return frame3.compute !== this ? this.updateBeforeType : NodeUpdateType.NONE;
+      getUpdateBeforeType(frame4) {
+        return frame4.compute !== this ? this.updateBeforeType : NodeUpdateType.NONE;
       }
       /**
        * The method execute the compute for this node.
@@ -38142,8 +38142,8 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
-        const { renderer } = frame3;
+      update(frame4) {
+        const { renderer } = frame4;
         if (renderer.backend.isWebGPUBackend !== true && renderer.inspector.constructor !== InspectorBase) {
           warnOnce('TSL: ".toInspector()" is only available with WebGPU.');
         }
@@ -39660,7 +39660,7 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - The current node frame.
        */
-      update(frame3) {
+      update(frame4) {
         const object = this.object3d;
         const uniformNode = this.uniformNode;
         const scope = this.scope;
@@ -39676,12 +39676,12 @@ ${builder.flow.code}`;
           uniformNode.value = uniformNode.value || new Vector3();
           object.getWorldDirection(uniformNode.value);
         } else if (scope === _Object3DNode.VIEW_POSITION) {
-          const camera = frame3.camera;
+          const camera = frame4.camera;
           uniformNode.value = uniformNode.value || new Vector3();
           uniformNode.value.setFromMatrixPosition(object.matrixWorld);
           uniformNode.value.applyMatrix4(camera.matrixWorldInverse);
         } else if (scope === _Object3DNode.RADIUS) {
-          const geometry = frame3.object.geometry;
+          const geometry = frame4.object.geometry;
           if (geometry.boundingSphere === null) geometry.computeBoundingSphere();
           _sphere2.copy(geometry.boundingSphere).applyMatrix4(object.matrixWorld);
           uniformNode.value = _sphere2.radius;
@@ -39893,8 +39893,8 @@ ${builder.flow.code}`;
        */
       onUpdate(callback, updateType) {
         callback = callback.bind(this);
-        return super.onUpdate((frame3, self2) => {
-          callback(frame3, self2);
+        return super.onUpdate((frame4, self2) => {
+          callback(frame4, self2);
           this.updateBuffer();
         }, updateType);
       }
@@ -40259,9 +40259,9 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - The current node frame.
        */
-      update(frame3) {
-        this.object3d = frame3.object;
-        super.update(frame3);
+      update(frame4) {
+        this.object3d = frame4.object;
+        super.update(frame4);
       }
     };
     modelDirection = /* @__PURE__ */ nodeImmutable(ModelNode, ModelNode.DIRECTION);
@@ -40604,9 +40604,9 @@ ${builder.flow.code}`;
       }
     };
     maxMipLevel = /* @__PURE__ */ nodeProxy(MaxMipLevelNode).setParameterLength(1);
-    time = /* @__PURE__ */ uniform(0).setGroup(renderGroup).onRenderUpdate((frame3) => frame3.time);
-    deltaTime = /* @__PURE__ */ uniform(0).setGroup(renderGroup).onRenderUpdate((frame3) => frame3.deltaTime);
-    frameId = /* @__PURE__ */ uniform(0, "uint").setGroup(renderGroup).onRenderUpdate((frame3) => frame3.frameId);
+    time = /* @__PURE__ */ uniform(0).setGroup(renderGroup).onRenderUpdate((frame4) => frame4.time);
+    deltaTime = /* @__PURE__ */ uniform(0).setGroup(renderGroup).onRenderUpdate((frame4) => frame4.deltaTime);
+    frameId = /* @__PURE__ */ uniform(0, "uint").setGroup(renderGroup).onRenderUpdate((frame4) => frame4.frameId);
     oscSine = (t = time) => t.add(0.75).mul(Math.PI * 2).sin().mul(0.5).add(0.5);
     oscSquare = (t = time) => t.fract().round();
     oscTriangle = (t = time) => t.add(0.5).fract().mul(2).sub(1).abs();
@@ -41459,16 +41459,16 @@ ${builder.flow.code}`;
         }
         return cacheTextures.get(reference2);
       }
-      updateReference(frame3) {
-        const renderer = frame3.renderer;
+      updateReference(frame4) {
+        const renderer = frame4.renderer;
         const renderTarget = renderer.getRenderTarget();
         const canvasTarget = renderer.getCanvasTarget();
         const reference2 = renderTarget ? renderTarget : canvasTarget;
         this.value = this.getTextureForReference(reference2);
         return this.value;
       }
-      updateBefore(frame3) {
-        const renderer = frame3.renderer;
+      updateBefore(frame4) {
+        const renderer = frame4.renderer;
         const renderTarget = renderer.getRenderTarget();
         const canvasTarget = renderer.getCanvasTarget();
         const reference2 = renderTarget ? renderTarget : canvasTarget;
@@ -41868,10 +41868,10 @@ ${builder.flow.code}`;
       updateReference(state2) {
         return this.getVirtualCamera(state2.camera);
       }
-      updateBefore(frame3) {
+      updateBefore(frame4) {
         if (this.bounces === false && _inReflector) return false;
         _inReflector = true;
-        const { scene, camera, renderer, material } = frame3;
+        const { scene, camera, renderer, material } = frame4;
         const { target } = this;
         const virtualCamera = this.getVirtualCamera(camera);
         const renderTarget = this.getRenderTarget(virtualCamera);
@@ -41977,8 +41977,8 @@ ${builder.flow.code}`;
     materialEnvIntensity = /* @__PURE__ */ uniform(1).onReference(({ material }) => material).onObjectUpdate(function({ material, scene }) {
       return material.envMap ? material.envMapIntensity : scene.environmentIntensity;
     });
-    materialEnvRotation = /* @__PURE__ */ uniform(new Matrix4()).onReference(function(frame3) {
-      return frame3.material;
+    materialEnvRotation = /* @__PURE__ */ uniform(new Matrix4()).onReference(function(frame4) {
+      return frame4.material;
     }).onObjectUpdate(function({ material, scene }) {
       const hasSceneEnvironment = scene.environment !== null || scene.environmentNode && scene.environmentNode.isNode;
       const rotation = hasSceneEnvironment && material.envMap === null ? scene.environmentRotation : material.envMapRotation;
@@ -42762,8 +42762,8 @@ ${builder.flow.code}`;
     materialRetroreflectivity = /* @__PURE__ */ nodeImmutable(MaterialNode, MaterialNode.RETROREFLECTIVITY);
     materialLightMap = /* @__PURE__ */ nodeImmutable(MaterialNode, MaterialNode.LIGHT_MAP);
     materialAO = /* @__PURE__ */ nodeImmutable(MaterialNode, MaterialNode.AO);
-    materialAnisotropyVector = /* @__PURE__ */ uniform(new Vector2()).onReference(function(frame3) {
-      return frame3.material;
+    materialAnisotropyVector = /* @__PURE__ */ uniform(new Vector2()).onReference(function(frame4) {
+      return frame4.material;
     }).onRenderUpdate(function({ material }) {
       this.value.set(material.anisotropy * Math.cos(material.anisotropyRotation), material.anisotropy * Math.sin(material.anisotropyRotation));
     });
@@ -42818,14 +42818,14 @@ ${builder.flow.code}`;
         }
         return super.setup(builder);
       }
-      update(frame3) {
-        this.callback(frame3);
+      update(frame4) {
+        this.callback(frame4);
       }
-      updateBefore(frame3) {
-        this.callback(frame3);
+      updateBefore(frame4) {
+        this.callback(frame4);
       }
-      updateAfter(frame3) {
-        this.callback(frame3);
+      updateAfter(frame4) {
+        this.callback(frame4);
       }
     };
     EventNode.OBJECT = "object";
@@ -45276,8 +45276,8 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - The current node frame, providing access to the renderer and other frame data.
        */
-      updateBefore(frame3) {
-        const { renderer } = frame3;
+      updateBefore(frame4) {
+        const { renderer } = frame4;
         if (this.textureNeedsUpdate === false && this.autoUpdate === false) return;
         this.textureNeedsUpdate = false;
         if (this.autoResize === true) {
@@ -46444,8 +46444,8 @@ ${builder.flow.code}`;
         }
         return this.scope === _PassNode.COLOR ? this.getTextureNode() : this.getLinearDepthNode();
       }
-      updateBefore(frame3) {
-        const { renderer } = frame3;
+      updateBefore(frame4) {
+        const { renderer } = frame4;
         const { scene } = this;
         let camera;
         const outputRenderTarget = renderer.getOutputRenderTarget();
@@ -46654,8 +46654,8 @@ ${builder.flow.code}`;
         };
         this.name = "Outline Pass";
       }
-      updateBefore(frame3) {
-        const { renderer } = frame3;
+      updateBefore(frame4) {
+        const { renderer } = frame4;
         const currentRenderObjectFunction = renderer.getRenderObjectFunction();
         renderer.setRenderObjectFunction((object, scene, camera, geometry, material, group5, lightsNode, clippingContext) => {
           if (material.isMeshToonMaterial || material.isMeshToonNodeMaterial) {
@@ -46666,7 +46666,7 @@ ${builder.flow.code}`;
           }
           renderer.renderObject(object, scene, camera, geometry, material, group5, lightsNode, clippingContext);
         });
-        super.updateBefore(frame3);
+        super.updateBefore(frame4);
         renderer.setRenderObjectFunction(currentRenderObjectFunction);
       }
       /**
@@ -47963,16 +47963,16 @@ ${builder.flow.code}`;
         _shadowMaterialLib.delete(light2);
       }
     };
-    _getShadowRenderObjectFunction = (renderer, shadow2, shadowType) => {
+    _getShadowRenderObjectFunction = (renderer, shadow3, shadowType) => {
       _shadowRenderObjectKeys[0] = renderer;
-      _shadowRenderObjectKeys[1] = shadow2;
+      _shadowRenderObjectKeys[1] = shadow3;
       let renderObjectFunction = _shadowRenderObjectLibrary.get(_shadowRenderObjectKeys);
       if (renderObjectFunction === void 0 || renderObjectFunction.shadowType !== shadowType) {
         renderObjectFunction = (object, scene, _camera3, geometry, material, group5, lightsNode, clippingContext, passId) => {
           if (object.castShadow === true || object.receiveShadow && shadowType === VSMShadowMap) {
-            object.onBeforeShadow(renderer, object, _camera3, shadow2.camera, geometry, scene.overrideMaterial, group5);
+            object.onBeforeShadow(renderer, object, _camera3, shadow3.camera, geometry, scene.overrideMaterial, group5);
             renderer.renderObject(object, scene, _camera3, geometry, material, group5, lightsNode, clippingContext, passId);
-            object.onAfterShadow(renderer, object, _camera3, shadow2.camera, geometry, scene.overrideMaterial, group5);
+            object.onAfterShadow(renderer, object, _camera3, shadow3.camera, geometry, scene.overrideMaterial, group5);
           }
         };
         renderObjectFunction.shadowType = shadowType;
@@ -48024,8 +48024,8 @@ ${builder.flow.code}`;
        * @param {LightShadow} [shadow=this.light.shadow] - The light shadow object containing shadow properties.
        * @return {Function} A function that renders shadow objects.
        */
-      getShadowRenderObjectFunction(renderer, shadow2 = this.light.shadow) {
-        return _getShadowRenderObjectFunction(renderer, shadow2, renderer.shadowMap.type);
+      getShadowRenderObjectFunction(renderer, shadow3 = this.light.shadow) {
+        return _getShadowRenderObjectFunction(renderer, shadow3, renderer.shadowMap.type);
       }
       /**
        * Setups the shadow position node which is by default the predefined TSL node object `shadowPositionWorld`.
@@ -48045,7 +48045,7 @@ ${builder.flow.code}`;
       }
       return basic.compare(shadowCoord.z);
     });
-    PCFShadowFilter = /* @__PURE__ */ Fn(({ depthTexture, shadowCoord, shadow: shadow2, depthLayer }) => {
+    PCFShadowFilter = /* @__PURE__ */ Fn(({ depthTexture, shadowCoord, shadow: shadow3, depthLayer }) => {
       const depthCompare = (uv2, compare) => {
         let depth3 = texture(depthTexture, uv2);
         if (depthTexture.isArrayTexture) {
@@ -48053,7 +48053,7 @@ ${builder.flow.code}`;
         }
         return depth3.compare(compare);
       };
-      const { mapSize, radius: radius4 } = getShadowUniforms(shadow2);
+      const { mapSize, radius: radius4 } = getShadowUniforms(shadow3);
       const texelSize = vec2(1).div(mapSize);
       const radiusScaled = radius4.mul(texelSize);
       const phi2 = interleavedGradientNoise(screenCoordinate.xy).mul(6.28318530718);
@@ -48134,9 +48134,9 @@ ${builder.flow.code}`;
        * @param {Light} light - The shadow casting light.
        * @param {?LightShadow} [shadow=null] - An optional light shadow.
        */
-      constructor(light2, shadow2 = null) {
+      constructor(light2, shadow3 = null) {
         super(light2);
-        this.shadow = shadow2 || light2.shadow;
+        this.shadow = shadow3 || light2.shadow;
         this.shadowMap = null;
         this.vsmShadowMapVertical = null;
         this.vsmShadowMapHorizontal = null;
@@ -48159,9 +48159,9 @@ ${builder.flow.code}`;
        * @param {LightShadow} inputs.shadow - The light shadow.
        * @return {Node<float>} The result node of the shadow filtering.
        */
-      setupShadowFilter(builder, { filterFn, depthTexture, shadowCoord, shadow: shadow2, depthLayer }) {
+      setupShadowFilter(builder, { filterFn, depthTexture, shadowCoord, shadow: shadow3, depthLayer }) {
         const frustumTest = shadowCoord.x.greaterThanEqual(0).and(shadowCoord.x.lessThanEqual(1)).and(shadowCoord.y.greaterThanEqual(0)).and(shadowCoord.y.lessThanEqual(1)).and(shadowCoord.z.lessThanEqual(1));
-        const shadowNode = filterFn({ depthTexture, shadowCoord, shadow: shadow2, depthLayer });
+        const shadowNode = filterFn({ depthTexture, shadowCoord, shadow: shadow3, depthLayer });
         return frustumTest.select(shadowNode, float(1));
       }
       /**
@@ -48172,19 +48172,19 @@ ${builder.flow.code}`;
        * @return {Node<vec3>} The shadow coordinates.
        */
       setupShadowCoord(builder, shadowPosition) {
-        const { shadow: shadow2 } = this;
+        const { shadow: shadow3 } = this;
         const { renderer } = builder;
-        const bias = shadow2.biasNode || reference("bias", "float", shadow2).setGroup(renderGroup);
+        const bias = shadow3.biasNode || reference("bias", "float", shadow3).setGroup(renderGroup);
         let shadowCoord = shadowPosition;
         let coordZ;
-        if (shadow2.camera.isOrthographicCamera || renderer.logarithmicDepthBuffer !== true) {
+        if (shadow3.camera.isOrthographicCamera || renderer.logarithmicDepthBuffer !== true) {
           shadowCoord = shadowCoord.xyz.div(shadowCoord.w);
           coordZ = shadowCoord.z;
         } else {
           const w = shadowCoord.w;
           shadowCoord = shadowCoord.xy.div(w);
-          const cameraNearLocal = reference("near", "float", shadow2.camera).setGroup(renderGroup);
-          const cameraFarLocal = reference("far", "float", shadow2.camera).setGroup(renderGroup);
+          const cameraNearLocal = reference("near", "float", shadow3.camera).setGroup(renderGroup);
+          const cameraFarLocal = reference("far", "float", shadow3.camera).setGroup(renderGroup);
           coordZ = viewZToLogarithmicDepth(w.negate(), cameraNearLocal, cameraFarLocal);
         }
         shadowCoord = vec3(
@@ -48204,13 +48204,13 @@ ${builder.flow.code}`;
       getShadowFilterFn(type) {
         return _shadowFilterLib[type];
       }
-      setupRenderTarget(shadow2, builder) {
-        const depthTexture = new DepthTexture(shadow2.mapSize.width, shadow2.mapSize.height);
+      setupRenderTarget(shadow3, builder) {
+        const depthTexture = new DepthTexture(shadow3.mapSize.width, shadow3.mapSize.height);
         depthTexture.name = "ShadowDepthTexture";
         depthTexture.compareFunction = builder.renderer.reversedDepthBuffer ? GreaterEqualCompare : LessEqualCompare;
-        const shadowMap = builder.createRenderTarget(shadow2.mapSize.width, shadow2.mapSize.height);
+        const shadowMap = builder.createRenderTarget(shadow3.mapSize.width, shadow3.mapSize.height);
         shadowMap.texture.name = "ShadowMap";
-        shadowMap.texture.type = shadow2.mapType;
+        shadowMap.texture.type = shadow3.mapType;
         shadowMap.depthTexture = depthTexture;
         return { shadowMap, depthTexture };
       }
@@ -48222,8 +48222,8 @@ ${builder.flow.code}`;
        */
       setupShadow(builder) {
         const { renderer, camera } = builder;
-        const { light: light2, shadow: shadow2 } = this;
-        const { depthTexture, shadowMap } = this.setupRenderTarget(shadow2, builder);
+        const { light: light2, shadow: shadow3 } = this;
+        const { depthTexture, shadowMap } = this.setupRenderTarget(shadow3, builder);
         const shadowMapType = renderer.shadowMap.type;
         const hasTextureCompare = renderer.hasCompatibility(Compatibility.TEXTURE_COMPARE);
         if (shadowMapType === PCFShadowMap && hasTextureCompare) {
@@ -48233,25 +48233,25 @@ ${builder.flow.code}`;
           depthTexture.minFilter = NearestFilter;
           depthTexture.magFilter = NearestFilter;
         }
-        shadow2.camera.coordinateSystem = camera.coordinateSystem;
-        shadow2.camera._reversedDepth = renderer.reversedDepthBuffer;
-        shadow2.camera.updateProjectionMatrix();
-        if (shadowMapType === VSMShadowMap && shadow2.isPointLightShadow !== true) {
+        shadow3.camera.coordinateSystem = camera.coordinateSystem;
+        shadow3.camera._reversedDepth = renderer.reversedDepthBuffer;
+        shadow3.camera.updateProjectionMatrix();
+        if (shadowMapType === VSMShadowMap && shadow3.isPointLightShadow !== true) {
           depthTexture.compareFunction = null;
           if (shadowMap.depth > 1) {
             if (!shadowMap._vsmShadowMapVertical) {
-              shadowMap._vsmShadowMapVertical = builder.createRenderTarget(shadow2.mapSize.width, shadow2.mapSize.height, { format: RGFormat, type: HalfFloatType, depth: shadowMap.depth, depthBuffer: false });
+              shadowMap._vsmShadowMapVertical = builder.createRenderTarget(shadow3.mapSize.width, shadow3.mapSize.height, { format: RGFormat, type: HalfFloatType, depth: shadowMap.depth, depthBuffer: false });
               shadowMap._vsmShadowMapVertical.texture.name = "VSMVertical";
             }
             this.vsmShadowMapVertical = shadowMap._vsmShadowMapVertical;
             if (!shadowMap._vsmShadowMapHorizontal) {
-              shadowMap._vsmShadowMapHorizontal = builder.createRenderTarget(shadow2.mapSize.width, shadow2.mapSize.height, { format: RGFormat, type: HalfFloatType, depth: shadowMap.depth, depthBuffer: false });
+              shadowMap._vsmShadowMapHorizontal = builder.createRenderTarget(shadow3.mapSize.width, shadow3.mapSize.height, { format: RGFormat, type: HalfFloatType, depth: shadowMap.depth, depthBuffer: false });
               shadowMap._vsmShadowMapHorizontal.texture.name = "VSMHorizontal";
             }
             this.vsmShadowMapHorizontal = shadowMap._vsmShadowMapHorizontal;
           } else {
-            this.vsmShadowMapVertical = builder.createRenderTarget(shadow2.mapSize.width, shadow2.mapSize.height, { format: RGFormat, type: HalfFloatType, depthBuffer: false });
-            this.vsmShadowMapHorizontal = builder.createRenderTarget(shadow2.mapSize.width, shadow2.mapSize.height, { format: RGFormat, type: HalfFloatType, depthBuffer: false });
+            this.vsmShadowMapVertical = builder.createRenderTarget(shadow3.mapSize.width, shadow3.mapSize.height, { format: RGFormat, type: HalfFloatType, depthBuffer: false });
+            this.vsmShadowMapHorizontal = builder.createRenderTarget(shadow3.mapSize.width, shadow3.mapSize.height, { format: RGFormat, type: HalfFloatType, depthBuffer: false });
           }
           let shadowPassVertical = texture(depthTexture);
           if (depthTexture.isArrayTexture) {
@@ -48261,9 +48261,9 @@ ${builder.flow.code}`;
           if (depthTexture.isArrayTexture) {
             shadowPassHorizontal = shadowPassHorizontal.depth(this.depthLayer);
           }
-          const samples2 = reference("blurSamples", "float", shadow2).setGroup(renderGroup);
-          const radius4 = reference("radius", "float", shadow2).setGroup(renderGroup);
-          const size = reference("mapSize", "vec2", shadow2).setGroup(renderGroup);
+          const samples2 = reference("blurSamples", "float", shadow3).setGroup(renderGroup);
+          const radius4 = reference("radius", "float", shadow3).setGroup(renderGroup);
+          const size = reference("mapSize", "vec2", shadow3).setGroup(renderGroup);
           const sharedContext = context(builder.getSharedContext());
           let material = this.vsmMaterialVertical || (this.vsmMaterialVertical = new NodeMaterial());
           material.contextNode = sharedContext;
@@ -48274,8 +48274,8 @@ ${builder.flow.code}`;
           material.fragmentNode = VSMPassHorizontal({ samples: samples2, radius: radius4, size, shadowPass: shadowPassHorizontal, depthLayer: this.depthLayer });
           material.name = "VSMHorizontal";
         }
-        const shadowIntensity = reference("intensity", "float", shadow2).setGroup(renderGroup);
-        const normalBias = reference("normalBias", "float", shadow2).setGroup(renderGroup);
+        const shadowIntensity = reference("intensity", "float", shadow3).setGroup(renderGroup);
+        const normalBias = reference("normalBias", "float", shadow3).setGroup(renderGroup);
         const shadowMatrix = lightShadowMatrix(light2);
         const shadowNormalBias = normalWorld.mul(normalBias);
         let shadowPosition;
@@ -48288,12 +48288,12 @@ ${builder.flow.code}`;
           shadowPosition = highpShadowModelMatrix.mul(positionLocal).add(shadowMatrix.mul(vec4(shadowNormalBias, 0)));
         }
         const shadowCoord = this.setupShadowCoord(builder, shadowPosition);
-        const filterFn = shadow2.filterNode || this.getShadowFilterFn(renderer.shadowMap.type) || null;
+        const filterFn = shadow3.filterNode || this.getShadowFilterFn(renderer.shadowMap.type) || null;
         if (filterFn === null) {
           throw new Error("THREE.WebGPURenderer: Shadow map type not supported yet.");
         }
-        const shadowDepthTexture = shadowMapType === VSMShadowMap && shadow2.isPointLightShadow !== true ? this.vsmShadowMapHorizontal.texture : depthTexture;
-        const shadowNode = this.setupShadowFilter(builder, { filterFn, shadowTexture: shadowMap.texture, depthTexture: shadowDepthTexture, shadowCoord, shadow: shadow2, depthLayer: this.depthLayer });
+        const shadowDepthTexture = shadowMapType === VSMShadowMap && shadow3.isPointLightShadow !== true ? this.vsmShadowMapHorizontal.texture : depthTexture;
+        const shadowNode = this.setupShadowFilter(builder, { filterFn, shadowTexture: shadowMap.texture, depthTexture: shadowDepthTexture, shadowCoord, shadow: shadow3, depthLayer: this.depthLayer });
         let shadowColor;
         if (renderer.shadowMap.transmitted === true) {
           if (shadowMap.texture.isCubeTexture) {
@@ -48377,14 +48377,14 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      renderShadow(frame3) {
-        const { shadow: shadow2, shadowMap, light: light2 } = this;
-        const { renderer, scene } = frame3;
-        shadow2.updateMatrices(light2);
-        shadowMap.setSize(shadow2.mapSize.width, shadow2.mapSize.height, shadowMap.depth);
+      renderShadow(frame4) {
+        const { shadow: shadow3, shadowMap, light: light2 } = this;
+        const { renderer, scene } = frame4;
+        shadow3.updateMatrices(light2);
+        shadowMap.setSize(shadow3.mapSize.width, shadow3.mapSize.height, shadowMap.depth);
         const currentSceneName = scene.name;
         scene.name = `Shadow Map [ ${light2.name || "ID: " + light2.id} ]`;
-        renderer.render(scene, shadow2.camera);
+        renderer.render(scene, shadow3.camera);
         scene.name = currentSceneName;
       }
       /**
@@ -48392,13 +48392,13 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      updateShadow(frame3) {
-        const { shadowMap, shadow: shadow2 } = this;
-        const { renderer, scene, camera } = frame3;
+      updateShadow(frame4) {
+        const { shadowMap, shadow: shadow3 } = this;
+        const { renderer, scene, camera } = frame4;
         const shadowType = renderer.shadowMap.type;
-        const _shadowCameraLayer = shadow2.camera.layers.mask;
-        if ((shadow2.camera.layers.mask & 4294967294) === 0) {
-          shadow2.camera.layers.mask = camera.layers.mask;
+        const _shadowCameraLayer = shadow3.camera.layers.mask;
+        if ((shadow3.camera.layers.mask & 4294967294) === 0) {
+          shadow3.camera.layers.mask = camera.layers.mask;
         }
         const currentRenderObjectFunction = renderer.getRenderObjectFunction();
         _rendererState = resetRendererAndSceneState(renderer, scene, _rendererState);
@@ -48408,13 +48408,13 @@ ${builder.flow.code}`;
         renderer.setRenderTarget(shadowMap);
         const currentMatrixWorldAutoUpdate = scene.matrixWorldAutoUpdate;
         scene.matrixWorldAutoUpdate = false;
-        this.renderShadow(frame3);
+        this.renderShadow(frame4);
         scene.matrixWorldAutoUpdate = currentMatrixWorldAutoUpdate;
         renderer.setRenderObjectFunction(currentRenderObjectFunction);
-        if (shadowType === VSMShadowMap && shadow2.isPointLightShadow !== true) {
+        if (shadowType === VSMShadowMap && shadow3.isPointLightShadow !== true) {
           this.vsmPass(renderer);
         }
-        shadow2.camera.layers.mask = _shadowCameraLayer;
+        shadow3.camera.layers.mask = _shadowCameraLayer;
         restoreRendererAndSceneState(renderer, scene, _rendererState);
       }
       /**
@@ -48423,10 +48423,10 @@ ${builder.flow.code}`;
        * @param {Renderer} renderer - A reference to the current renderer.
        */
       vsmPass(renderer) {
-        const { shadow: shadow2 } = this;
+        const { shadow: shadow3 } = this;
         const depth3 = this.shadowMap.depth;
-        this.vsmShadowMapVertical.setSize(shadow2.mapSize.width, shadow2.mapSize.height, depth3);
-        this.vsmShadowMapHorizontal.setSize(shadow2.mapSize.width, shadow2.mapSize.height, depth3);
+        this.vsmShadowMapVertical.setSize(shadow3.mapSize.width, shadow3.mapSize.height, depth3);
+        this.vsmShadowMapHorizontal.setSize(shadow3.mapSize.width, shadow3.mapSize.height, depth3);
         renderer.setRenderTarget(this.vsmShadowMapVertical);
         _quadMesh.material = this.vsmMaterialVertical;
         _quadMesh.render(renderer);
@@ -48471,23 +48471,23 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      updateBefore(frame3) {
-        if (frame3.renderer._precompilationState !== null) return;
-        const { shadow: shadow2 } = this;
-        let needsUpdate = shadow2.needsUpdate || shadow2.autoUpdate;
+      updateBefore(frame4) {
+        if (frame4.renderer._precompilationState !== null) return;
+        const { shadow: shadow3 } = this;
+        let needsUpdate = shadow3.needsUpdate || shadow3.autoUpdate;
         if (needsUpdate) {
-          if (this._cameraFrameId.get(frame3.camera) === frame3.frameId) {
+          if (this._cameraFrameId.get(frame4.camera) === frame4.frameId) {
             needsUpdate = false;
           }
-          this._cameraFrameId.set(frame3.camera, frame3.frameId);
+          this._cameraFrameId.set(frame4.camera, frame4.frameId);
         }
         if (needsUpdate) {
-          this.updateShadow(frame3);
-          shadow2.needsUpdate = false;
+          this.updateShadow(frame4);
+          shadow3.needsUpdate = false;
         }
       }
     };
-    shadow = (light2, shadow2) => new ShadowNode(light2, shadow2);
+    shadow = (light2, shadow3) => new ShadowNode(light2, shadow3);
     _clearColor$1 = /* @__PURE__ */ new Color();
     _projScreenMatrix2 = /* @__PURE__ */ new Matrix4();
     _lightPositionWorld2 = /* @__PURE__ */ new Vector3();
@@ -48544,12 +48544,12 @@ ${builder.flow.code}`;
     BasicPointShadowFilter = /* @__PURE__ */ Fn(({ depthTexture, bd3D, dp }) => {
       return cubeTexture(depthTexture, bd3D).compare(dp);
     });
-    PointShadowFilter = /* @__PURE__ */ Fn(({ depthTexture, bd3D, distance: distance3, shadow: shadow2 }, builder) => {
-      const radius4 = reference("radius", "float", shadow2).setGroup(renderGroup);
-      const mapSize = reference("mapSize", "vec2", shadow2).setGroup(renderGroup);
-      const near = reference("near", "float", shadow2.camera).setGroup(renderGroup);
-      const far = reference("far", "float", shadow2.camera).setGroup(renderGroup);
-      const bias = reference("bias", "float", shadow2).setGroup(renderGroup);
+    PointShadowFilter = /* @__PURE__ */ Fn(({ depthTexture, bd3D, distance: distance3, shadow: shadow3 }, builder) => {
+      const radius4 = reference("radius", "float", shadow3).setGroup(renderGroup);
+      const mapSize = reference("mapSize", "vec2", shadow3).setGroup(renderGroup);
+      const near = reference("near", "float", shadow3.camera).setGroup(renderGroup);
+      const far = reference("far", "float", shadow3.camera).setGroup(renderGroup);
+      const bias = reference("bias", "float", shadow3).setGroup(renderGroup);
       const texelSize = radius4.div(mapSize.x).toConst();
       const absDir = abs(bd3D);
       const tangent = normalize2(cross(bd3D, absDir.x.greaterThan(absDir.z).select(vec3(0, 1, 0), vec3(1, 0, 0)))).toConst();
@@ -48566,20 +48566,20 @@ ${builder.flow.code}`;
       });
       return result.mul(1 / 5);
     });
-    pointShadowFilter = /* @__PURE__ */ Fn(({ filterFn, depthTexture, shadowCoord, shadow: shadow2 }, builder) => {
+    pointShadowFilter = /* @__PURE__ */ Fn(({ filterFn, depthTexture, shadowCoord, shadow: shadow3 }, builder) => {
       const shadowPosition = shadowCoord.xyz.toConst();
       const shadowPositionAbs = shadowPosition.abs().toConst();
       const viewZ = shadowPositionAbs.x.max(shadowPositionAbs.y).max(shadowPositionAbs.z);
-      const shadowCameraNear = uniform("float").setGroup(renderGroup).onRenderUpdate(() => shadow2.camera.near);
-      const shadowCameraFar = uniform("float").setGroup(renderGroup).onRenderUpdate(() => shadow2.camera.far);
-      const bias = reference("bias", "float", shadow2).setGroup(renderGroup);
+      const shadowCameraNear = uniform("float").setGroup(renderGroup).onRenderUpdate(() => shadow3.camera.near);
+      const shadowCameraFar = uniform("float").setGroup(renderGroup).onRenderUpdate(() => shadow3.camera.far);
+      const bias = reference("bias", "float", shadow3).setGroup(renderGroup);
       const result = float(1).toVar();
       If(viewZ.sub(shadowCameraFar).lessThanEqual(0).and(viewZ.sub(shadowCameraNear).greaterThanEqual(0)), () => {
         const bd3D = shadowPosition.normalize();
         const distance3 = shadowPosition.length();
         const getDepth = getPointShadowDepthFn(distance3, shadowCameraNear, shadowCameraFar, bias, builder.renderer);
         const dp = getDepth(viewZ.div(distance3));
-        result.assign(filterFn({ depthTexture, bd3D, dp, distance: distance3, shadow: shadow2 }));
+        result.assign(filterFn({ depthTexture, bd3D, dp, distance: distance3, shadow: shadow3 }));
       });
       return result;
     });
@@ -48593,8 +48593,8 @@ ${builder.flow.code}`;
        * @param {PointLight} light - The shadow casting point light.
        * @param {?PointLightShadow} [shadow=null] - An optional point light shadow.
        */
-      constructor(light2, shadow2 = null) {
-        super(light2, shadow2);
+      constructor(light2, shadow3 = null) {
+        super(light2, shadow3);
       }
       /**
        * Overwrites the default implementation to return point light shadow specific
@@ -48628,8 +48628,8 @@ ${builder.flow.code}`;
        * @param {LightShadow} inputs.shadow - The light shadow.
        * @return {Node<float>} The result node of the shadow filtering.
        */
-      setupShadowFilter(builder, { filterFn, depthTexture, shadowCoord, shadow: shadow2 }) {
-        return pointShadowFilter({ filterFn, depthTexture, shadowCoord, shadow: shadow2 });
+      setupShadowFilter(builder, { filterFn, depthTexture, shadowCoord, shadow: shadow3 }) {
+        return pointShadowFilter({ filterFn, depthTexture, shadowCoord, shadow: shadow3 });
       }
       /**
        * Overwrites the default implementation to create a CubeRenderTarget with CubeDepthTexture.
@@ -48638,11 +48638,11 @@ ${builder.flow.code}`;
        * @param {NodeBuilder} builder - A reference to the current node builder.
        * @return {Object} An object containing the shadow map and depth texture.
        */
-      setupRenderTarget(shadow2, builder) {
-        const depthTexture = new CubeDepthTexture(shadow2.mapSize.width);
+      setupRenderTarget(shadow3, builder) {
+        const depthTexture = new CubeDepthTexture(shadow3.mapSize.width);
         depthTexture.name = "PointShadowDepthTexture";
         depthTexture.compareFunction = builder.renderer.reversedDepthBuffer ? GreaterEqualCompare : LessEqualCompare;
-        const shadowMap = builder.createCubeRenderTarget(shadow2.mapSize.width);
+        const shadowMap = builder.createCubeRenderTarget(shadow3.mapSize.width);
         shadowMap.texture.name = "PointShadowMap";
         shadowMap.depthTexture = depthTexture;
         return { shadowMap, depthTexture };
@@ -48653,20 +48653,20 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      renderShadow(frame3) {
-        const { shadow: shadow2, shadowMap, light: light2 } = this;
-        const { renderer, scene } = frame3;
-        const camera = shadow2.camera;
-        const shadowMatrix = shadow2.matrix;
+      renderShadow(frame4) {
+        const { shadow: shadow3, shadowMap, light: light2 } = this;
+        const { renderer, scene } = frame4;
+        const camera = shadow3.camera;
+        const shadowMatrix = shadow3.matrix;
         const isWebGPU = renderer.coordinateSystem === WebGPUCoordinateSystem;
         const cubeDirections = isWebGPU ? _cubeDirectionsWebGPU : _cubeDirectionsWebGL;
         const cubeUps = isWebGPU ? _cubeUpsWebGPU : _cubeUpsWebGL;
-        shadowMap.setSize(shadow2.mapSize.width, shadow2.mapSize.width);
+        shadowMap.setSize(shadow3.mapSize.width, shadow3.mapSize.width);
         const previousAutoClear = renderer.autoClear;
         const previousClearColor = renderer.getClearColor(_clearColor$1);
         const previousClearAlpha = renderer.getClearAlpha();
         renderer.autoClear = false;
-        renderer.setClearColor(shadow2.clearColor, shadow2.clearAlpha);
+        renderer.setClearColor(shadow3.clearColor, shadow3.clearAlpha);
         for (let face = 0; face < 6; face++) {
           renderer.setRenderTarget(shadowMap, face);
           renderer.clear();
@@ -48684,7 +48684,7 @@ ${builder.flow.code}`;
           camera.updateMatrixWorld();
           shadowMatrix.makeTranslation(-_lightPositionWorld2.x, -_lightPositionWorld2.y, -_lightPositionWorld2.z);
           _projScreenMatrix2.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
-          shadow2._frustum.setFromProjectionMatrix(_projScreenMatrix2, camera.coordinateSystem, camera.reversedDepth);
+          shadow3._frustum.setFromProjectionMatrix(_projScreenMatrix2, camera.coordinateSystem, camera.reversedDepth);
           const currentSceneName = scene.name;
           scene.name = `Point Light Shadow [ ${light2.name || "ID: " + light2.id} ] - Face ${face + 1}`;
           renderer.render(scene, camera);
@@ -48694,7 +48694,7 @@ ${builder.flow.code}`;
         renderer.setClearColor(previousClearColor, previousClearAlpha);
       }
     };
-    pointShadow = (light2, shadow2) => new PointShadowNode(light2, shadow2);
+    pointShadow = (light2, shadow3) => new PointShadowNode(light2, shadow3);
     AnalyticLightNode = class extends LightingNode {
       static get type() {
         return "AnalyticLightNode";
@@ -48881,9 +48881,9 @@ ${builder.flow.code}`;
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
+      update(frame4) {
         const { light: light2 } = this;
-        super.update(frame3);
+        super.update(frame4);
         this.cutoffDistanceNode.value = light2.distance;
         this.decayExponentNode.value = light2.decay;
       }
@@ -49452,7 +49452,7 @@ ${builder.flow.code}`;
         this._maxLod.value = mipmaps.length - 1;
         this._size.value = mipmaps[0].width;
       }
-      updateBefore(frame3) {
+      updateBefore(frame4) {
         let pmrem = this._pmrem;
         const pmremVersion = pmrem ? pmrem.pmremVersion : -1;
         const texture2 = this._value;
@@ -49461,9 +49461,9 @@ ${builder.flow.code}`;
             pmrem = texture2;
           } else {
             if (this._generator === null) {
-              this._generator = new PMREMGenerator(frame3.renderer);
+              this._generator = new PMREMGenerator(frame4.renderer);
             }
-            pmrem = _getPMREMFromTexture(texture2, frame3.renderer, this._generator);
+            pmrem = _getPMREMFromTexture(texture2, frame4.renderer, this._generator);
           }
           if (pmrem !== null) {
             this._pmrem = pmrem;
@@ -53203,15 +53203,15 @@ function createXRLayer(layer) {
     });
   }
 }
-function onAnimationFrame(time2, frame3) {
-  if (frame3 === void 0) return;
+function onAnimationFrame(time2, frame4) {
+  if (frame4 === void 0) return;
   const cameraXR = this._cameraXR;
   const renderer = this._renderer;
   const backend = renderer.backend;
   const glBaseLayer = this._glBaseLayer;
   const referenceSpace = this.getReferenceSpace();
-  const pose = frame3.getViewerPose(referenceSpace);
-  this._xrFrame = frame3;
+  const pose = frame4.getViewerPose(referenceSpace);
+  this._xrFrame = frame4;
   if (pose !== null) {
     const views = pose.views;
     const webgpuViewData = this._isWebGPUSession() ? this._getWebGPUViewData(views) : null;
@@ -53281,12 +53281,12 @@ function onAnimationFrame(time2, frame3) {
     const inputSource = this._controllerInputSources[i];
     const controller = this._controllers[i];
     if (inputSource !== null && controller !== void 0) {
-      controller.update(inputSource, frame3, referenceSpace);
+      controller.update(inputSource, frame4, referenceSpace);
     }
   }
-  if (this._currentAnimationLoop) this._currentAnimationLoop(time2, frame3);
-  if (frame3.detectedPlanes) {
-    this.dispatchEvent({ type: "planesdetected", data: frame3 });
+  if (this._currentAnimationLoop) this._currentAnimationLoop(time2, frame4);
+  if (frame4.detectedPlanes) {
+    this.dispatchEvent({ type: "planesdetected", data: frame4 });
   }
   this._xrFrame = null;
 }
@@ -54116,8 +54116,8 @@ var init_three_webgpu = __esm({
         this._defaultTexture = defaultTexture;
         this.updateBeforeType = NodeUpdateType.RENDER;
       }
-      updateBefore(frame3) {
-        const { renderer, material } = frame3;
+      updateBefore(frame4) {
+        const { renderer, material } = frame4;
         const envNode = this.envNode;
         if (envNode.isTextureNode || envNode.isMaterialReferenceNode) {
           const texture2 = envNode.isTextureNode ? envNode.value : material[envNode.property];
@@ -55049,11 +55049,11 @@ var init_three_webgpu = __esm({
           clearcoatRadiance.addAssign(isolateClearcoatRadiance);
         }
       }
-      updateBefore(frame3) {
-        const texture2 = this._getEnvTexture(frame3);
+      updateBefore(frame4) {
+        const texture2 = this._getEnvTexture(frame4);
         if (texture2 && this._pmremNode.value !== texture2) {
           this._pmremNode.value = texture2;
-          this._pmremNode.updateBefore(frame3);
+          this._pmremNode.updateBefore(frame4);
         }
       }
       /**
@@ -61860,9 +61860,9 @@ var init_three_webgpu = __esm({
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
+      update(frame4) {
         const { light: light2 } = this;
-        super.update(frame3);
+        super.update(frame4);
         this.lightPositionNode.object3d = light2;
         this.groundColorNode.value.copy(light2.groundColor).multiplyScalar(light2.intensity);
       }
@@ -61896,8 +61896,8 @@ var init_three_webgpu = __esm({
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
-        super.update(frame3);
+      update(frame4) {
+        super.update(frame4);
         const { light: light2 } = this;
         this.coneCosNode.value = Math.cos(light2.angle);
         this.penumbraCosNode.value = Math.cos(light2.angle * (1 - light2.penumbra));
@@ -61992,8 +61992,8 @@ var init_three_webgpu = __esm({
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
-        super.update(frame3);
+      update(frame4) {
+        super.update(frame4);
         if (this._iesTextureNode !== null && this.light.iesMap) {
           this._iesTextureNode.value = this.light.iesMap;
         }
@@ -62019,9 +62019,9 @@ var init_three_webgpu = __esm({
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
+      update(frame4) {
         const { light: light2 } = this;
-        super.update(frame3);
+        super.update(frame4);
         for (let i = 0; i < 9; i++) {
           this.lightProbe.array[i].copy(light2.sh.coefficients[i]).multiplyScalar(light2.intensity);
         }
@@ -62039,8 +62039,8 @@ var init_three_webgpu = __esm({
       static get type() {
         return "ProjectorLightNode";
       }
-      update(frame3) {
-        super.update(frame3);
+      update(frame4) {
+        super.update(frame4);
         const light2 = this.light;
         this.penumbraCosNode.value = Math.min(Math.cos(light2.angle * (1 - light2.penumbra)), 0.99999);
         if (light2.aspect === null) {
@@ -62094,8 +62094,8 @@ var init_three_webgpu = __esm({
        *
        * @param {NodeFrame} frame - A reference to the current node frame.
        */
-      update(frame3) {
-        super.update(frame3);
+      update(frame4) {
+        super.update(frame4);
         const { light: light2 } = this;
         _matrix42.extractRotation(light2.matrixWorld);
         this.halfWidth.value.set(light2.width * 0.5, 0, 0);
@@ -69446,7 +69446,7 @@ void main() {
        */
       updateTimeStampUID(abstractRenderContext) {
         const contextData = this.get(abstractRenderContext);
-        const frame3 = this.renderer.info.frame;
+        const frame4 = this.renderer.info.frame;
         let prefix;
         let id = abstractRenderContext.id;
         if (Array.isArray(abstractRenderContext)) {
@@ -69457,7 +69457,7 @@ void main() {
         } else {
           prefix = "r:" + this.renderer.info.render.frameCalls;
         }
-        contextData.timestampUID = prefix + ":" + id + ":f" + frame3;
+        contextData.timestampUID = prefix + ":" + id + ":f" + frame4;
       }
       /**
        * Returns a unique identifier for the given render context that can be used
@@ -72474,14 +72474,14 @@ void main() {
           this.timestamps.clear();
           for (const [uid, promise] of resolvePromises) {
             const match = uid.match(/^(.*):f(\d+)$/);
-            const frame3 = parseInt(match[2]);
-            if (frames.includes(frame3) === false) {
-              frames.push(frame3);
+            const frame4 = parseInt(match[2]);
+            if (frames.includes(frame4) === false) {
+              frames.push(frame4);
             }
-            if (framesDuration[frame3] === void 0) framesDuration[frame3] = 0;
+            if (framesDuration[frame4] === void 0) framesDuration[frame4] = 0;
             const duration = await promise;
             this.timestamps.set(uid, duration);
-            framesDuration[frame3] += duration;
+            framesDuration[frame4] += duration;
           }
           const totalDuration = framesDuration[frames[frames.length - 1]];
           this.lastValue = totalDuration;
@@ -79933,16 +79933,16 @@ var<${access}> ${name} : ${structName};`;
           this.timestamps.clear();
           for (const [uid, baseOffset] of currentOffsets) {
             const match = uid.match(/^(.*):f(\d+)$/);
-            const frame3 = parseInt(match[2]);
-            if (frames.includes(frame3) === false) {
-              frames.push(frame3);
+            const frame4 = parseInt(match[2]);
+            if (frames.includes(frame4) === false) {
+              frames.push(frame4);
             }
-            if (framesDuration[frame3] === void 0) framesDuration[frame3] = 0;
+            if (framesDuration[frame4] === void 0) framesDuration[frame4] = 0;
             const startTime = times[baseOffset];
             const endTime = times[baseOffset + 1];
             const duration = Number(endTime - startTime) / 1e6;
             this.timestamps.set(uid, duration);
-            framesDuration[frame3] += duration;
+            framesDuration[frame4] += duration;
           }
           const totalDuration = framesDuration[frames[frames.length - 1]];
           this.resultBuffer.unmap();
@@ -83809,19 +83809,19 @@ function strandMap() {
   return strands;
 }
 function grow(shell2, length2) {
-  let frame3 = -1, want = 0;
+  let frame4 = -1, want = 0;
   shell2.userData.limit = 9;
   shell2.onBeforeRender = (renderer, scene, camera) => {
     const id = renderer.info.render.frame;
-    if (id !== frame3) {
-      if (frame3 >= 0) {
+    if (id !== frame4) {
+      if (frame4 >= 0) {
         const k = Math.max(3, Math.min(shell2.userData.limit, want));
         if (k !== shell2.count) {
           shell2.count = k;
           shell2.userData.depth.value = k;
         }
       }
-      frame3 = id;
+      frame4 = id;
       want = 0;
     }
     const e = shell2.matrixWorld.elements, d = at.setFromMatrixPosition(shell2.matrixWorld).distanceTo(camera.position);
@@ -86650,10 +86650,10 @@ function meadow(group5, rnd, textureSize2) {
     const tint = blades[Math.floor(rnd(0, blades.length))];
     const meadowScale = j < 8050 ? 1.42 : 0.64 + 0.52 * ramp2(4, 15, hypot3(x, z));
     const h = rnd(0.124, 0.257) * meadowScale * (1 + 0.28 * moist);
-    const shadow2 = shade(x, z);
-    tuft(grass, x, z, rnd(1, 2.6) * h, h, darken(tint, 0.43 * shadow2), darken(tint, 1.9 * shadow2), j < 15500 && j % 3 !== 0);
+    const shadow3 = shade(x, z);
+    tuft(grass, x, z, rnd(1, 2.6) * h, h, darken(tint, 0.43 * shadow3), darken(tint, 1.9 * shadow3), j < 15500 && j % 3 !== 0);
     if (moist > 0.79 && rnd() < 0.225) {
-      tuft(flowers, x, z, h * 1.37, h * 1.36, darken(stalk3, 0.82), darken(white4, 1.75 * shadow2), false);
+      tuft(flowers, x, z, h * 1.37, h * 1.36, darken(stalk3, 0.82), darken(white4, 1.75 * shadow3), false);
     }
   }
   for (let i = 0; i < 12; i++) {
@@ -87071,9 +87071,9 @@ function groom(parent, sample4, name, id, mats, r) {
     const direction = drift.clone().addScaledVector(n, 0.17 + 0.26 * r());
     const tint = c2.lerp(C6(hue2), r() * 0.073).multiplyScalar(0.88 + 0.25 * r() + 0.08 * sin11(17 * a + u * 39));
     if (fox) {
-      const shadow2 = ease4((n.y + 0.13) * 2.4), fleck = sin11(72 * u + 5 * a + sin11(17 * a)) + cos10(13 * u - 26 * a);
+      const shadow3 = ease4((n.y + 0.13) * 2.4), fleck = sin11(72 * u + 5 * a + sin11(17 * a)) + cos10(13 * u - 26 * a);
       tint.multiplyScalar(1 + 0.145 * fleck + 0.092 * sin11(33 * u - 18 * a));
-      if (!face && !tail2) tint.lerp(C6(5845542), shadow2 * (0.36 + 0.16 * fleck));
+      if (!face && !tail2) tint.lerp(C6(5845542), shadow3 * (0.36 + 0.16 * fleck));
       if (ruff) tint.lerp(C6(16770767), 0.58 * ruff * lower);
     }
     const fibres = face ? 3 : tail2 ? 4 : cow ? 5 : 4;
@@ -87369,7 +87369,7 @@ function realFace(neck2, id, q, owner) {
 }
 function makeFace(neck2, id, q, materials, r) {
   const stag = id === "stag", cow = id === "cow", fox = id === "fox", tiny = id === "mouse", mart = id === "marten";
-  const [, , , , primary, shadow2, bib, crown, muzzle] = forms[id];
+  const [, , , , primary, shadow3, bib, crown, muzzle] = forms[id];
   const face = group2(neck2, id + " head"), skin2 = batch3(), gloss2 = batch3(), detail3 = batch3();
   const scale3 = stag ? 0.91 : cow ? 1 : fox ? 1.15 : mart ? 1.32 : 1.84;
   face.scale.setScalar(scale3);
@@ -87380,7 +87380,7 @@ function makeFace(neck2, id, q, materials, r) {
   const slope = stag ? -0.42 : cow ? -0.53 : -0.23;
   const muzzleY = length2 * slope;
   const tone = (x, y, z, u) => {
-    const c2 = C6(crown).lerp(C6(shadow2), 0.22 + 0.16 * sin11(4 * u));
+    const c2 = C6(crown).lerp(C6(shadow3), 0.22 + 0.16 * sin11(4 * u));
     if (!cow) c2.lerp(C6(bib), ease4((-y - 0.26) * 2.34) * 0.91);
     c2.lerp(C6(muzzle), ease4((x / length2 - 0.42) * 1.89) * (0.45 + 0.53 * abs8(z)));
     if (fox) {
@@ -87417,7 +87417,7 @@ function makeFace(neck2, id, q, materials, r) {
     skin2.oval(L * 0.96 + jaw * 0.3, Y + 3, s2 * noseWidth * 0.55, jaw * 0.14, jaw * 0.17, jaw * 0.23, ebony, -0.2, 10);
     skin2.line([V8(0.45 * L, 0.49 * Y - 0.43 * jaw, s2 * jaw * 0.81), V8(0.71 * L, 0.86 * Y - 0.37 * jaw, s2 * jaw * 0.79), V8(0.92 * L, Y - 0.32 * jaw, s2 * jaw * 0.58)], 1.77, ebony);
     const x = 11, y = 11, z = W * 0.91 * s2, rad2 = tiny ? 17 : fox ? 11.5 : cow ? 10.5 : 11;
-    skin2.oval(x - 3, y + 5, z * 0.967, rad2 * 1.81, rad2 * 1.66, rad2 * 0.52, stag ? 12092247 : shadow2, -0.18, 15);
+    skin2.oval(x - 3, y + 5, z * 0.967, rad2 * 1.81, rad2 * 1.66, rad2 * 0.52, stag ? 12092247 : shadow3, -0.18, 15);
     gloss2.oval(x, y, z, rad2 * 1.41, rad2 * 1.06, rad2 * 0.81, 1445385, -0.17, 20);
     const iris = tiny ? 3482137 : fox ? 14783538 : cow ? 7620136 : mart ? 8471841 : 9196325;
     const R = q === 1 ? 64 : 28;
@@ -87479,7 +87479,7 @@ function makeFace(neck2, id, q, materials, r) {
     if (fox || mart || tiny) for (let j = 0; j < (tiny ? 14 : 9); j++) {
       const x2 = L * (0.56 + r() * 0.29), p3 = V8(x2, Y - 1 + 12 * r(), jaw * 0.59 * s2);
       const span5 = (tiny ? 132 : 72) * (0.48 + r() * 0.71), drift = V8(span5 * (r() - 0.38), span5 * (r() - 0.51) * 0.64, s2 * span5);
-      skin2.line([p3, p3.clone().addScaledVector(drift, 0.44).addScaledVector(up2, 6), p3.clone().add(drift)], [0.64, 0.41, 0.035], j % 4 ? milk : shadow2, 4);
+      skin2.line([p3, p3.clone().addScaledVector(drift, 0.44).addScaledVector(up2, 6), p3.clone().add(drift)], [0.64, 0.41, 0.035], j % 4 ? milk : shadow3, 4);
     }
     if (stag) {
       const antler = (points) => {
@@ -87593,11 +87593,11 @@ function bank(scene) {
 function makeBody(parent, id, materials, q, ground2, pineTop) {
   const stag = id === "stag", cow = id === "cow", fox = id === "fox", tiny = id === "mouse", mart = id === "marten";
   const ungulate = stag || cow;
-  const [length2, H, R, W, primary, shadow2, bib, crown] = forms[id], scale3 = length2 * 1e-3, r = sequence3(H * 3107);
+  const [length2, H, R, W, primary, shadow3, bib, crown] = forms[id], scale3 = length2 * 1e-3, r = sequence3(H * 3107);
   const root2 = group2(parent, id), body2 = batch3(), trunk = group2(root2, id + " chest"), tail2 = group2(root2, id + " tail");
   root2.scale.setScalar(scale3);
   const dye = (x, y, z, u) => {
-    const copper2 = C6(primary).lerp(C6(shadow2), ease4(y) * 0.61 + 0.077 * sin11(x * 0.13));
+    const copper2 = C6(primary).lerp(C6(shadow3), ease4(y) * 0.61 + 0.077 * sin11(x * 0.13));
     if (!cow) copper2.lerp(C6(bib), ease4((-y - (mart ? 0.1 : 0.42)) * 3.7) * (mart ? ease4((x - 150) / 110) : 0.84));
     if (fox) {
       const side2 = abs8(z), saddle = ease4((y - 0.15) * 1.7), tick = sin11(5 * u + 13 * y) + 0.4 * cos10(42 * u - 11 * y);
@@ -87698,7 +87698,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
   const neckRadius = cow ? 160 : stag ? 116 : tiny ? 136 : fox ? 91 : 97;
   const throat = (u, a) => {
     const below = ease4((-cos10(a) - 0.1) * 1.7);
-    return stag ? C6(10121038).lerp(C6(10517080), below * 0.5).lerp(C6(8018499).lerp(C6(6046256), below * 0.7), ease4((u - 0.1 - 0.1 * below) / 0.38)).lerp(C6(9070926), ease4((u - 0.7) * 3) * 0.6) : C6(primary).lerp(C6(shadow2), ease4(cos10(a) * 1.4) * 0.28).lerp(C6(bib), ease4((-cos10(a) + (mart ? 0.3 : -0.02)) * 2.4) * ease4((u - 0.05) * 4));
+    return stag ? C6(10121038).lerp(C6(10517080), below * 0.5).lerp(C6(8018499).lerp(C6(6046256), below * 0.7), ease4((u - 0.1 - 0.1 * below) / 0.38)).lerp(C6(9070926), ease4((u - 0.7) * 3) * 0.6) : C6(primary).lerp(C6(shadow3), ease4(cos10(a) * 1.4) * 0.28).lerp(C6(bib), ease4((-cos10(a) + (mart ? 0.3 : -0.02)) * 2.4) * ease4((u - 0.05) * 4));
   };
   const neck2 = real ? limbSkin(
     root2,
@@ -87741,7 +87741,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
       brush2,
       [[-L, -174, 0, 0], [-0.94 * L, -202, 28, 24], [-0.86 * L, -223, 47, 38], [-0.7 * L, -238, 69, 55], [-L * 0.51, -212, 71, 58], [-L * 0.28, -146, 58, 49], [-L * 0.13, -78, 42, 36], [7, -6, 36, 33], [37, 6, 0, 0]],
       36,
-      (x, y, z, u) => C6(fox ? 11564102 : 3810586).lerp(C6(shadow2), ease4(y + 0.27) * 0.67).lerp(C6(milk), fox ? ease4((0.27 - u) * 9) : 0),
+      (x, y, z, u) => C6(fox ? 11564102 : 3810586).lerp(C6(shadow3), ease4(y + 0.27) * 0.67).lerp(C6(milk), fox ? ease4((0.27 - u) * 9) : 0),
       0,
       31,
       r,
@@ -87752,7 +87752,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
   } else if (tiny) {
   } else if (cow) {
     brush2.line([[0, 33, 0], [-66, -7, 0], [-83, -133, 0], [-103, -283, 0], [-140, -370, 0]], [28, 25, 17, 13, 10], primary);
-    for (let i = 0; i < q * 181; i++) brush2.lock(V8(-133, -331, 0), V8(-15 - 51 * r(), -74 - r() * 73, r() * 63 - 31), V8(0, 0, 1), 4, C6(shadow2), C6(14717259), 9);
+    for (let i = 0; i < q * 181; i++) brush2.lock(V8(-133, -331, 0), V8(-15 - 51 * r(), -74 - r() * 73, r() * 63 - 31), V8(0, 0, 1), 4, C6(shadow3), C6(14717259), 9);
   } else brush2.oval(-32, -12, 0, 49, 30, 39, cream, 0.96);
   const curl = tiny ? sleeve(
     root2,
@@ -87779,7 +87779,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     const ankle = ungulate ? 26 : tiny ? 24 : fox ? 20 : 21;
     if (ungulate) {
       for (const k of [-1, 1]) paw.oval(9, 19, 12 * k, 34, 23, 14, 3483683, -0.22, 9);
-      paw.oval(-9, 37, 0, 20, 17, 19, shadow2);
+      paw.oval(-9, 37, 0, 20, 17, 19, shadow3);
     } else if (tiny) {
       paw.oval(-8, 20, s2 * 3, 31, 20, 23, 15773065, -0.06, 10);
       for (let j = 0; j < 4; j++) {
@@ -87803,7 +87803,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     paw.mesh(foot, id + " digits", materials.coat);
     const wide = tiny ? 62 : cow ? 101 : fox ? front ? 55 : 74 : mart ? front ? 55 : 65 : front ? 64 : 83;
     const thickness2 = fox || mart ? [wide * 0.45, wide * 0.94, wide, wide * 0.72, wide * 0.44, ankle * 1.07, ankle * 0.79, ankle * 0.87, 2] : [wide * 0.62, wide, wide * 0.88, wide * 0.59, ankle * 1.16, ankle * 0.74, ankle * 0.86, ankle * 0.7, 1];
-    const sock = (u, a) => stag ? C6(9398860).lerp(C6(6112822), ease4((u - 0.42) * 2.6)).lerp(C6(11045742), ease4((-abs8(cos10(a)) + 0.35) * 2) * 0.4 * (1 - u)) : cow ? C6(primary).lerp(C6(shadow2), 0.3 * u) : tiny ? C6(15256484).lerp(C6(primary), 0.9 * ease4(cos10(a) + 0.7) * (1 - 0.6 * u)).lerp(C6(14854291), ease4((u - 0.62) * 5)) : C6(primary).lerp(C6(shadow2), 0.25 * ease4(cos10(a))).lerp(C6(2037526), ease4((u - (front ? 0.4 : 0.52)) * 5) * (front ? 1 : 0.55 + 0.45 * ease4(cos10(a) + 0.4)));
+    const sock = (u, a) => stag ? C6(9398860).lerp(C6(6112822), ease4((u - 0.42) * 2.6)).lerp(C6(11045742), ease4((-abs8(cos10(a)) + 0.35) * 2) * 0.4 * (1 - u)) : cow ? C6(primary).lerp(C6(shadow3), 0.3 * u) : tiny ? C6(15256484).lerp(C6(primary), 0.9 * ease4(cos10(a) + 0.7) * (1 - 0.6 * u)).lerp(C6(14854291), ease4((u - 0.62) * 5)) : C6(primary).lerp(C6(shadow3), 0.25 * ease4(cos10(a))).lerp(C6(2037526), ease4((u - (front ? 0.4 : 0.52)) * 5) * (front ? 1 : 0.55 + 0.45 * ease4(cos10(a) + 0.4)));
     const shape = real ? limbSkin(
       root2,
       id + " " + (front ? "foreleg" : "haunch"),
@@ -87827,7 +87827,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
       id + " " + (front ? "foreleg" : "haunch"),
       materials.coat,
       thickness2,
-      (u, a) => C6(primary).lerp(C6(shadow2), ease4(cos10(a) * 0.59 + 0.26) * (fox ? 0.32 : 0.09)).lerp(C6(tiny ? 16099467 : ungulate ? shadow2 : 2169113), ease4((u - (fox ? 0.39 : 0.34)) * 3) * (ungulate ? 0.59 : 1))
+      (u, a) => C6(primary).lerp(C6(shadow3), ease4(cos10(a) * 0.59 + 0.26) * (fox ? 0.32 : 0.09)).lerp(C6(tiny ? 16099467 : ungulate ? shadow3 : 2169113), ease4((u - (fox ? 0.39 : 0.34)) * 3) * (ungulate ? 0.59 : 1))
     );
     limbs.push({ front, s: s2, foot, z, x, shape });
   }
@@ -88491,7 +88491,7 @@ function flexible(mesh3, neck2, e) {
     p3.needsUpdate = n.needsUpdate = true;
   };
 }
-function mantle(frame3, neck2, e, size) {
+function mantle(frame4, neck2, e, size) {
   let seed2 = 27231;
   const rnd = () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
   function make(detail3) {
@@ -88499,7 +88499,7 @@ function mantle(frame3, neck2, e, size) {
     const o = new Mesh(surface3(e, detail3, rnd), mat);
     o.name = detail3 ? "Layered breast and nape feathers" : "Continuous mantle and throat";
     o.castShadow = !e && !detail3;
-    frame3.add(o);
+    frame4.add(o);
     return { mesh: o, pose: flexible(o, neck2, e) };
   }
   const skin2 = make(false);
@@ -89405,8 +89405,8 @@ function swanProfile(root2, head, coat3, high, young, white4, shade2) {
   const skin2 = batch4();
   skin2.grid(rows, N2, (u, v2, j, i) => {
     const c2 = cos12(turn * v2), t = j / neckRows;
-    const shadow2 = 0.2 * (1 - c2) + 0.13 * (1 - min11(1, t));
-    const colour4 = white4.clone().lerp(shade2, shadow2);
+    const shadow3 = 0.2 * (1 - c2) + 0.13 * (1 - min11(1, t));
+    const colour4 = white4.clone().lerp(shade2, shadow3);
     if (!young && j >= neckRows) {
       const { x, y, r } = rings3[j], fy = y + c2 * r;
       const width = 9 + max11(0, x - 32) * 0.32;
@@ -92103,7 +92103,7 @@ function spiderSubject(parent, quality2) {
   const leaf = support.finish(root2, "Nettle leaf and veins");
   const { position, color: color2 } = leaf.geometry.attributes, albedo = color2.array.slice();
   color2.setUsage(DynamicDrawUsage);
-  function shadow2(lift) {
+  function shadow3(lift) {
     const weight = 0.72 / (1 + 0.34 * lift);
     for (let i = 0; i < position.count; i++) {
       const x = position.getX(i), z = position.getZ(i);
@@ -92220,7 +92220,7 @@ function spiderSubject(parent, quality2) {
       place(4, i, toe, foot, width);
     }
     for (const { mesh: mesh3 } of bones) mesh3.instanceMatrix.needsUpdate = true;
-    shadow2(lift);
+    shadow3(lift);
   }
   return { root: root2, eye, otherEye, update };
 }
@@ -92427,7 +92427,7 @@ function equipStudio(scene, textureSize2) {
     c2.fillStyle = g;
     c2.fillRect(0, 0, 128, 128);
   });
-  function shadow2(x, z, w, d) {
+  function shadow3(x, z, w, d) {
     plane(w, d, shade2, x, 0.42, z, -Math.PI / 2);
   }
   function sweep() {
@@ -92492,7 +92492,7 @@ function equipStudio(scene, textureSize2) {
         shaft([x, y, -316], [x, y, -311], 4, gold);
       }
       box2(x, 3, -303, 68, 6, 104, black3);
-      shadow2(x, -287, 110, 157);
+      shadow3(x, -287, 110, 157);
     }
   }
   sweep();
@@ -92566,7 +92566,7 @@ function equipStudio(scene, textureSize2) {
       shaft([sx, 26, sz], [(sx + foot[0]) * 0.5, 50, (sz + foot[2]) * 0.5], 2.8, silver);
       shaft([foot[0], 0.4, foot[2]], foot, 8, rubber);
     }
-    shadow2(sx, sz, 244, 205);
+    shadow3(sx, sz, 244, 205);
     shaft([sx, 13, sz], [sx, y - 12, sz], 6, silver);
     shaft([sx, 13, sz], [sx, y * 0.57, sz], 9, black3);
     for (const a of [94, y * 0.56, y - 51]) {
@@ -92590,7 +92590,7 @@ function equipStudio(scene, textureSize2) {
   lamp(-469, 286, 141, 174, 1.018, 0.34, panels[0]);
   lamp(715, 310, 109, 148, -1.035, 0.366, panels[1]);
   function spare(x, z, h) {
-    shadow2(x, z, 135, 97);
+    shadow3(x, z, 135, 97);
     for (const [a, b, r, mat] of [
       [0, 6, 32, rubber],
       [6, 11, 31, silver],
@@ -92646,7 +92646,7 @@ function equipStudio(scene, textureSize2) {
   }
   for (const s2 of [-1, 1]) {
     const X3 = s2 * 1008;
-    shadow2(X3, -163, 589, 453);
+    shadow3(X3, -163, 589, 453);
     box2(X3, 134, -188, 405, 268, 333, black3);
     for (let j = 0; j < 4; j++) {
       const y = 34 + j * 66;
@@ -92668,11 +92668,11 @@ function equipStudio(scene, textureSize2) {
     box2(x, 2.35, z, 17, 3.7, 13, webbing, new Quaternion().setFromAxisAngle(up5, -Math.atan2(0.53 * Math.cos(a), -1.12 * Math.sin(a))));
     if (!(i % 2)) box2(x, 4.35, z, 1.3, 0.39, 1.35, linen);
   }
-  shadow2(-118, 199, 192, 106);
+  shadow3(-118, 199, 192, 106);
   box2(-53, 6, 199, 19, 6, 21, brass);
   box2(-53, 9, 199, 12, 2, 15, webbing);
   spare(-268, -89, 104);
-  shadow2(243, 94, 139, 85);
+  shadow3(243, 94, 139, 85);
   box2(243, 12, 94, 85, 24, 48, rubber);
   box2(243, 24, 94, 69, 4, 41, graphite);
   box2(263, 26, 94, 19, 2, 29, brass);
@@ -92688,15 +92688,15 @@ function equipStudio(scene, textureSize2) {
   }
   spare(-223, 67, 84);
   for (const [x, z] of [[-173, 96], [-206, 136]]) {
-    shadow2(x, z, 46, 37);
+    shadow3(x, z, 46, 37);
     shaft([x, 0, z], [x, 47, z], 14, black3);
     shaft([x, 3, z], [x, 44, z], 14.4, gold);
     shaft([x, 12, z], [x, 20, z], 14.6, red);
     shaft([x, 47, z], [x, 51, z], 5, rubber);
   }
   const X2 = 424, Z2 = 28;
-  shadow2(X2, Z2, 304, 276);
-  shadow2(X2, Z2, 200, 250);
+  shadow3(X2, Z2, 304, 276);
+  shadow3(X2, Z2, 200, 250);
   const bar = (x, y, z, w, h, d, m) => box2(X2 + x, y, Z2 + z, w, h, d, m);
   bar(0, 4, 0, 173, 8, 215, black3);
   bar(0, 10, 0, 145, 4, 196, graphite);
@@ -92720,7 +92720,7 @@ function equipStudio(scene, textureSize2) {
   for (const s2 of [-1, 1]) {
     const x = X2 + s2 * 132;
     box2(x, 4, Z2, 54, 8, 76, graphite);
-    shadow2(x, Z2, 99, 100);
+    shadow3(x, Z2, 99, 100);
     shaft([x, 7, Z2], [x, 26, Z2], 10, rubber);
     cable([[x, 19, Z2], [x + 17 * s2, 91, Z2 + 12], [x, 159, Z2 + 40], [X2 + 92 * s2, 163, Z2 + 41]], 4, black3);
     const tilt = new Quaternion();
@@ -92770,9 +92770,9 @@ function equipStudio(scene, textureSize2) {
     pin.position.set(X2 + x * 126, 232, -87.1);
     rig2.add(pin);
   }
-  const frame3 = new Mesh(new BoxGeometry(315, 235, 5), black3);
-  frame3.position.set(X2, 117.5, -95.5);
-  rig2.add(frame3);
+  const frame4 = new Mesh(new BoxGeometry(315, 235, 5), black3);
+  frame4.position.set(X2, 117.5, -95.5);
+  rig2.add(frame4);
   const lights2 = scene.children.filter((o) => o.isDirectionalLight);
   let prior = -1;
   function update(seconds, kind, look) {
@@ -94442,7 +94442,7 @@ function batch9() {
       vertex((j ? b : a).clone().addScaledVector(u, w * cos20(t * tau18)).addScaledVector(v2, w * sin21(t * tau18)), j ? end2 : color2);
     });
   }
-  function finish2(parent, name, material, shadow2 = true) {
+  function finish2(parent, name, material, shadow3 = true) {
     const g = new BufferGeometry();
     g.setAttribute("position", new Float32BufferAttribute(pts, 3));
     g.setAttribute("color", new Float32BufferAttribute(colors, 3));
@@ -94451,7 +94451,7 @@ function batch9() {
     g.computeBoundingSphere();
     const mesh3 = new Mesh(g, material);
     mesh3.name = name;
-    mesh3.castShadow = shadow2;
+    mesh3.castShadow = shadow3;
     mesh3.receiveShadow = true;
     parent.add(mesh3);
     return mesh3;
@@ -94942,8 +94942,8 @@ function swallowtail(scene, young, high) {
   }
   const bend = deform(skin2, true), flex2 = deform(detail3), step5 = deform(legs, false, true);
   const dist2 = young ? 0.58 : 1, origin2 = young ? V17(16, -11, 1.7) : V17(-15, 4, 0);
-  const frame3 = new Quaternion().setFromEuler(new Euler(0, young ? PI20 : 0, young ? 0.38 : 0.32, "YXZ"));
-  const axis2 = V17(1, 0, 0).applyQuaternion(frame3);
+  const frame4 = new Quaternion().setFromEuler(new Euler(0, young ? PI20 : 0, young ? 0.38 : 0.32, "YXZ"));
+  const axis2 = V17(1, 0, 0).applyQuaternion(frame4);
   const site = V17();
   const offset2 = young ? 5.73 : 0;
   function animate(t, gust) {
@@ -94970,14 +94970,14 @@ function swallowtail(scene, young, high) {
     mandibles.scale.z = 0.61 + 0.56 * bite;
     mandibles.position.y = chew * (0.14 - 0.26 * bite);
     root2.position.copy(origin2).addScaledVector(axis2, dist2 * 5.63 * reach).multiplyScalar(1e-3).applyQuaternion(gust).add(site);
-    root2.quaternion.multiplyQuaternions(gust, frame3);
+    root2.quaternion.multiplyQuaternions(gust, frame4);
     root2.scale.setScalar(dist2 * 1e-3);
     bend();
     flex2();
     step5();
     return chew * bite;
   }
-  return { root: root2, eye, origin: origin2, dist: dist2, frame: frame3, animate, site };
+  return { root: root2, eye, origin: origin2, dist: dist2, frame: frame4, animate, site };
 }
 function parsley(b, start2, end2, width, tint, rnd, hero = false) {
   const length2 = end2.clone().sub(start2), side2 = V17(-length2.y, length2.x, 0).normalize();
@@ -95026,15 +95026,15 @@ function stalk2(b, knots, radii2, rnd, wide = false) {
   return curve;
 }
 function frond(plants, insect2, young, material, high) {
-  const { origin: origin2, dist: dist2, frame: frame3 } = insect2;
+  const { origin: origin2, dist: dist2, frame: frame4 } = insect2;
   const branch2 = new Group();
   plants.add(branch2);
   branch2.name = young ? "Young swallowtail petiole" : "Mature swallowtail petiole";
   branch2.position.copy(origin2);
   branch2.scale.setScalar(dist2);
-  branch2.quaternion.copy(frame3);
+  branch2.quaternion.copy(frame4);
   const b = batch10(), rnd = seed(young ? 889 : 276);
-  const local = (p3) => p3.clone().sub(origin2).applyQuaternion(frame3.clone().invert()).multiplyScalar(1 / dist2);
+  const local = (p3) => p3.clone().sub(origin2).applyQuaternion(frame4.clone().invert()).multiplyScalar(1 / dist2);
   const sign3 = young ? 1 : -1;
   const baseX = young ? 62 : -96;
   const knots = [
@@ -95107,7 +95107,7 @@ function frond(plants, insect2, young, material, high) {
   const pos = plant.geometry.attributes.position, rest = pos.array.slice(0, 27 * 9 * 3);
   const base2 = V17(), anchor = V17(), inv = new Matrix4();
   const worldCentre = V17(1.12, 1.325, -2.18);
-  const bind = new Matrix4().compose(origin2, frame3, V17(dist2, dist2, dist2));
+  const bind = new Matrix4().compose(origin2, frame4, V17(dist2, dist2, dist2));
   return (strength) => {
     grazing.position.y = -0.17 * strength;
     grazing.rotation.x = 0.036 * strength;
@@ -96186,7 +96186,7 @@ function actor(parent, woman, high) {
   const make = (o, name, shiny = false) => parts(o, name, shiny ? glass : cloth, high);
   let seed2 = woman ? 5384 : 9249;
   const rnd = () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
-  const skin2 = woman ? 15117707 : 13407345, shadow2 = woman ? 12482909 : 10248262;
+  const skin2 = woman ? 15117707 : 13407345, shadow3 = woman ? 12482909 : 10248262;
   const hair = woman ? 6698274 : 5590856, strand = woman ? 11033906 : 11380121;
   const coat3 = woman ? 10693154 : 3820084, seam = woman ? 6559247 : 2239520, hood = woman ? 11876396 : 4872770;
   const trouser = woman ? 2832464 : 6047280, boot2 = 4861984;
@@ -96614,11 +96614,11 @@ function footpath(woman) {
   };
 }
 function doorway(root2, fine) {
-  const frame3 = group4(root2, "Tower threshold", 4.5, 1.943, -29.909);
-  frame3.rotation.x = -0.1115;
+  const frame4 = group4(root2, "Tower threshold", 4.5, 1.943, -29.909);
+  frame4.rotation.x = -0.1115;
   const paint2 = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.8 });
-  const leaf = group4(frame3, "Hinged door", -0.504, 0, 0.068), door = parts(leaf, "Oak doors and brassware", paint2, fine);
-  const jamb = parts(frame3, "Dark hall", paint2, fine);
+  const leaf = group4(frame4, "Hinged door", -0.504, 0, 0.068), door = parts(leaf, "Oak doors and brassware", paint2, fine);
+  const jamb = parts(frame4, "Dark hall", paint2, fine);
   jamb.box(0, 0, 0.035, 1.032, 1.823, 0.013, 723465);
   jamb.box(0.08, -0.72, 0.043, 0.58, 0.116, 8e-3, 3678741);
   jamb.box(0.056, -0.877, 0.045, 0.953, 0.055, 0.047, 6701864);
@@ -96636,7 +96636,7 @@ function doorway(root2, fine) {
   door.finish();
   return (t) => {
     const swing = span4(t, 19.12, 20.21, 21.18, 22.16) + span4(t, 123.77, 124.76, 125.41, 125.98);
-    frame3.visible = swing > 0;
+    frame4.visible = swing > 0;
     leaf.rotation.y = -1.46 * swing;
   };
 }
@@ -97509,8 +97509,8 @@ function makeBird(scene, key2, size, random3) {
   const slate3 = C20(7701397), black3 = C20(1513499), red = C20(13514009), lores = C20(6435626);
   const mask = (x2, y2, z2) => {
     if (cross3) {
-      const shadow2 = smooth8((x2 + 12) / 7) * smooth8((7 - Math.abs(y2 - 1 + 0.19 * x2)) / 3);
-      return red.clone().lerp(lores, 0.7 * shadow2).lerp(chest2, 0.25 + 0.34 * sin27(x2 * 0.22 + z2 * 0.19));
+      const shadow3 = smooth8((x2 + 12) / 7) * smooth8((7 - Math.abs(y2 - 1 + 0.19 * x2)) / 3);
+      return red.clone().lerp(lores, 0.7 * shadow3).lerp(chest2, 0.25 + 0.34 * sin27(x2 * 0.22 + z2 * 0.19));
     }
     const white4 = smooth8((x2 - 4) / 7) * smooth8((y2 - 7 + 0.11 * x2) / 1.78) * smooth8((15 - y2 - 0.1 * x2) / 2.1);
     const face2 = smooth8((x2 + 13 - 0.4 * y2) / 6) * smooth8((11 - y2 - 0.15 * x2) / 3);
@@ -99039,7 +99039,7 @@ function route(floor12, excursion = false) {
 function crossOver(a, b) {
   const side2 = b.yaw > a.yaw ? 1 : -1, tree = side2 > 0 ? right : left, scale3 = 1e-3 * bodyScale;
   const finish2 = b.yaw - side2 * PI27;
-  function frame3(u) {
+  function frame4(u) {
     const angle2 = mix11(a.yaw, finish2, smooth11((u - 0.05) / 0.84));
     const h = mix11(a.y, b.y, smooth11((u - 0.39) / 0.61)) + 0.046 * sin30(PI27 * smooth11(u / 0.81));
     const roll = side2 * PI27 * (0.48 * smooth11(u / 0.52) + 0.52 * smooth11((u - 0.38) / 0.62));
@@ -99050,12 +99050,12 @@ function crossOver(a, b) {
     return [f.angle + (x * f.sn + z * f.cs) / f.r, f.h + x * f.cs - z * f.sn];
   }
   return (u) => {
-    const f = frame3(u);
+    const f = frame4(u);
     function plant(fore, s2, foot) {
       const phase = (fore ? 0.1 : -0.12) + 0.105 * s2 * side2;
       const progress = 4 * u + phase, step5 = Math.floor(progress), swing = smooth11((progress - step5 - 0.1) / 0.79);
-      const start2 = grip(frame3((step5 - phase) / 4), fore, s2);
-      const end2 = grip(frame3((step5 + 1 - phase) / 4), fore, s2);
+      const start2 = grip(frame4((step5 - phase) / 4), fore, s2);
+      const end2 = grip(frame4((step5 + 1 - phase) / 4), fore, s2);
       const angle2 = mix11(start2[0], end2[0], swing) - f.angle;
       const y = mix11(start2[1], end2[1], swing), tangent = radius3(y) * sin30(angle2);
       const reach = radius3(y) * cos29(angle2) - f.r;
@@ -99871,10 +99871,10 @@ function bendCoat(g, head) {
   const axis2 = V23(), along2 = V23(), unit2 = V23(1, 0, 0), yAxis = V23(0, 1, 0), zAxis = V23(0, 0, 1);
   return (path3) => {
     for (let j = 0; j < path3.length; j++) {
-      const frame3 = sections[j];
-      frame3.d.subVectors(path3[min27(path3.length - 1, j + 1)], path3[max27(0, j - 1)]).normalize();
-      frame3.up.set(-frame3.d.y, frame3.d.x, 0).normalize();
-      frame3.side.crossVectors(frame3.d, frame3.up);
+      const frame4 = sections[j];
+      frame4.d.subVectors(path3[min27(path3.length - 1, j + 1)], path3[max27(0, j - 1)]).normalize();
+      frame4.up.set(-frame4.d.y, frame4.d.x, 0).normalize();
+      frame4.side.crossVectors(frame4.d, frame4.up);
     }
     const start2 = 22, end2 = profile3.length - 1;
     const anchor = sections[start2];
@@ -101383,8 +101383,8 @@ function eagleModel(size) {
     g.position.set(x, y, z);
     return g;
   };
-  const frame3 = group5(root2, "Eagle flight rig");
-  frame3.scale.setScalar(1e-3);
+  const frame4 = group5(root2, "Eagle flight rig");
+  frame4.scale.setScalar(1e-3);
   const mat = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.81 });
   const glossy = new MeshStandardMaterial({ vertexColors: true, side: DoubleSide, roughness: 0.21 });
   const glint2 = new MeshBasicMaterial({ vertexColors: true, side: DoubleSide });
@@ -101395,8 +101395,8 @@ function eagleModel(size) {
     return m;
   }
   const trunk = batch14(), plumage4 = batch14(), iris = batch14(), shine2 = batch14();
-  const neck2 = group5(frame3, "Pivotal nape", 177, 30), head = group5(neck2, "Golden crown", -177, -30);
-  const coat3 = mantle(frame3, neck2, true, size), vanes = vaneMaterial();
+  const neck2 = group5(frame4, "Pivotal nape", 177, 30), head = group5(neck2, "Golden crown", -177, -30);
+  const coat3 = mantle(frame4, neck2, true, size), vanes = vaneMaterial();
   for (const s2 of [-1, 1]) {
     plumage4.oval(267, 48, s2 * 50, 17, 14.5, 7, 2366487, 14);
     iris.oval(269, 48, s2 * 54, 10.5, 10.1, 5, 13670210, 16);
@@ -101421,16 +101421,16 @@ function eagleModel(size) {
     16
   );
   plumage4.tube([[288, 14, 0, 10, 24], [309, 13, 0, 8, 17], [333, 13, 0, 3, 9], [341, 13, 0, 0.5, 3]], 3681568, 10);
-  part3(frame3, trunk.geometry(), "Eagle mantle and talons");
+  part3(frame4, trunk.geometry(), "Eagle mantle and talons");
   part3(head, plumage4.geometry(), "Golden nape and hooked bill");
   part3(head, iris.geometry(), "Amber irises", glossy);
   part3(head, shine2.geometry(), "Catchlights", glint2);
   const eye = group5(head, "Eagle eye", 270, 49, 60), otherEye = group5(head, "Other eagle eye", 270, 49, -60);
-  const tail2 = part3(frame3, fan(), "Steering tail", vanes);
+  const tail2 = part3(frame4, fan(), "Steering tail", vanes);
   tail2.position.set(-136, 6, 0);
   const spread = eagleWing(rnd, saver), stroke = rig(spread);
   const wings = [-1, 1].map((s2) => {
-    const m = part3(frame3, spread, s2 === 1 ? "Right flight feathers" : "Left flight feathers", vanes);
+    const m = part3(frame4, spread, s2 === 1 ? "Right flight feathers" : "Left flight feathers", vanes);
     m.scale.z = s2;
     return m;
   });
@@ -102291,7 +102291,7 @@ function paced(owner, { method = "update", roots = () => [owner.root], radius: r
         px2 = Math.max(px2, seen(list[i], spans[i], false));
         if (px2 < 0) echo = Math.max(echo, seen(list[i], spans[i], true));
       }
-      const gap = px2 < 0 ? echo < 0 ? hold : 1 / 12 : px2 < 14 ? 1 / 12 : px2 < (state.light ? 110 : 70) ? 1 / 30 : state.light ? 1 / 31 : 0;
+      const gap = px2 < 0 ? echo < 0 ? hold : 1 / 12 : px2 < 14 ? 1 / 12 : px2 < 32 ? 1 / 15 : px2 < (state.light ? 70 : 110) ? state.light ? 1 / 20 : 1 / 30 : state.light ? 1 / 31 : 0;
       if (gap && Math.floor(t / gap + offset2) === Math.floor(last2 / gap + offset2)) return out;
     }
     last2 = t;
@@ -102311,7 +102311,7 @@ function streamline(root2, still = []) {
   for (const o of still) if (o) o.updateMatrixWorld = () => {
   };
 }
-var inverse3, p, box, ball, lens, state, turn3, slow, inside, small, least;
+var inverse3, p, box, ball, lens, state, turn3, slow, inside, small, least, shadow2, everything, reachAll, frame3;
 var init_pace = __esm({
   "bundle/lab/pace.js"() {
     init_three_webgpu();
@@ -102358,8 +102358,20 @@ var init_pace = __esm({
     inside = Frustum.prototype.intersectsSphere;
     small = new Vector3();
     least = 0;
+    shadow2 = false;
+    everything = false;
+    reachAll = (on) => {
+      everything = on;
+    };
+    frame3 = Frustum.prototype.setFromProjectionMatrix;
+    Frustum.prototype.setFromProjectionMatrix = function(m, ...rest) {
+      const e = m.elements;
+      shadow2 = !e[3] && !e[7] && !e[11];
+      return frame3.call(this, m, ...rest);
+    };
     Frustum.prototype.intersectsSphere = function(ball2) {
-      return !(least && ball2.radius < least * ball2.center.distanceTo(small)) && inside.call(this, ball2);
+      if (everything) return true;
+      return !(least && ball2.radius < least * (shadow2 ? 3.2 : 1) * ball2.center.distanceTo(small)) && inside.call(this, ball2);
     };
   }
 });
@@ -102543,11 +102555,11 @@ function sequence7(seed2) {
 }
 function batch16() {
   const p3 = [], c2 = [], q = [];
-  function turn4(rows, cols, frame3, at2) {
+  function turn4(rows, cols, frame4, at2) {
     const s2 = p3.length / 3, v2 = V25();
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
       const a = tau32 * j / cols, [r, h, k, dx = 0, dz = 0] = at2(i / rows, a);
-      v2.set(r * cos38(a) + dx, h, r * sin39(a) + dz).applyMatrix4(frame3);
+      v2.set(r * cos38(a) + dx, h, r * sin39(a) + dz).applyMatrix4(frame4);
       p3.push(v2.x, v2.y, v2.z);
       c2.push(k.r, k.g, k.b);
       if (i && j) {
@@ -103004,8 +103016,11 @@ function contactShade(depthTexture, near) {
   } };
 }
 async function init(canvas2, webgl, onLoss) {
+  const mark = (name) => globalThis.__marks?.push([name, Math.round(performance.now())]);
+  mark("start");
   const m = new WebGPURenderer({ canvas: canvas2, antialias: false, forceWebGL: webgl, alpha: false, powerPreference: "high-performance" });
   await Promise.all([m.init(), loadPhotos()]);
+  mark("photos");
   m.onDeviceLost = () => onLoss?.();
   const scene = new Scene(), camera = new PerspectiveCamera(37, 1.5, 0.12, 8e3);
   const profile4 = detectGraphics(m), { software } = profile4, auto = autoQuality(profile4);
@@ -103034,22 +103049,28 @@ async function init(canvas2, webgl, onLoss) {
     last2 = "";
   });
   const bank2 = shores(scene, profile4.textureSize);
+  mark("land");
   const squirrel = createSquirrel(scene, profile4.textureSize);
   const otters = createOtters(scene, profile4.textureSize), osprey2 = createOsprey(scene, profile4.textureSize);
+  mark("squirrel,otters,osprey");
   const crayfish = createCrayfish(scene, profile4.textureSize), butterfly = createGarden(scene, profile4.textureSize);
   const eagle2 = createEagle(scene, profile4.textureSize);
   const boat = createRowboat(scene, profile4.textureSize), castle = buildCastle(scene, profile4.textureSize);
+  mark("crayfish,garden,eagle,boat,castle");
   const song = createSongbirds(scene, profile4.textureSize);
   const reeds = createOdonata(scene, profile4.textureSize), milkParsley = createCaterpillars(scene, profile4.textureSize);
   const insects = { damselfly: reeds.damselfly, dragonfly: reeds.dragonfly, caterpillar: milkParsley.caterpillar, larva: milkParsley.larva };
   const water = addLake(scene);
   const shoal2 = createLakeFish(scene, profile4.textureSize, water);
+  mark("song,reeds,parsley,fish");
   const mammals = createMammals(scene, profile4.textureSize), waterbirds = createWaterbirds(scene, profile4.textureSize);
+  mark("mammals,waterbirds");
   const owl = createBarnOwl(scene, profile4.textureSize);
   const martenPhase = Math.random() * 93;
   const alders = birdTrees(scene, profile4.textureSize), woodpecker = createWoodpecker(scene, profile4.textureSize);
   const stagBeetle = createStagBeetle(mammals.root, profile4.textureSize), ants = createAnts(mammals.root, profile4.textureSize >= 8192 ? 1 : 0.5);
   const fungi = createMushrooms(scene, (x, z) => soilAt(scene, x, z, null), surface, profile4.textureSize >= 8192 ? 1 : 0.5);
+  mark("owl,alders,beetle,ants,fungi");
   const hawkmoth = butterfly.moth;
   const animals = { hawkmoth, ants, stagBeetle, woodpecker, owl, ...mammals.animals, ...waterbirds.animals, ...waterbirds.animals.grebe.individuals, ...waterbirds.animals.swan.individuals, ...boat.people, ...shoal2.fish, ...insects, ...song.birds, eagle: eagle2, crayfish, butterfly, squirrel, osprey: osprey2, otter: otters.animals[0], cub1: otters.animals[1], cub2: otters.animals[2] };
   for (const a of Object.values(animals)) a.root.traverse((o) => {
@@ -103060,6 +103081,7 @@ async function init(canvas2, webgl, onLoss) {
   const acoustics = { rises: Object.fromEntries(Object.keys(shoal2.fish).map((k) => [k, {}])), bee: {}, squirrel: {}, mill: {}, otter: {}, osprey: {} };
   let previousTime = -1, following = false, previousState = null;
   const [[mill, sail, plant]] = await Promise.all([models]);
+  mark("models");
   mill.position.set(4.5, 0.85, -32.5);
   sail.position.set(4.5, 7.95, -29.5);
   plant.position.set(-0.63, 0.62, -2.12);
@@ -103124,6 +103146,7 @@ async function init(canvas2, webgl, onLoss) {
   }
   streamline(scene, ["Loch and corries", "Mill Island • shores", "Hazels by the mill", "Wet granite shelf", "West shore castle", "Songbird branches", "Young spruce sprays", "Alder perches", "Woodland fungi", "mill"].map((n) => scene.getObjectByName(n)));
   scene.matrixWorldAutoUpdate = false;
+  mark("mill");
   const fx = lensPass(), ray = new Raycaster(), look = new Euler(0, 0, 0, "YXZ");
   const caterpillarPatch = V26(...scenes[17].target);
   const nearObjects = [woodpecker.root, alders, owl.root, mammals.root, waterbirds.root, ...Object.values(shoal2.fish).map((a) => a.root), boat.root, castle, reeds.plants, milkParsley.plants, ...Object.values(insects).map((a) => a.root), song.perches, ...Object.values(song.birds).map((b) => b.root), eagle2.root, crayfish.root, crayfish.rocks, butterfly.root, butterfly.flowers, hawkmoth.root, sail, mill, plant, bank2, water.mesh, squirrel.root, squirrel.trees, otters.bank, ...otters.animals.map((a) => a.root)].filter(Boolean);
@@ -103466,6 +103489,19 @@ async function init(canvas2, webgl, onLoss) {
       render(p3, time2);
     }
   }
+  async function prepare() {
+    const old = m.getRenderTarget();
+    let job;
+    reachAll(true);
+    try {
+      m.setRenderTarget(fx.target);
+      job = m.compileAsync(scene, camera);
+    } finally {
+      reachAll(false);
+      m.setRenderTarget(old);
+    }
+    await job;
+  }
   return {
     scene,
     camera,
@@ -103475,6 +103511,7 @@ async function init(canvas2, webgl, onLoss) {
     __water: water,
     render,
     resize: resize2,
+    prepare,
     pick,
     targetAt,
     flightAt,
@@ -103660,7 +103697,7 @@ function rememberEffect(id) {
   } catch {
   }
 }
-function lightShift(root2, frame3, veil) {
+function lightShift(root2, frame4, veil) {
   let animations = [], pending = null, generation = 0;
   const easing = "ease-in-out";
   function clear() {
@@ -103668,29 +103705,29 @@ function lightShift(root2, frame3, veil) {
     pending = null;
     for (const a of animations) a.cancel();
     animations = [];
-    frame3.hidden = veil.hidden = true;
-    frame3.width = frame3.height = 1;
+    frame4.hidden = veil.hidden = true;
+    frame4.width = frame4.height = 1;
     root2.classList.remove("changingLight");
   }
   function prepare(style, image, render) {
-    if (!frame3.animate || !image || !image.width) return;
+    if (!frame4.animate || !image || !image.width) return;
     const reduced = globalThis.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
     const mode = reduced ? "dissolve" : style;
     const duration = reduced ? 200 : effects[mode].ms;
     const scale3 = Math.min(1, 1800 / Math.max(image.width, image.height));
     const w = Math.max(1, Math.round(image.width * scale3)), h = Math.max(1, Math.round(image.height * scale3));
     let last2, opacity = 0;
-    if (!frame3.hidden) {
-      opacity = Number(getComputedStyle(frame3).opacity);
+    if (!frame4.hidden) {
+      opacity = Number(getComputedStyle(frame4).opacity);
       last2 = document.createElement("canvas");
       last2.width = w;
       last2.height = h;
-      last2.getContext("2d").drawImage(frame3, 0, 0, w, h);
+      last2.getContext("2d").drawImage(frame4, 0, 0, w, h);
     }
     clear();
-    frame3.width = w;
-    frame3.height = h;
-    const ctx = frame3.getContext("2d", { alpha: false });
+    frame4.width = w;
+    frame4.height = h;
+    const ctx = frame4.getContext("2d", { alpha: false });
     if (!ctx) return;
     render();
     ctx.drawImage(image, 0, 0, w, h);
@@ -103699,7 +103736,7 @@ function lightShift(root2, frame3, veil) {
       ctx.drawImage(last2, 0, 0);
       ctx.globalAlpha = 1;
     }
-    frame3.hidden = false;
+    frame4.hidden = false;
     root2.classList.add("changingLight");
     pending = { mode, duration };
   }
@@ -103709,15 +103746,15 @@ function lightShift(root2, frame3, veil) {
     pending = null;
     const animate = (el, keys2) => animations.push(el.animate(keys2, { duration, easing, fill: "both" }));
     if (mode === "dissolve") {
-      animate(frame3, [{ opacity: 1 }, { opacity: 0 }]);
+      animate(frame4, [{ opacity: 1 }, { opacity: 0 }]);
     } else {
       veil.className = mode;
       veil.hidden = false;
       if (mode === "fade") {
-        animate(frame3, [{ opacity: 1 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.54 }, { opacity: 0 }]);
+        animate(frame4, [{ opacity: 1 }, { opacity: 1, offset: 0.46 }, { opacity: 0, offset: 0.54 }, { opacity: 0 }]);
         animate(veil, [{ opacity: 0 }, { opacity: 1, offset: 0.45 }, { opacity: 1, offset: 0.55 }, { opacity: 0 }]);
       } else {
-        animate(frame3, [{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }]);
+        animate(frame4, [{ opacity: 1 }, { opacity: 1, offset: 0.2 }, { opacity: 0, offset: 0.8 }, { opacity: 0 }]);
         animate(veil, [
           { opacity: 0, transform: "translateX(-13%)" },
           { opacity: 0.86, transform: "translateX(0)" },
@@ -105252,10 +105289,10 @@ $("sensor").onclick = () => {
 function recordFrame() {
   const c2 = document.createElement("canvas"), g = c2.getContext("2d", { willReadFrequently: true });
   if (engine) {
-    const copy = (frame3) => {
-      c2.width = frame3.width;
-      c2.height = frame3.height;
-      g.drawImage(frame3, 0, 0);
+    const copy = (frame4) => {
+      c2.width = frame4.width;
+      c2.height = frame4.height;
+      g.drawImage(frame4, 0, 0);
     };
     if (engine.expose) engine.expose(p2, clock, copy);
     else {
