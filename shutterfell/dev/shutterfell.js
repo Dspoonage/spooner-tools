@@ -369,13 +369,13 @@ function serializeImage(image) {
     }
   }
 }
-function hue2rgb(p2, q, t) {
+function hue2rgb(p3, q, t) {
   if (t < 0) t += 1;
   if (t > 1) t -= 1;
-  if (t < 1 / 6) return p2 + (q - p2) * 6 * t;
+  if (t < 1 / 6) return p3 + (q - p3) * 6 * t;
   if (t < 1 / 2) return q;
-  if (t < 2 / 3) return p2 + (q - p2) * 6 * (2 / 3 - t);
-  return p2;
+  if (t < 2 / 3) return p3 + (q - p3) * 6 * (2 / 3 - t);
+  return p3;
 }
 function satForAxes(axes, v0, v1, v2, extents) {
   for (let i = 0, j = axes.length - 3; i <= j; i += 3) {
@@ -383,8 +383,8 @@ function satForAxes(axes, v0, v1, v2, extents) {
     const r = extents.x * Math.abs(_testAxis.x) + extents.y * Math.abs(_testAxis.y) + extents.z * Math.abs(_testAxis.z);
     const p0 = v0.dot(_testAxis);
     const p1 = v1.dot(_testAxis);
-    const p2 = v2.dot(_testAxis);
-    if (Math.max(-Math.max(p0, p1, p2), Math.min(p0, p1, p2)) > r) {
+    const p22 = v2.dot(_testAxis);
+    if (Math.max(-Math.max(p0, p1, p22), Math.min(p0, p1, p22)) > r) {
       return false;
     }
   }
@@ -651,42 +651,42 @@ function CubicPoly() {
     }
   };
 }
-function CatmullRom(t, p0, p1, p2, p3) {
-  const v0 = (p2 - p0) * 0.5;
+function CatmullRom(t, p0, p1, p22, p3) {
+  const v0 = (p22 - p0) * 0.5;
   const v1 = (p3 - p1) * 0.5;
   const t2 = t * t;
   const t3 = t * t2;
-  return (2 * p1 - 2 * p2 + v0 + v1) * t3 + (-3 * p1 + 3 * p2 - 2 * v0 - v1) * t2 + v0 * t + p1;
+  return (2 * p1 - 2 * p22 + v0 + v1) * t3 + (-3 * p1 + 3 * p22 - 2 * v0 - v1) * t2 + v0 * t + p1;
 }
-function QuadraticBezierP0(t, p2) {
+function QuadraticBezierP0(t, p3) {
   const k = 1 - t;
-  return k * k * p2;
+  return k * k * p3;
 }
-function QuadraticBezierP1(t, p2) {
-  return 2 * (1 - t) * t * p2;
+function QuadraticBezierP1(t, p3) {
+  return 2 * (1 - t) * t * p3;
 }
-function QuadraticBezierP2(t, p2) {
-  return t * t * p2;
+function QuadraticBezierP2(t, p3) {
+  return t * t * p3;
 }
-function QuadraticBezier(t, p0, p1, p2) {
-  return QuadraticBezierP0(t, p0) + QuadraticBezierP1(t, p1) + QuadraticBezierP2(t, p2);
+function QuadraticBezier(t, p0, p1, p22) {
+  return QuadraticBezierP0(t, p0) + QuadraticBezierP1(t, p1) + QuadraticBezierP2(t, p22);
 }
-function CubicBezierP0(t, p2) {
+function CubicBezierP0(t, p3) {
   const k = 1 - t;
-  return k * k * k * p2;
+  return k * k * k * p3;
 }
-function CubicBezierP1(t, p2) {
+function CubicBezierP1(t, p3) {
   const k = 1 - t;
-  return 3 * k * k * t * p2;
+  return 3 * k * k * t * p3;
 }
-function CubicBezierP2(t, p2) {
-  return 3 * (1 - t) * t * t * p2;
+function CubicBezierP2(t, p3) {
+  return 3 * (1 - t) * t * t * p3;
 }
-function CubicBezierP3(t, p2) {
-  return t * t * t * p2;
+function CubicBezierP3(t, p3) {
+  return t * t * t * p3;
 }
-function CubicBezier(t, p0, p1, p2, p3) {
-  return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p2) + CubicBezierP3(t, p3);
+function CubicBezier(t, p0, p1, p22, p3) {
+  return CubicBezierP0(t, p0) + CubicBezierP1(t, p1) + CubicBezierP2(t, p22) + CubicBezierP3(t, p3);
 }
 function earcut(data, holeIndices, dim = 2) {
   const hasHoles = holeIndices && holeIndices.length;
@@ -731,18 +731,18 @@ function linkedList(data, start2, end2, dim, clockwise) {
 function filterPoints(start2, end2) {
   if (!start2) return start2;
   if (!end2) end2 = start2;
-  let p2 = start2, again;
+  let p3 = start2, again;
   do {
     again = false;
-    if (!p2.steiner && (equals(p2, p2.next) || area(p2.prev, p2, p2.next) === 0)) {
-      removeNode(p2);
-      p2 = end2 = p2.prev;
-      if (p2 === p2.next) break;
+    if (!p3.steiner && (equals(p3, p3.next) || area(p3.prev, p3, p3.next) === 0)) {
+      removeNode(p3);
+      p3 = end2 = p3.prev;
+      if (p3 === p3.next) break;
       again = true;
     } else {
-      p2 = p2.next;
+      p3 = p3.next;
     }
-  } while (again || p2 !== end2);
+  } while (again || p3 !== end2);
   return end2;
 }
 function earcutLinked(ear, triangles, dim, minX, minY, invSize, pass2) {
@@ -778,10 +778,10 @@ function isEar(ear) {
   if (area(a, b, c2) >= 0) return false;
   const ax = a.x, bx = b.x, cx = c2.x, ay = a.y, by = b.y, cy = c2.y;
   const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
-  let p2 = c2.next;
-  while (p2 !== a) {
-    if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
-    p2 = p2.next;
+  let p3 = c2.next;
+  while (p3 !== a) {
+    if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0) return false;
+    p3 = p3.next;
   }
   return true;
 }
@@ -791,16 +791,16 @@ function isEarHashed(ear, minX, minY, invSize) {
   const ax = a.x, bx = b.x, cx = c2.x, ay = a.y, by = b.y, cy = c2.y;
   const x0 = Math.min(ax, bx, cx), y0 = Math.min(ay, by, cy), x1 = Math.max(ax, bx, cx), y1 = Math.max(ay, by, cy);
   const minZ = zOrder(x0, y0, minX, minY, invSize), maxZ = zOrder(x1, y1, minX, minY, invSize);
-  let p2 = ear.prevZ, n = ear.nextZ;
-  while (p2 && p2.z >= minZ && n && n.z <= maxZ) {
-    if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a && p2 !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
-    p2 = p2.prevZ;
+  let p3 = ear.prevZ, n = ear.nextZ;
+  while (p3 && p3.z >= minZ && n && n.z <= maxZ) {
+    if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a && p3 !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0) return false;
+    p3 = p3.prevZ;
     if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
     n = n.nextZ;
   }
-  while (p2 && p2.z >= minZ) {
-    if (p2.x >= x0 && p2.x <= x1 && p2.y >= y0 && p2.y <= y1 && p2 !== a && p2 !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p2.x, p2.y) && area(p2.prev, p2, p2.next) >= 0) return false;
-    p2 = p2.prevZ;
+  while (p3 && p3.z >= minZ) {
+    if (p3.x >= x0 && p3.x <= x1 && p3.y >= y0 && p3.y <= y1 && p3 !== a && p3 !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, p3.x, p3.y) && area(p3.prev, p3, p3.next) >= 0) return false;
+    p3 = p3.prevZ;
   }
   while (n && n.z <= maxZ) {
     if (n.x >= x0 && n.x <= x1 && n.y >= y0 && n.y <= y1 && n !== a && n !== c2 && pointInTriangleExceptFirst(ax, ay, bx, by, cx, cy, n.x, n.y) && area(n.prev, n, n.next) >= 0) return false;
@@ -809,18 +809,18 @@ function isEarHashed(ear, minX, minY, invSize) {
   return true;
 }
 function cureLocalIntersections(start2, triangles) {
-  let p2 = start2;
+  let p3 = start2;
   do {
-    const a = p2.prev, b = p2.next.next;
-    if (!equals(a, b) && intersects(a, p2, p2.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
-      triangles.push(a.i, p2.i, b.i);
-      removeNode(p2);
-      removeNode(p2.next);
-      p2 = start2 = b;
+    const a = p3.prev, b = p3.next.next;
+    if (!equals(a, b) && intersects(a, p3, p3.next, b) && locallyInside(a, b) && locallyInside(b, a)) {
+      triangles.push(a.i, p3.i, b.i);
+      removeNode(p3);
+      removeNode(p3.next);
+      p3 = start2 = b;
     }
-    p2 = p2.next;
-  } while (p2 !== start2);
-  return filterPoints(p2);
+    p3 = p3.next;
+  } while (p3 !== start2);
+  return filterPoints(p3);
 }
 function splitEarcut(start2, triangles, dim, minX, minY, invSize) {
   let a = start2;
@@ -877,69 +877,69 @@ function eliminateHole(hole, outerNode) {
   return filterPoints(bridge, bridge.next);
 }
 function findHoleBridge(hole, outerNode) {
-  let p2 = outerNode;
+  let p3 = outerNode;
   const hx = hole.x;
   const hy = hole.y;
   let qx = -Infinity;
   let m;
-  if (equals(hole, p2)) return p2;
+  if (equals(hole, p3)) return p3;
   do {
-    if (equals(hole, p2.next)) return p2.next;
-    else if (hy <= p2.y && hy >= p2.next.y && p2.next.y !== p2.y) {
-      const x = p2.x + (hy - p2.y) * (p2.next.x - p2.x) / (p2.next.y - p2.y);
+    if (equals(hole, p3.next)) return p3.next;
+    else if (hy <= p3.y && hy >= p3.next.y && p3.next.y !== p3.y) {
+      const x = p3.x + (hy - p3.y) * (p3.next.x - p3.x) / (p3.next.y - p3.y);
       if (x <= hx && x > qx) {
         qx = x;
-        m = p2.x < p2.next.x ? p2 : p2.next;
+        m = p3.x < p3.next.x ? p3 : p3.next;
         if (x === hx) return m;
       }
     }
-    p2 = p2.next;
-  } while (p2 !== outerNode);
+    p3 = p3.next;
+  } while (p3 !== outerNode);
   if (!m) return null;
   const stop = m;
   const mx = m.x;
   const my = m.y;
   let tanMin = Infinity;
-  p2 = m;
+  p3 = m;
   do {
-    if (hx >= p2.x && p2.x >= mx && hx !== p2.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p2.x, p2.y)) {
-      const tan2 = Math.abs(hy - p2.y) / (hx - p2.x);
-      if (locallyInside(p2, hole) && (tan2 < tanMin || tan2 === tanMin && (p2.x > m.x || p2.x === m.x && sectorContainsSector(m, p2)))) {
-        m = p2;
+    if (hx >= p3.x && p3.x >= mx && hx !== p3.x && pointInTriangle(hy < my ? hx : qx, hy, mx, my, hy < my ? qx : hx, hy, p3.x, p3.y)) {
+      const tan2 = Math.abs(hy - p3.y) / (hx - p3.x);
+      if (locallyInside(p3, hole) && (tan2 < tanMin || tan2 === tanMin && (p3.x > m.x || p3.x === m.x && sectorContainsSector(m, p3)))) {
+        m = p3;
         tanMin = tan2;
       }
     }
-    p2 = p2.next;
-  } while (p2 !== stop);
+    p3 = p3.next;
+  } while (p3 !== stop);
   return m;
 }
-function sectorContainsSector(m, p2) {
-  return area(m.prev, m, p2.prev) < 0 && area(p2.next, m, m.next) < 0;
+function sectorContainsSector(m, p3) {
+  return area(m.prev, m, p3.prev) < 0 && area(p3.next, m, m.next) < 0;
 }
 function indexCurve(start2, minX, minY, invSize) {
-  let p2 = start2;
+  let p3 = start2;
   do {
-    if (p2.z === 0) p2.z = zOrder(p2.x, p2.y, minX, minY, invSize);
-    p2.prevZ = p2.prev;
-    p2.nextZ = p2.next;
-    p2 = p2.next;
-  } while (p2 !== start2);
-  p2.prevZ.nextZ = null;
-  p2.prevZ = null;
-  sortLinked(p2);
+    if (p3.z === 0) p3.z = zOrder(p3.x, p3.y, minX, minY, invSize);
+    p3.prevZ = p3.prev;
+    p3.nextZ = p3.next;
+    p3 = p3.next;
+  } while (p3 !== start2);
+  p3.prevZ.nextZ = null;
+  p3.prevZ = null;
+  sortLinked(p3);
 }
 function sortLinked(list) {
   let numMerges;
   let inSize = 1;
   do {
-    let p2 = list;
+    let p3 = list;
     let e;
     list = null;
     let tail2 = null;
     numMerges = 0;
-    while (p2) {
+    while (p3) {
       numMerges++;
-      let q = p2;
+      let q = p3;
       let pSize = 0;
       for (let i = 0; i < inSize; i++) {
         pSize++;
@@ -948,9 +948,9 @@ function sortLinked(list) {
       }
       let qSize = inSize;
       while (pSize > 0 || qSize > 0 && q) {
-        if (pSize !== 0 && (qSize === 0 || !q || p2.z <= q.z)) {
-          e = p2;
-          p2 = p2.nextZ;
+        if (pSize !== 0 && (qSize === 0 || !q || p3.z <= q.z)) {
+          e = p3;
+          p3 = p3.nextZ;
           pSize--;
         } else {
           e = q;
@@ -962,7 +962,7 @@ function sortLinked(list) {
         e.prevZ = tail2;
         tail2 = e;
       }
-      p2 = q;
+      p3 = q;
     }
     tail2.nextZ = null;
     inSize *= 2;
@@ -983,11 +983,11 @@ function zOrder(x, y, minX, minY, invSize) {
   return x | y << 1;
 }
 function getLeftmost(start2) {
-  let p2 = start2, leftmost = start2;
+  let p3 = start2, leftmost = start2;
   do {
-    if (p2.x < leftmost.x || p2.x === leftmost.x && p2.y < leftmost.y) leftmost = p2;
-    p2 = p2.next;
-  } while (p2 !== start2);
+    if (p3.x < leftmost.x || p3.x === leftmost.x && p3.y < leftmost.y) leftmost = p3;
+    p3 = p3.next;
+  } while (p3 !== start2);
   return leftmost;
 }
 function pointInTriangle(ax, ay, bx, by, cx, cy, px2, py2) {
@@ -1002,52 +1002,52 @@ function isValidDiagonal(a, b) {
   (area(a.prev, a, b.prev) || area(a, b.prev, b)) || // does not create opposite-facing sectors
   equals(a, b) && area(a.prev, a, a.next) > 0 && area(b.prev, b, b.next) > 0);
 }
-function area(p2, q, r) {
-  return (q.y - p2.y) * (r.x - q.x) - (q.x - p2.x) * (r.y - q.y);
+function area(p3, q, r) {
+  return (q.y - p3.y) * (r.x - q.x) - (q.x - p3.x) * (r.y - q.y);
 }
-function equals(p1, p2) {
-  return p1.x === p2.x && p1.y === p2.y;
+function equals(p1, p22) {
+  return p1.x === p22.x && p1.y === p22.y;
 }
-function intersects(p1, q12, p2, q2) {
-  const o1 = sign(area(p1, q12, p2));
+function intersects(p1, q12, p22, q2) {
+  const o1 = sign(area(p1, q12, p22));
   const o2 = sign(area(p1, q12, q2));
-  const o3 = sign(area(p2, q2, p1));
-  const o4 = sign(area(p2, q2, q12));
+  const o3 = sign(area(p22, q2, p1));
+  const o4 = sign(area(p22, q2, q12));
   if (o1 !== o2 && o3 !== o4) return true;
-  if (o1 === 0 && onSegment(p1, p2, q12)) return true;
+  if (o1 === 0 && onSegment(p1, p22, q12)) return true;
   if (o2 === 0 && onSegment(p1, q2, q12)) return true;
-  if (o3 === 0 && onSegment(p2, p1, q2)) return true;
-  if (o4 === 0 && onSegment(p2, q12, q2)) return true;
+  if (o3 === 0 && onSegment(p22, p1, q2)) return true;
+  if (o4 === 0 && onSegment(p22, q12, q2)) return true;
   return false;
 }
-function onSegment(p2, q, r) {
-  return q.x <= Math.max(p2.x, r.x) && q.x >= Math.min(p2.x, r.x) && q.y <= Math.max(p2.y, r.y) && q.y >= Math.min(p2.y, r.y);
+function onSegment(p3, q, r) {
+  return q.x <= Math.max(p3.x, r.x) && q.x >= Math.min(p3.x, r.x) && q.y <= Math.max(p3.y, r.y) && q.y >= Math.min(p3.y, r.y);
 }
 function sign(num) {
   return num > 0 ? 1 : num < 0 ? -1 : 0;
 }
 function intersectsPolygon(a, b) {
-  let p2 = a;
+  let p3 = a;
   do {
-    if (p2.i !== a.i && p2.next.i !== a.i && p2.i !== b.i && p2.next.i !== b.i && intersects(p2, p2.next, a, b)) return true;
-    p2 = p2.next;
-  } while (p2 !== a);
+    if (p3.i !== a.i && p3.next.i !== a.i && p3.i !== b.i && p3.next.i !== b.i && intersects(p3, p3.next, a, b)) return true;
+    p3 = p3.next;
+  } while (p3 !== a);
   return false;
 }
 function locallyInside(a, b) {
   return area(a.prev, a, a.next) < 0 ? area(a, b, a.next) >= 0 && area(a, a.prev, b) >= 0 : area(a, b, a.prev) < 0 || area(a, a.next, b) < 0;
 }
 function middleInside(a, b) {
-  let p2 = a;
-  let inside = false;
+  let p3 = a;
+  let inside2 = false;
   const px2 = (a.x + b.x) / 2;
   const py2 = (a.y + b.y) / 2;
   do {
-    if (p2.y > py2 !== p2.next.y > py2 && p2.next.y !== p2.y && px2 < (p2.next.x - p2.x) * (py2 - p2.y) / (p2.next.y - p2.y) + p2.x)
-      inside = !inside;
-    p2 = p2.next;
-  } while (p2 !== a);
-  return inside;
+    if (p3.y > py2 !== p3.next.y > py2 && p3.next.y !== p3.y && px2 < (p3.next.x - p3.x) * (py2 - p3.y) / (p3.next.y - p3.y) + p3.x)
+      inside2 = !inside2;
+    p3 = p3.next;
+  } while (p3 !== a);
+  return inside2;
 }
 function splitPolygon(a, b) {
   const a2 = createNode(a.i, a.x, a.y), b2 = createNode(b.i, b.x, b.y), an = a.next, bp = b.prev;
@@ -1062,23 +1062,23 @@ function splitPolygon(a, b) {
   return b2;
 }
 function insertNode(i, x, y, last2) {
-  const p2 = createNode(i, x, y);
+  const p3 = createNode(i, x, y);
   if (!last2) {
-    p2.prev = p2;
-    p2.next = p2;
+    p3.prev = p3;
+    p3.next = p3;
   } else {
-    p2.next = last2.next;
-    p2.prev = last2;
-    last2.next.prev = p2;
-    last2.next = p2;
+    p3.next = last2.next;
+    p3.prev = last2;
+    last2.next.prev = p3;
+    last2.next = p3;
   }
-  return p2;
+  return p3;
 }
-function removeNode(p2) {
-  p2.next.prev = p2.prev;
-  p2.prev.next = p2.next;
-  if (p2.prevZ) p2.prevZ.nextZ = p2.nextZ;
-  if (p2.nextZ) p2.nextZ.prevZ = p2.prevZ;
+function removeNode(p3) {
+  p3.next.prev = p3.prev;
+  p3.prev.next = p3.next;
+  if (p3.prevZ) p3.prevZ.nextZ = p3.nextZ;
+  if (p3.nextZ) p3.nextZ.prevZ = p3.prevZ;
 }
 function createNode(i, x, y) {
   return {
@@ -1160,14 +1160,14 @@ function cloneUniforms(src) {
   const dst = {};
   for (const u in src) {
     dst[u] = {};
-    for (const p2 in src[u]) {
-      const property2 = src[u][p2];
+    for (const p3 in src[u]) {
+      const property2 = src[u][p3];
       if (isThreeObject(property2)) {
         if (property2.isRenderTargetTexture) {
           warn("UniformsUtils: Textures of render targets cannot be cloned via cloneUniforms() or mergeUniforms().");
-          dst[u][p2] = null;
+          dst[u][p3] = null;
         } else {
-          dst[u][p2] = property2.clone();
+          dst[u][p3] = property2.clone();
         }
       } else if (Array.isArray(property2)) {
         if (isThreeObject(property2[0])) {
@@ -1175,12 +1175,12 @@ function cloneUniforms(src) {
           for (let i = 0, l = property2.length; i < l; i++) {
             clonedProperty[i] = property2[i].clone();
           }
-          dst[u][p2] = clonedProperty;
+          dst[u][p3] = clonedProperty;
         } else {
-          dst[u][p2] = property2.slice();
+          dst[u][p3] = property2.slice();
         }
       } else {
-        dst[u][p2] = property2;
+        dst[u][p3] = property2;
       }
     }
   }
@@ -1363,13 +1363,13 @@ function makeClipAdditive(targetClip, referenceFrame = 0, referenceClip = target
   targetClip.blendMode = AdditiveAnimationBlendMode;
   return targetClip;
 }
-function cubicBezier(s2, p0, p1, p2, p3) {
+function cubicBezier(s2, p0, p1, p22, p3) {
   const k = 1 - s2;
-  return k * k * k * p0 + 3 * k * k * s2 * p1 + 3 * k * s2 * s2 * p2 + s2 * s2 * s2 * p3;
+  return k * k * k * p0 + 3 * k * k * s2 * p1 + 3 * k * s2 * s2 * p22 + s2 * s2 * s2 * p3;
 }
-function cubicBezierSlope(s2, p0, p1, p2, p3) {
+function cubicBezierSlope(s2, p0, p1, p22, p3) {
   const k = 1 - s2;
-  return 3 * k * k * (p1 - p0) + 6 * k * s2 * (p2 - p1) + 3 * s2 * s2 * (p3 - p2);
+  return 3 * k * k * (p1 - p0) + 6 * k * s2 * (p22 - p1) + 3 * s2 * s2 * (p3 - p22);
 }
 function solveBezierParameter(x, x0, x1, x2, x3) {
   let s2 = (x - x0) / (x3 - x0);
@@ -9424,11 +9424,11 @@ var init_three_core = __esm({
         if (s2 === 0) {
           this.r = this.g = this.b = l;
         } else {
-          const p2 = l <= 0.5 ? l * (1 + s2) : l + s2 - l * s2;
-          const q = 2 * l - p2;
-          this.r = hue2rgb(q, p2, h + 1 / 3);
-          this.g = hue2rgb(q, p2, h);
-          this.b = hue2rgb(q, p2, h - 1 / 3);
+          const p3 = l <= 0.5 ? l * (1 + s2) : l + s2 - l * s2;
+          const q = 2 * l - p3;
+          this.r = hue2rgb(q, p3, h + 1 / 3);
+          this.g = hue2rgb(q, p3, h);
+          this.b = hue2rgb(q, p3, h - 1 / 3);
         }
         ColorManagement.colorSpaceToWorking(this, colorSpace);
         return this;
@@ -10141,8 +10141,8 @@ var init_three_core = __esm({
        * @param {Vector3} target - The target vector that is used to store the method's result.
        * @return {?Vector3} The interpolated value.
        */
-      static getInterpolation(point, p1, p2, p3, v1, v2, v3, target) {
-        if (this.getBarycoord(point, p1, p2, p3, _v3$2) === null) {
+      static getInterpolation(point, p1, p22, p3, v1, v2, v3, target) {
+        if (this.getBarycoord(point, p1, p22, p3, _v3$2) === null) {
           target.x = 0;
           target.y = 0;
           if ("z" in target) target.z = 0;
@@ -10345,8 +10345,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to intersect.
        * @return {boolean} Whether this triangle intersects with the given box or not.
        */
-      intersectsBox(box) {
-        return box.intersectsTriangle(this);
+      intersectsBox(box2) {
+        return box2.intersectsTriangle(this);
       }
       /**
        * Returns the closest point on the triangle to the given point.
@@ -10355,18 +10355,18 @@ var init_three_core = __esm({
        * @param {Vector3} target - The target vector that is used to store the method's result.
        * @return {Vector3} The closest point on the triangle.
        */
-      closestPointToPoint(p2, target) {
+      closestPointToPoint(p3, target) {
         const a = this.a, b = this.b, c2 = this.c;
         let v2, w;
         _vab.subVectors(b, a);
         _vac.subVectors(c2, a);
-        _vap.subVectors(p2, a);
+        _vap.subVectors(p3, a);
         const d1 = _vab.dot(_vap);
         const d2 = _vac.dot(_vap);
         if (d1 <= 0 && d2 <= 0) {
           return target.copy(a);
         }
-        _vbp.subVectors(p2, b);
+        _vbp.subVectors(p3, b);
         const d3 = _vab.dot(_vbp);
         const d4 = _vac.dot(_vbp);
         if (d3 >= 0 && d4 <= d3) {
@@ -10377,7 +10377,7 @@ var init_three_core = __esm({
           v2 = d1 / (d1 - d3);
           return target.copy(a).addScaledVector(_vab, v2);
         }
-        _vcp.subVectors(p2, c2);
+        _vcp.subVectors(p3, c2);
         const d5 = _vab.dot(_vcp);
         const d6 = _vac.dot(_vcp);
         if (d6 >= 0 && d5 <= d6) {
@@ -10523,9 +10523,9 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to copy.
        * @return {Box3} A reference to this bounding box.
        */
-      copy(box) {
-        this.min.copy(box.min);
-        this.max.copy(box.max);
+      copy(box2) {
+        this.min.copy(box2.min);
+        this.max.copy(box2.max);
         return this;
       }
       /**
@@ -10668,8 +10668,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to test.
        * @return {boolean} Whether the bounding box contains the given bounding box or not.
        */
-      containsBox(box) {
-        return this.min.x <= box.min.x && box.max.x <= this.max.x && this.min.y <= box.min.y && box.max.y <= this.max.y && this.min.z <= box.min.z && box.max.z <= this.max.z;
+      containsBox(box2) {
+        return this.min.x <= box2.min.x && box2.max.x <= this.max.x && this.min.y <= box2.min.y && box2.max.y <= this.max.y && this.min.z <= box2.min.z && box2.max.z <= this.max.z;
       }
       /**
        * Returns a point as a proportion of this box's width, height and depth.
@@ -10691,8 +10691,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to test.
        * @return {boolean} Whether the given bounding box intersects with this bounding box.
        */
-      intersectsBox(box) {
-        return box.max.x >= this.min.x && box.min.x <= this.max.x && box.max.y >= this.min.y && box.min.y <= this.max.y && box.max.z >= this.min.z && box.min.z <= this.max.z;
+      intersectsBox(box2) {
+        return box2.max.x >= this.min.x && box2.min.x <= this.max.x && box2.max.y >= this.min.y && box2.min.y <= this.max.y && box2.max.z >= this.min.z && box2.min.z <= this.max.z;
       }
       /**
        * Returns `true` if the given bounding sphere intersects with this bounding box.
@@ -10837,9 +10837,9 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to intersect with.
        * @return {Box3} A reference to this bounding box.
        */
-      intersect(box) {
-        this.min.max(box.min);
-        this.max.min(box.max);
+      intersect(box2) {
+        this.min.max(box2.min);
+        this.max.min(box2.max);
         if (this.isEmpty()) this.makeEmpty();
         return this;
       }
@@ -10851,9 +10851,9 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box that will be unioned with this instance.
        * @return {Box3} A reference to this bounding box.
        */
-      union(box) {
-        this.min.min(box.min);
-        this.max.max(box.max);
+      union(box2) {
+        this.min.min(box2.min);
+        this.max.max(box2.max);
         return this;
       }
       /**
@@ -10893,8 +10893,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to test for equality.
        * @return {boolean} Whether this bounding box is equal with the given one.
        */
-      equals(box) {
-        return box.min.equals(this.min) && box.max.equals(this.max);
+      equals(box2) {
+        return box2.min.equals(this.min) && box2.max.equals(this.max);
       }
       /**
        * Returns a serialized structure of the bounding box.
@@ -11706,8 +11706,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to test.
        * @return {boolean} Whether this sphere intersects with the given box or not.
        */
-      intersectsBox(box) {
-        return box.intersectsSphere(this);
+      intersectsBox(box2) {
+        return box2.intersectsSphere(this);
       }
       /**
        * Returns `true` if this sphere intersects with the given plane.
@@ -13316,8 +13316,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to test.
        * @return {boolean} Whether the given bounding box intersects with the plane or not.
        */
-      intersectsBox(box) {
-        return box.intersectsPlane(this);
+      intersectsBox(box2) {
+        return box2.intersectsPlane(this);
       }
       /**
        * Returns `true` if the given bounding sphere intersects with the plane.
@@ -14590,33 +14590,33 @@ var init_three_core = __esm({
        * @param {Vector3} target - The target vector that is used to store the method's result.
        * @return {?Vector3} The intersection point.
        */
-      intersectBox(box, target) {
+      intersectBox(box2, target) {
         let tmin, tmax, tymin, tymax, tzmin, tzmax;
         const invdirx = 1 / this.direction.x, invdiry = 1 / this.direction.y, invdirz = 1 / this.direction.z;
         const origin2 = this.origin;
         if (invdirx >= 0) {
-          tmin = (box.min.x - origin2.x) * invdirx;
-          tmax = (box.max.x - origin2.x) * invdirx;
+          tmin = (box2.min.x - origin2.x) * invdirx;
+          tmax = (box2.max.x - origin2.x) * invdirx;
         } else {
-          tmin = (box.max.x - origin2.x) * invdirx;
-          tmax = (box.min.x - origin2.x) * invdirx;
+          tmin = (box2.max.x - origin2.x) * invdirx;
+          tmax = (box2.min.x - origin2.x) * invdirx;
         }
         if (invdiry >= 0) {
-          tymin = (box.min.y - origin2.y) * invdiry;
-          tymax = (box.max.y - origin2.y) * invdiry;
+          tymin = (box2.min.y - origin2.y) * invdiry;
+          tymax = (box2.max.y - origin2.y) * invdiry;
         } else {
-          tymin = (box.max.y - origin2.y) * invdiry;
-          tymax = (box.min.y - origin2.y) * invdiry;
+          tymin = (box2.max.y - origin2.y) * invdiry;
+          tymax = (box2.min.y - origin2.y) * invdiry;
         }
         if (tmin > tymax || tymin > tmax) return null;
         if (tymin > tmin || isNaN(tmin)) tmin = tymin;
         if (tymax < tmax || isNaN(tmax)) tmax = tymax;
         if (invdirz >= 0) {
-          tzmin = (box.min.z - origin2.z) * invdirz;
-          tzmax = (box.max.z - origin2.z) * invdirz;
+          tzmin = (box2.min.z - origin2.z) * invdirz;
+          tzmax = (box2.max.z - origin2.z) * invdirz;
         } else {
-          tzmin = (box.max.z - origin2.z) * invdirz;
-          tzmax = (box.min.z - origin2.z) * invdirz;
+          tzmin = (box2.max.z - origin2.z) * invdirz;
+          tzmax = (box2.min.z - origin2.z) * invdirz;
         }
         if (tmin > tzmax || tzmin > tmax) return null;
         if (tzmin > tmin || tmin !== tmin) tmin = tzmin;
@@ -14630,8 +14630,8 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to intersect.
        * @return {boolean} Whether this ray intersects with the given box or not.
        */
-      intersectsBox(box) {
-        return this.intersectBox(box, _vector$7) !== null;
+      intersectsBox(box2) {
+        return this.intersectBox(box2, _vector$7) !== null;
       }
       /**
        * Intersects this ray with the given triangle, returning the intersection
@@ -14651,7 +14651,7 @@ var init_three_core = __esm({
         const dy = direction.y;
         const dz = direction.z;
         const aox = a.x - origin2.x, aoy = a.y - origin2.y, aoz = a.z - origin2.z;
-        const box = b.x - origin2.x, boy = b.y - origin2.y, boz = b.z - origin2.z;
+        const box2 = b.x - origin2.x, boy = b.y - origin2.y, boz = b.z - origin2.z;
         const cox = c2.x - origin2.x, coy = c2.y - origin2.y, coz = c2.z - origin2.z;
         const adx = Math.abs(dx), ady = Math.abs(dy), adz = Math.abs(dz);
         let dkx, dky, dkz;
@@ -14659,7 +14659,7 @@ var init_three_core = __esm({
         if (adx >= ady && adx >= adz) {
           dkz = dx;
           akz = aox;
-          bkz = box;
+          bkz = box2;
           ckz = cox;
           if (dx >= 0) {
             dkx = dy;
@@ -14691,7 +14691,7 @@ var init_three_core = __esm({
             akx = aoz;
             aky = aox;
             bkx = boz;
-            bky = box;
+            bky = box2;
             ckx = coz;
             cky = cox;
           } else {
@@ -14699,7 +14699,7 @@ var init_three_core = __esm({
             dky = dz;
             akx = aox;
             aky = aoz;
-            bkx = box;
+            bkx = box2;
             bky = boz;
             ckx = cox;
             cky = coz;
@@ -14714,7 +14714,7 @@ var init_three_core = __esm({
             dky = dy;
             akx = aox;
             aky = aoy;
-            bkx = box;
+            bkx = box2;
             bky = boy;
             ckx = cox;
             cky = coy;
@@ -14724,7 +14724,7 @@ var init_three_core = __esm({
             akx = aoy;
             aky = aox;
             bkx = boy;
-            bky = box;
+            bky = box2;
             ckx = coy;
             cky = cox;
           }
@@ -15310,11 +15310,11 @@ var init_three_core = __esm({
       calculateInverses() {
         this.boneInverses.length = 0;
         for (let i = 0, il = this.bones.length; i < il; i++) {
-          const inverse3 = new Matrix4();
+          const inverse4 = new Matrix4();
           if (this.bones[i]) {
-            inverse3.copy(this.bones[i].matrixWorld).invert();
+            inverse4.copy(this.bones[i].matrixWorld).invert();
           }
-          this.boneInverses.push(inverse3);
+          this.boneInverses.push(inverse4);
         }
       }
       /**
@@ -15716,8 +15716,8 @@ var init_three_core = __esm({
        * @param {Plane} [p4] - The fifth plane that encloses the frustum.
        * @param {Plane} [p5] - The sixth plane that encloses the frustum.
        */
-      constructor(p0 = new Plane(), p1 = new Plane(), p2 = new Plane(), p3 = new Plane(), p4 = new Plane(), p5 = new Plane()) {
-        this.planes = [p0, p1, p2, p3, p4, p5];
+      constructor(p0 = new Plane(), p1 = new Plane(), p22 = new Plane(), p3 = new Plane(), p4 = new Plane(), p5 = new Plane()) {
+        this.planes = [p0, p1, p22, p3, p4, p5];
       }
       /**
        * Sets the frustum planes by copying the given planes.
@@ -15730,11 +15730,11 @@ var init_three_core = __esm({
        * @param {Plane} [p5] - The sixth plane that encloses the frustum.
        * @return {Frustum} A reference to this frustum.
        */
-      set(p0, p1, p2, p3, p4, p5) {
+      set(p0, p1, p22, p3, p4, p5) {
         const planes = this.planes;
         planes[0].copy(p0);
         planes[1].copy(p1);
-        planes[2].copy(p2);
+        planes[2].copy(p22);
         planes[3].copy(p3);
         planes[4].copy(p4);
         planes[5].copy(p5);
@@ -15852,13 +15852,13 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to test.
        * @return {boolean} Whether the bounding box is intersecting this frustum or not.
        */
-      intersectsBox(box) {
+      intersectsBox(box2) {
         const planes = this.planes;
         for (let i = 0; i < 6; i++) {
           const plane = planes[i];
-          _vector$6.x = plane.normal.x > 0 ? box.max.x : box.min.x;
-          _vector$6.y = plane.normal.y > 0 ? box.max.y : box.min.y;
-          _vector$6.z = plane.normal.z > 0 ? box.max.z : box.min.z;
+          _vector$6.x = plane.normal.x > 0 ? box2.max.x : box2.min.x;
+          _vector$6.y = plane.normal.y > 0 ? box2.max.y : box2.min.y;
+          _vector$6.z = plane.normal.z > 0 ? box2.max.z : box2.min.z;
           if (plane.distanceToPoint(_vector$6) < 0) {
             return false;
           }
@@ -15980,10 +15980,10 @@ var init_three_core = __esm({
        * @param {Box3} box - The bounding box to test.
        * @return {boolean} Whether the box is visible in any camera.
        */
-      intersectsBox(box) {
+      intersectsBox(box2) {
         const frustums = this._frustums;
         for (let i = 0; i < this._count; i++) {
-          if (frustums[i].intersectsBox(box)) return true;
+          if (frustums[i].intersectsBox(box2)) return true;
         }
         return false;
       }
@@ -16552,7 +16552,7 @@ var init_three_core = __esm({
         const geometry = this.geometry;
         const geometryInfo = this._geometryInfo[geometryId];
         if (geometryInfo.boundingBox === null) {
-          const box = new Box3();
+          const box2 = new Box3();
           const index = geometry.index;
           const position = geometry.attributes.position;
           for (let i = geometryInfo.start, l = geometryInfo.start + geometryInfo.count; i < l; i++) {
@@ -16560,9 +16560,9 @@ var init_three_core = __esm({
             if (index) {
               iv = index.getX(iv);
             }
-            box.expandByPoint(_vector$5.fromBufferAttribute(position, iv));
+            box2.expandByPoint(_vector$5.fromBufferAttribute(position, iv));
           }
-          geometryInfo.boundingBox = box;
+          geometryInfo.boundingBox = box2;
         }
         target.copy(geometryInfo.boundingBox);
         return target;
@@ -18860,8 +18860,8 @@ var init_three_core = __esm({
         let current, last2 = this.getPoint(0);
         let sum = 0;
         cache4.push(0);
-        for (let p2 = 1; p2 <= divisions; p2++) {
-          current = this.getPoint(p2 / divisions);
+        for (let p3 = 1; p3 <= divisions; p3++) {
+          current = this.getPoint(p3 / divisions);
           sum += current.distanceTo(last2);
           cache4.push(sum);
           last2 = current;
@@ -19227,16 +19227,16 @@ var init_three_core = __esm({
         const point = optionalTarget;
         const points = this.points;
         const l = points.length;
-        const p2 = (l - (this.closed ? 0 : 1)) * t;
-        let intPoint = Math.floor(p2);
-        let weight = p2 - intPoint;
+        const p3 = (l - (this.closed ? 0 : 1)) * t;
+        let intPoint = Math.floor(p3);
+        let weight = p3 - intPoint;
         if (this.closed) {
           intPoint += intPoint > 0 ? 0 : (Math.floor(Math.abs(intPoint) / l) + 1) * l;
         } else if (weight === 0 && intPoint === l - 1) {
           intPoint = l - 2;
           weight = 1;
         }
-        let p0, p3;
+        let p0, p32;
         if (this.closed || intPoint > 0) {
           p0 = points[(intPoint - 1) % l];
         } else {
@@ -19246,26 +19246,26 @@ var init_three_core = __esm({
         const p1 = points[intPoint % l];
         const p22 = points[(intPoint + 1) % l];
         if (this.closed || intPoint + 2 < l) {
-          p3 = points[(intPoint + 2) % l];
+          p32 = points[(intPoint + 2) % l];
         } else {
           tmp.subVectors(points[l - 1], points[l - 2]).add(points[l - 1]);
-          p3 = tmp;
+          p32 = tmp;
         }
         if (this.curveType === "centripetal" || this.curveType === "chordal") {
           const pow15 = this.curveType === "chordal" ? 0.5 : 0.25;
           let dt0 = Math.pow(p0.distanceToSquared(p1), pow15);
           let dt1 = Math.pow(p1.distanceToSquared(p22), pow15);
-          let dt2 = Math.pow(p22.distanceToSquared(p3), pow15);
+          let dt2 = Math.pow(p22.distanceToSquared(p32), pow15);
           if (dt1 < 1e-4) dt1 = 1;
           if (dt0 < 1e-4) dt0 = dt1;
           if (dt2 < 1e-4) dt2 = dt1;
-          px.initNonuniformCatmullRom(p0.x, p1.x, p22.x, p3.x, dt0, dt1, dt2);
-          py.initNonuniformCatmullRom(p0.y, p1.y, p22.y, p3.y, dt0, dt1, dt2);
-          pz.initNonuniformCatmullRom(p0.z, p1.z, p22.z, p3.z, dt0, dt1, dt2);
+          px.initNonuniformCatmullRom(p0.x, p1.x, p22.x, p32.x, dt0, dt1, dt2);
+          py.initNonuniformCatmullRom(p0.y, p1.y, p22.y, p32.y, dt0, dt1, dt2);
+          pz.initNonuniformCatmullRom(p0.z, p1.z, p22.z, p32.z, dt0, dt1, dt2);
         } else if (this.curveType === "catmullrom") {
-          px.initCatmullRom(p0.x, p1.x, p22.x, p3.x, this.tension);
-          py.initCatmullRom(p0.y, p1.y, p22.y, p3.y, this.tension);
-          pz.initCatmullRom(p0.z, p1.z, p22.z, p3.z, this.tension);
+          px.initCatmullRom(p0.x, p1.x, p22.x, p32.x, this.tension);
+          py.initCatmullRom(p0.y, p1.y, p22.y, p32.y, this.tension);
+          pz.initCatmullRom(p0.z, p1.z, p22.z, p32.z, this.tension);
         }
         point.set(
           px.calc(weight),
@@ -19681,16 +19681,16 @@ var init_three_core = __esm({
       getPoint(t, optionalTarget = new Vector2()) {
         const point = optionalTarget;
         const points = this.points;
-        const p2 = (points.length - 1) * t;
-        const intPoint = Math.floor(p2);
-        const weight = p2 - intPoint;
+        const p3 = (points.length - 1) * t;
+        const intPoint = Math.floor(p3);
+        const weight = p3 - intPoint;
         const p0 = points[intPoint === 0 ? intPoint : intPoint - 1];
         const p1 = points[intPoint];
         const p22 = points[intPoint > points.length - 2 ? points.length - 1 : intPoint + 1];
-        const p3 = points[intPoint > points.length - 3 ? points.length - 1 : intPoint + 2];
+        const p32 = points[intPoint > points.length - 3 ? points.length - 1 : intPoint + 2];
         point.set(
-          CatmullRom(weight, p0.x, p1.x, p22.x, p3.x),
-          CatmullRom(weight, p0.y, p1.y, p22.y, p3.y)
+          CatmullRom(weight, p0.x, p1.x, p22.x, p32.x),
+          CatmullRom(weight, p0.y, p1.y, p22.y, p32.y)
         );
         return point;
       }
@@ -19793,8 +19793,8 @@ var init_three_core = __esm({
         return null;
       }
       getLength() {
-        const lens = this.getCurveLengths();
-        return lens[lens.length - 1];
+        const lens2 = this.getCurveLengths();
+        return lens2[lens2.length - 1];
       }
       updateArcLengths() {
         this.needsUpdate = true;
@@ -20187,8 +20187,8 @@ var init_three_core = __esm({
       static area(contour) {
         const n = contour.length;
         let a = 0;
-        for (let p2 = n - 1, q = 0; q < n; p2 = q++) {
-          a += contour[p2].x * contour[q].y - contour[q].x * contour[p2].y;
+        for (let p3 = n - 1, q = 0; q < n; p3 = q++) {
+          a += contour[p3].x * contour[q].y - contour[q].x * contour[p3].y;
         }
         return a * 0.5;
       }
@@ -21450,7 +21450,7 @@ var init_three_core = __esm({
        * @param {number} [p=2] - This value determines, how many times the geometry winds around its axis of rotational symmetry.
        * @param {number} [q=3] - This value determines, how many times the geometry winds around a circle in the interior of the torus.
        */
-      constructor(radius4 = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p2 = 2, q = 3) {
+      constructor(radius4 = 1, tube = 0.4, tubularSegments = 64, radialSegments = 8, p3 = 2, q = 3) {
         super();
         this.type = "TorusKnotGeometry";
         this.parameters = {
@@ -21458,7 +21458,7 @@ var init_three_core = __esm({
           tube,
           tubularSegments,
           radialSegments,
-          p: p2,
+          p: p3,
           q
         };
         tubularSegments = Math.floor(tubularSegments);
@@ -21475,9 +21475,9 @@ var init_three_core = __esm({
         const T2 = new Vector3();
         const N2 = new Vector3();
         for (let i = 0; i <= tubularSegments; ++i) {
-          const u = i / tubularSegments * p2 * Math.PI * 2;
-          calculatePositionOnCurve(u, p2, q, radius4, P1);
-          calculatePositionOnCurve(u + 0.01, p2, q, radius4, P2);
+          const u = i / tubularSegments * p3 * Math.PI * 2;
+          calculatePositionOnCurve(u, p3, q, radius4, P1);
+          calculatePositionOnCurve(u + 0.01, p3, q, radius4, P2);
           T2.subVectors(P2, P1);
           N2.addVectors(P2, P1);
           B2.crossVectors(T2, N2);
@@ -21512,10 +21512,10 @@ var init_three_core = __esm({
         this.setAttribute("position", new Float32BufferAttribute(vertices, 3));
         this.setAttribute("normal", new Float32BufferAttribute(normals, 3));
         this.setAttribute("uv", new Float32BufferAttribute(uvs, 2));
-        function calculatePositionOnCurve(u, p3, q2, radius5, position) {
+        function calculatePositionOnCurve(u, p4, q2, radius5, position) {
           const cu = Math.cos(u);
           const su = Math.sin(u);
-          const quOverP = q2 / p3 * u;
+          const quOverP = q2 / p4 * u;
           const cs = Math.cos(quOverP);
           position.x = radius5 * (2 + cs) * 0.5 * cu;
           position.y = radius5 * (2 + cs) * su * 0.5;
@@ -23034,10 +23034,10 @@ var init_three_core = __esm({
         this._offsetNext = iNext * stride2;
       }
       interpolate_(i1, t02, t, t1) {
-        const result = this.resultBuffer, values = this.sampleValues, stride2 = this.valueSize, o1 = i1 * stride2, o0 = o1 - stride2, oP = this._offsetPrev, oN = this._offsetNext, wP = this._weightPrev, wN = this._weightNext, p2 = (t - t02) / (t1 - t02), pp = p2 * p2, ppp = pp * p2;
-        const sP = -wP * ppp + 2 * wP * pp - wP * p2;
-        const s0 = (1 + wP) * ppp + (-1.5 - 2 * wP) * pp + (-0.5 + wP) * p2 + 1;
-        const s1 = (-1 - wN) * ppp + (1.5 + wN) * pp + 0.5 * p2;
+        const result = this.resultBuffer, values = this.sampleValues, stride2 = this.valueSize, o1 = i1 * stride2, o0 = o1 - stride2, oP = this._offsetPrev, oN = this._offsetNext, wP = this._weightPrev, wN = this._weightNext, p3 = (t - t02) / (t1 - t02), pp = p3 * p3, ppp = pp * p3;
+        const sP = -wP * ppp + 2 * wP * pp - wP * p3;
+        const s0 = (1 + wP) * ppp + (-1.5 - 2 * wP) * pp + (-0.5 + wP) * p3 + 1;
+        const s1 = (-1 - wN) * ppp + (1.5 + wN) * pp + 0.5 * p3;
         const sN = wN * ppp - wN * pp;
         for (let i = 0; i !== stride2; ++i) {
           result[i] = sP * values[oP + i] + s0 * values[o0 + i] + s1 * values[o1 + i] + sN * values[oN + i];
@@ -26752,17 +26752,17 @@ var init_three_core = __esm({
             object._drawRanges = data.drawRanges;
             object._reservedRanges = data.reservedRanges;
             object._geometryInfo = data.geometryInfo.map((info) => {
-              let box = null;
+              let box2 = null;
               let sphere = null;
               if (info.boundingBox !== void 0) {
-                box = new Box3().fromJSON(info.boundingBox);
+                box2 = new Box3().fromJSON(info.boundingBox);
               }
               if (info.boundingSphere !== void 0) {
                 sphere = new Sphere().fromJSON(info.boundingSphere);
               }
               return {
                 ...info,
-                boundingBox: box,
+                boundingBox: box2,
                 boundingSphere: sphere
               };
             });
@@ -30586,9 +30586,9 @@ var init_three_core = __esm({
        * @param {Box2} box - The box to copy.
        * @return {Box2} A reference to this bounding box.
        */
-      copy(box) {
-        this.min.copy(box.min);
-        this.max.copy(box.max);
+      copy(box2) {
+        this.min.copy(box2.min);
+        this.max.copy(box2.max);
         return this;
       }
       /**
@@ -30682,8 +30682,8 @@ var init_three_core = __esm({
        * @param {Box2} box - The bounding box to test.
        * @return {boolean} Whether the bounding box contains the given bounding box or not.
        */
-      containsBox(box) {
-        return this.min.x <= box.min.x && box.max.x <= this.max.x && this.min.y <= box.min.y && box.max.y <= this.max.y;
+      containsBox(box2) {
+        return this.min.x <= box2.min.x && box2.max.x <= this.max.x && this.min.y <= box2.min.y && box2.max.y <= this.max.y;
       }
       /**
        * Returns a point as a proportion of this box's width and height.
@@ -30704,8 +30704,8 @@ var init_three_core = __esm({
        * @param {Box2} box - The bounding box to test.
        * @return {boolean} Whether the given bounding box intersects with this bounding box.
        */
-      intersectsBox(box) {
-        return box.max.x >= this.min.x && box.min.x <= this.max.x && box.max.y >= this.min.y && box.min.y <= this.max.y;
+      intersectsBox(box2) {
+        return box2.max.x >= this.min.x && box2.min.x <= this.max.x && box2.max.y >= this.min.y && box2.min.y <= this.max.y;
       }
       /**
        * Clamps the given point within the bounds of this box.
@@ -30736,9 +30736,9 @@ var init_three_core = __esm({
        * @param {Box2} box - The bounding box to intersect with.
        * @return {Box2} A reference to this bounding box.
        */
-      intersect(box) {
-        this.min.max(box.min);
-        this.max.min(box.max);
+      intersect(box2) {
+        this.min.max(box2.min);
+        this.max.min(box2.max);
         if (this.isEmpty()) this.makeEmpty();
         return this;
       }
@@ -30750,9 +30750,9 @@ var init_three_core = __esm({
        * @param {Box2} box - The bounding box that will be unioned with this instance.
        * @return {Box2} A reference to this bounding box.
        */
-      union(box) {
-        this.min.min(box.min);
-        this.max.max(box.max);
+      union(box2) {
+        this.min.min(box2.min);
+        this.max.max(box2.max);
         return this;
       }
       /**
@@ -30773,8 +30773,8 @@ var init_three_core = __esm({
        * @param {Box2} box - The box to test for equality.
        * @return {boolean} Whether this bounding box is equal with the given one.
        */
-      equals(box) {
-        return box.min.equals(this.min) && box.max.equals(this.max);
+      equals(box2) {
+        return box2.min.equals(this.min) && box2.max.equals(this.max);
       }
     };
     _startP = /* @__PURE__ */ new Vector3();
@@ -30905,18 +30905,18 @@ var init_three_core = __esm({
         const EPSILON2 = 1e-8 * 1e-8;
         let s2, t;
         const p1 = this.start;
-        const p2 = line2.start;
+        const p22 = line2.start;
         const q12 = this.end;
         const q2 = line2.end;
         _d1.subVectors(q12, p1);
-        _d2.subVectors(q2, p2);
-        _r.subVectors(p1, p2);
+        _d2.subVectors(q2, p22);
+        _r.subVectors(p1, p22);
         const a = _d1.dot(_d1);
         const e = _d2.dot(_d2);
         const f = _d2.dot(_r);
         if (a <= EPSILON2 && e <= EPSILON2) {
           c1.copy(p1);
-          c2.copy(p2);
+          c2.copy(p22);
           return c1.distanceToSquared(c2);
         }
         if (a <= EPSILON2) {
@@ -30947,7 +30947,7 @@ var init_three_core = __esm({
           }
         }
         c1.copy(p1).addScaledVector(_d1, s2);
-        c2.copy(p2).addScaledVector(_d2, t);
+        c2.copy(p22).addScaledVector(_d2, t);
         return c1.distanceToSquared(c2);
       }
       /**
@@ -31029,13 +31029,13 @@ var init_three_core = __esm({
         ];
         for (let i = 0, j = 1, l = 32; i < l; i++, j++) {
           const p1 = i / l * Math.PI * 2;
-          const p2 = j / l * Math.PI * 2;
+          const p22 = j / l * Math.PI * 2;
           positions.push(
             Math.cos(p1),
             Math.sin(p1),
             1,
-            Math.cos(p2),
-            Math.sin(p2),
+            Math.cos(p22),
+            Math.sin(p22),
             1
           );
         }
@@ -31740,22 +31740,22 @@ var init_three_core = __esm({
        * @param {Box3} box - The box to visualize.
        * @param {number|Color|string} [color=0xffff00] - The box's color.
        */
-      constructor(box, color2 = 16776960) {
+      constructor(box2, color2 = 16776960) {
         const indices = new Uint16Array([0, 1, 1, 2, 2, 3, 3, 0, 4, 5, 5, 6, 6, 7, 7, 4, 0, 4, 1, 5, 2, 6, 3, 7]);
         const positions = [1, 1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1, 1, 1, -1, -1, 1, -1, -1, -1, -1, 1, -1, -1];
         const geometry = new BufferGeometry();
         geometry.setIndex(new BufferAttribute(indices, 1));
         geometry.setAttribute("position", new Float32BufferAttribute(positions, 3));
         super(geometry, new LineBasicMaterial({ color: color2, toneMapped: false }));
-        this.box = box;
+        this.box = box2;
         this.type = "Box3Helper";
         this.geometry.computeBoundingSphere();
       }
       updateMatrixWorld(force) {
-        const box = this.box;
-        if (box.isEmpty()) return;
-        box.getCenter(this.position);
-        box.getSize(this.scale);
+        const box2 = this.box;
+        if (box2.isEmpty()) return;
+        box2.getCenter(this.position);
+        box2.getSize(this.scale);
         this.scale.multiplyScalar(0.5);
         super.updateMatrixWorld(force);
       }
@@ -32070,17 +32070,17 @@ var init_three_core = __esm({
        * @return {Array<Shape>} An array of shapes.
        */
       toShapes() {
-        function pointInPolygon(p2, polygon) {
-          let inside = false;
+        function pointInPolygon(p3, polygon) {
+          let inside2 = false;
           const n = polygon.length;
           for (let i = 0, j = n - 1; i < n; j = i++) {
             const a = polygon[i];
             const b = polygon[j];
-            if (a.y > p2.y !== b.y > p2.y && p2.x < (b.x - a.x) * (p2.y - a.y) / (b.y - a.y) + a.x) {
-              inside = !inside;
+            if (a.y > p3.y !== b.y > p3.y && p3.x < (b.x - a.x) * (p3.y - a.y) / (b.y - a.y) + a.x) {
+              inside2 = !inside2;
             }
           }
-          return inside;
+          return inside2;
         }
         function getInteriorPoint(polygon, boundingBox) {
           const point = boundingBox.getCenter(new Vector2());
@@ -33020,29 +33020,29 @@ function getEntry(geometry) {
   }
   return entry;
 }
-function saveRendererState(renderer, state = {}) {
-  state.toneMapping = renderer.toneMapping;
-  state.toneMappingExposure = renderer.toneMappingExposure;
-  state.outputColorSpace = renderer.outputColorSpace;
-  state.renderTarget = renderer.getRenderTarget();
-  state.activeCubeFace = renderer.getActiveCubeFace();
-  state.activeMipmapLevel = renderer.getActiveMipmapLevel();
-  state.renderObjectFunction = renderer.getRenderObjectFunction();
-  state.pixelRatio = renderer.getPixelRatio();
-  state.mrt = renderer.getMRT();
-  state.clearColor = renderer.getClearColor(state.clearColor || new Color());
-  state.clearAlpha = renderer.getClearAlpha();
-  state.autoClear = renderer.autoClear;
-  state.autoClearColor = renderer.autoClearColor;
-  state.autoClearDepth = renderer.autoClearDepth;
-  state.autoClearStencil = renderer.autoClearStencil;
-  state.opaque = renderer.opaque;
-  state.transparent = renderer.transparent;
-  state.scissorTest = renderer.getScissorTest();
-  return state;
+function saveRendererState(renderer, state2 = {}) {
+  state2.toneMapping = renderer.toneMapping;
+  state2.toneMappingExposure = renderer.toneMappingExposure;
+  state2.outputColorSpace = renderer.outputColorSpace;
+  state2.renderTarget = renderer.getRenderTarget();
+  state2.activeCubeFace = renderer.getActiveCubeFace();
+  state2.activeMipmapLevel = renderer.getActiveMipmapLevel();
+  state2.renderObjectFunction = renderer.getRenderObjectFunction();
+  state2.pixelRatio = renderer.getPixelRatio();
+  state2.mrt = renderer.getMRT();
+  state2.clearColor = renderer.getClearColor(state2.clearColor || new Color());
+  state2.clearAlpha = renderer.getClearAlpha();
+  state2.autoClear = renderer.autoClear;
+  state2.autoClearColor = renderer.autoClearColor;
+  state2.autoClearDepth = renderer.autoClearDepth;
+  state2.autoClearStencil = renderer.autoClearStencil;
+  state2.opaque = renderer.opaque;
+  state2.transparent = renderer.transparent;
+  state2.scissorTest = renderer.getScissorTest();
+  return state2;
 }
-function resetRendererState(renderer, state) {
-  state = saveRendererState(renderer, state);
+function resetRendererState(renderer, state2) {
+  state2 = saveRendererState(renderer, state2);
   renderer.setMRT(null);
   renderer.setRenderObjectFunction(null);
   renderer.setClearColor(0, 1);
@@ -33052,56 +33052,56 @@ function resetRendererState(renderer, state) {
   renderer.autoClearStencil = true;
   renderer.opaque = true;
   renderer.transparent = true;
-  return state;
+  return state2;
 }
-function restoreRendererState(renderer, state) {
-  renderer.toneMapping = state.toneMapping;
-  renderer.toneMappingExposure = state.toneMappingExposure;
-  renderer.outputColorSpace = state.outputColorSpace;
-  renderer.setRenderTarget(state.renderTarget, state.activeCubeFace, state.activeMipmapLevel);
-  renderer.setRenderObjectFunction(state.renderObjectFunction);
-  renderer.setPixelRatio(state.pixelRatio);
-  renderer.setMRT(state.mrt);
-  renderer.setClearColor(state.clearColor, state.clearAlpha);
-  renderer.autoClear = state.autoClear;
-  renderer.autoClearColor = state.autoClearColor;
-  renderer.autoClearDepth = state.autoClearDepth;
-  renderer.autoClearStencil = state.autoClearStencil;
-  renderer.opaque = state.opaque;
-  renderer.transparent = state.transparent;
-  renderer.setScissorTest(state.scissorTest);
+function restoreRendererState(renderer, state2) {
+  renderer.toneMapping = state2.toneMapping;
+  renderer.toneMappingExposure = state2.toneMappingExposure;
+  renderer.outputColorSpace = state2.outputColorSpace;
+  renderer.setRenderTarget(state2.renderTarget, state2.activeCubeFace, state2.activeMipmapLevel);
+  renderer.setRenderObjectFunction(state2.renderObjectFunction);
+  renderer.setPixelRatio(state2.pixelRatio);
+  renderer.setMRT(state2.mrt);
+  renderer.setClearColor(state2.clearColor, state2.clearAlpha);
+  renderer.autoClear = state2.autoClear;
+  renderer.autoClearColor = state2.autoClearColor;
+  renderer.autoClearDepth = state2.autoClearDepth;
+  renderer.autoClearStencil = state2.autoClearStencil;
+  renderer.opaque = state2.opaque;
+  renderer.transparent = state2.transparent;
+  renderer.setScissorTest(state2.scissorTest);
 }
-function saveSceneState(scene, state = {}) {
-  state.background = scene.background;
-  state.backgroundNode = scene.backgroundNode;
-  state.overrideMaterial = scene.overrideMaterial;
-  return state;
+function saveSceneState(scene, state2 = {}) {
+  state2.background = scene.background;
+  state2.backgroundNode = scene.backgroundNode;
+  state2.overrideMaterial = scene.overrideMaterial;
+  return state2;
 }
-function resetSceneState(scene, state) {
-  state = saveSceneState(scene, state);
+function resetSceneState(scene, state2) {
+  state2 = saveSceneState(scene, state2);
   scene.background = null;
   scene.backgroundNode = null;
   scene.overrideMaterial = null;
-  return state;
+  return state2;
 }
-function restoreSceneState(scene, state) {
-  scene.background = state.background;
-  scene.backgroundNode = state.backgroundNode;
-  scene.overrideMaterial = state.overrideMaterial;
+function restoreSceneState(scene, state2) {
+  scene.background = state2.background;
+  scene.backgroundNode = state2.backgroundNode;
+  scene.overrideMaterial = state2.overrideMaterial;
 }
-function saveRendererAndSceneState(renderer, scene, state = {}) {
-  state = saveRendererState(renderer, state);
-  state = saveSceneState(scene, state);
-  return state;
+function saveRendererAndSceneState(renderer, scene, state2 = {}) {
+  state2 = saveRendererState(renderer, state2);
+  state2 = saveSceneState(scene, state2);
+  return state2;
 }
-function resetRendererAndSceneState(renderer, scene, state) {
-  state = resetRendererState(renderer, state);
-  state = resetSceneState(scene, state);
-  return state;
+function resetRendererAndSceneState(renderer, scene, state2) {
+  state2 = resetRendererState(renderer, state2);
+  state2 = resetSceneState(scene, state2);
+  return state2;
 }
-function restoreRendererAndSceneState(renderer, scene, state) {
-  restoreRendererState(renderer, state);
-  restoreSceneState(scene, state);
+function restoreRendererAndSceneState(renderer, scene, state2) {
+  restoreRendererState(renderer, state2);
+  restoreSceneState(scene, state2);
 }
 function getData(object) {
   let objectData = _objectData.get(object);
@@ -33802,8 +33802,8 @@ ${stackString}`;
         const children = [];
         ignores.add(this);
         const properties = Object.getOwnPropertyNames(this);
-        for (let p2 = 0; p2 < properties.length; p2++) {
-          const property2 = properties[p2];
+        for (let p3 = 0; p3 < properties.length; p3++) {
+          const property2 = properties[p3];
           if (property2.charCodeAt(0) === 95) continue;
           const object = this[property2];
           if (object === null || typeof object !== "object" && typeof object !== "function" || ignores.has(object)) continue;
@@ -37277,8 +37277,8 @@ ${builder.tab}if ( ${nodeSnippet} ) {
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Object} The updated reference.
        */
-      updateReference(state) {
-        this.reference = this.object !== null ? this.object : state.object;
+      updateReference(state2) {
+        this.reference = this.object !== null ? this.object : state2.object;
         return this.reference;
       }
       /**
@@ -37337,8 +37337,8 @@ ${builder.tab}if ( ${nodeSnippet} ) {
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Object} The updated reference.
        */
-      updateReference(state) {
-        this.reference = this.renderer !== null ? this.renderer : state.renderer;
+      updateReference(state2) {
+        this.reference = this.renderer !== null ? this.renderer : state2.renderer;
         return this.reference;
       }
     };
@@ -39186,8 +39186,8 @@ ${builder.flow.code}`;
     countLeadingZeros = /* @__PURE__ */ nodeProxyAssignable(BitcountNode, BitcountNode.COUNT_LEADING_ZEROS).setParameterLength(1);
     countOneBits = /* @__PURE__ */ nodeProxyAssignable(BitcountNode, BitcountNode.COUNT_ONE_BITS).setParameterLength(1);
     hash = /* @__PURE__ */ Fn(([seed2]) => {
-      const state = seed2.toUint().mul(747796405).add(2891336453);
-      const word = state.shiftRight(state.shiftRight(28).add(4)).bitXor(state).mul(277803737);
+      const state2 = seed2.toUint().mul(747796405).add(2891336453);
+      const word = state2.shiftRight(state2.shiftRight(28).add(4)).bitXor(state2).mul(277803737);
       const result = word.shiftRight(22).bitXor(word);
       return result.toFloat().mul(1 / 2 ** 32);
     }, { seed: "uint", return: "float" });
@@ -39599,21 +39599,21 @@ ${builder.flow.code}`;
     tri = /* @__PURE__ */ Fn(([x]) => {
       return x.fract().sub(0.5).abs();
     }, { x: "float", return: "float" });
-    tri3 = /* @__PURE__ */ Fn(([p2]) => {
-      return vec3(tri(p2.z.add(tri(p2.y.mul(1)))), tri(p2.z.add(tri(p2.x.mul(1)))), tri(p2.y.add(tri(p2.x.mul(1)))));
+    tri3 = /* @__PURE__ */ Fn(([p3]) => {
+      return vec3(tri(p3.z.add(tri(p3.y.mul(1)))), tri(p3.z.add(tri(p3.x.mul(1)))), tri(p3.y.add(tri(p3.x.mul(1)))));
     }, { p: "vec3", return: "vec3" });
     triNoise3D = /* @__PURE__ */ Fn(([position, speed, time2]) => {
-      const p2 = vec3(position).toVar();
+      const p3 = vec3(position).toVar();
       const z = float(1.4).toVar();
       const rz = float(0).toVar();
-      const bp = vec3(p2).toVar();
+      const bp = vec3(p3).toVar();
       Loop({ start: float(0), end: float(3), type: "float", condition: "<=" }, () => {
         const dg = vec3(tri3(bp.mul(2))).toVar();
-        p2.addAssign(dg.add(time2.mul(float(0.1).mul(speed))));
+        p3.addAssign(dg.add(time2.mul(float(0.1).mul(speed))));
         bp.mulAssign(1.8);
         z.mulAssign(1.5);
-        p2.mulAssign(1.2);
-        const t = float(tri(p2.z.add(tri(p2.x.add(tri(p2.y)))))).toVar();
+        p3.mulAssign(1.2);
+        const t = float(tri(p3.z.add(tri(p3.x.add(tri(p3.y)))))).toVar();
         rz.addAssign(t.div(z));
         bp.addAssign(0.14);
       });
@@ -41865,8 +41865,8 @@ ${builder.flow.code}`;
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Camera} The virtual camera.
        */
-      updateReference(state) {
-        return this.getVirtualCamera(state.camera);
+      updateReference(state2) {
+        return this.getVirtualCamera(state2.camera);
       }
       updateBefore(frame3) {
         if (this.bounces === false && _inReflector) return false;
@@ -42222,8 +42222,8 @@ ${builder.flow.code}`;
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Object} The updated reference.
        */
-      updateReference(state) {
-        this.reference = this.object !== null ? this.object : state.object;
+      updateReference(state2) {
+        this.reference = this.object !== null ? this.object : state2.object;
         return this.reference;
       }
       /**
@@ -42284,8 +42284,8 @@ ${builder.flow.code}`;
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Object} The updated reference.
        */
-      updateReference(state) {
-        this.reference = this.material !== null ? this.material : state.material;
+      updateReference(state2) {
+        this.reference = this.material !== null ? this.material : state2.material;
         return this.reference;
       }
     };
@@ -45347,16 +45347,16 @@ ${builder.flow.code}`;
     }, { clipPosition: "vec4", return: "vec2" });
     getNormalFromDepth = /* @__PURE__ */ Fn(([uv2, depthTexture, projectionMatrixInverse]) => {
       const size = textureSize(textureLoad(depthTexture));
-      const p2 = ivec2(uv2.mul(size)).toVar();
-      const c0 = textureLoad(depthTexture, p2).toVar();
-      const l2 = textureLoad(depthTexture, p2.sub(ivec2(2, 0))).toVar();
-      const l1 = textureLoad(depthTexture, p2.sub(ivec2(1, 0))).toVar();
-      const r1 = textureLoad(depthTexture, p2.add(ivec2(1, 0))).toVar();
-      const r2 = textureLoad(depthTexture, p2.add(ivec2(2, 0))).toVar();
-      const b2 = textureLoad(depthTexture, p2.add(ivec2(0, 2))).toVar();
-      const b1 = textureLoad(depthTexture, p2.add(ivec2(0, 1))).toVar();
-      const t1 = textureLoad(depthTexture, p2.sub(ivec2(0, 1))).toVar();
-      const t2 = textureLoad(depthTexture, p2.sub(ivec2(0, 2))).toVar();
+      const p3 = ivec2(uv2.mul(size)).toVar();
+      const c0 = textureLoad(depthTexture, p3).toVar();
+      const l2 = textureLoad(depthTexture, p3.sub(ivec2(2, 0))).toVar();
+      const l1 = textureLoad(depthTexture, p3.sub(ivec2(1, 0))).toVar();
+      const r1 = textureLoad(depthTexture, p3.add(ivec2(1, 0))).toVar();
+      const r2 = textureLoad(depthTexture, p3.add(ivec2(2, 0))).toVar();
+      const b2 = textureLoad(depthTexture, p3.add(ivec2(0, 2))).toVar();
+      const b1 = textureLoad(depthTexture, p3.add(ivec2(0, 1))).toVar();
+      const t1 = textureLoad(depthTexture, p3.sub(ivec2(0, 1))).toVar();
+      const t2 = textureLoad(depthTexture, p3.sub(ivec2(0, 2))).toVar();
       const dl = abs(sub(float(2).mul(l1).sub(l2), c0)).toVar();
       const dr = abs(sub(float(2).mul(r1).sub(r2), c0)).toVar();
       const db = abs(sub(float(2).mul(b1).sub(b2), c0)).toVar();
@@ -45494,9 +45494,9 @@ ${builder.flow.code}`;
     };
     bicubic = (textureNode, p0, p3, g0, g1, lod) => {
       const p1 = vec2(p3.x, p0.y);
-      const p2 = vec2(p0.x, p3.y);
+      const p22 = vec2(p0.x, p3.y);
       const a = g0.y.mul(add(g0.x.mul(textureNode.sample(p0).level(lod)), g1.x.mul(textureNode.sample(p1).level(lod))));
-      const b = g1.y.mul(add(g0.x.mul(textureNode.sample(p2).level(lod)), g1.x.mul(textureNode.sample(p3).level(lod))));
+      const b = g1.y.mul(add(g0.x.mul(textureNode.sample(p22).level(lod)), g1.x.mul(textureNode.sample(p3).level(lod))));
       return a.add(b);
     };
     textureBicubicLevel = /* @__PURE__ */ Fn(([textureNode, lodNode]) => {
@@ -45898,8 +45898,8 @@ ${builder.flow.code}`;
        * @param {(NodeFrame|NodeBuilder)} state - The current state to evaluate.
        * @return {Object} A reference to the `userData` field.
        */
-      updateReference(state) {
-        this.reference = this.userData !== null ? this.userData : state.object.userData;
+      updateReference(state2) {
+        this.reference = this.userData !== null ? this.userData : state2.object.userData;
         return this.reference;
       }
     };
@@ -49872,21 +49872,21 @@ ${builder.flow.code}`;
     }, { x: "int", y: "int", z: "int", return: "uvec3" });
     mx_hash_vec3 = /* @__PURE__ */ overloadingFn([mx_hash_vec3_0, mx_hash_vec3_1]);
     mx_perlin_noise_float_0 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar();
-      const fx = float(mx_floorfrac(p2.x, X2)).toVar();
-      const fy = float(mx_floorfrac(p2.y, Y)).toVar();
+      const fx = float(mx_floorfrac(p3.x, X2)).toVar();
+      const fy = float(mx_floorfrac(p3.y, Y)).toVar();
       const u = float(mx_fade(fx)).toVar();
       const v2 = float(mx_fade(fy)).toVar();
       const result = float(mx_bilerp(mx_gradient_float(mx_hash_int(X2, Y), fx, fy), mx_gradient_float(mx_hash_int(X2.add(int(1)), Y), fx.sub(1), fy), mx_gradient_float(mx_hash_int(X2, Y.add(int(1))), fx, fy.sub(1)), mx_gradient_float(mx_hash_int(X2.add(int(1)), Y.add(int(1))), fx.sub(1), fy.sub(1)), u, v2)).toVar();
       return mx_gradient_scale2d(result);
     }, { p: "vec2", return: "float" });
     mx_perlin_noise_float_1 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar(), Z2 = int().toVar();
-      const fx = float(mx_floorfrac(p2.x, X2)).toVar();
-      const fy = float(mx_floorfrac(p2.y, Y)).toVar();
-      const fz = float(mx_floorfrac(p2.z, Z2)).toVar();
+      const fx = float(mx_floorfrac(p3.x, X2)).toVar();
+      const fy = float(mx_floorfrac(p3.y, Y)).toVar();
+      const fz = float(mx_floorfrac(p3.z, Z2)).toVar();
       const u = float(mx_fade(fx)).toVar();
       const v2 = float(mx_fade(fy)).toVar();
       const w = float(mx_fade(fz)).toVar();
@@ -49895,21 +49895,21 @@ ${builder.flow.code}`;
     }, { p: "vec3", return: "float" });
     mx_perlin_noise_float = /* @__PURE__ */ overloadingFn([mx_perlin_noise_float_0, mx_perlin_noise_float_1]);
     mx_perlin_noise_vec3_0 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar();
-      const fx = float(mx_floorfrac(p2.x, X2)).toVar();
-      const fy = float(mx_floorfrac(p2.y, Y)).toVar();
+      const fx = float(mx_floorfrac(p3.x, X2)).toVar();
+      const fy = float(mx_floorfrac(p3.y, Y)).toVar();
       const u = float(mx_fade(fx)).toVar();
       const v2 = float(mx_fade(fy)).toVar();
       const result = vec3(mx_bilerp(mx_gradient_vec3(mx_hash_vec3(X2, Y), fx, fy), mx_gradient_vec3(mx_hash_vec3(X2.add(int(1)), Y), fx.sub(1), fy), mx_gradient_vec3(mx_hash_vec3(X2, Y.add(int(1))), fx, fy.sub(1)), mx_gradient_vec3(mx_hash_vec3(X2.add(int(1)), Y.add(int(1))), fx.sub(1), fy.sub(1)), u, v2)).toVar();
       return mx_gradient_scale2d(result);
     }, { p: "vec2", return: "vec3" });
     mx_perlin_noise_vec3_1 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar(), Z2 = int().toVar();
-      const fx = float(mx_floorfrac(p2.x, X2)).toVar();
-      const fy = float(mx_floorfrac(p2.y, Y)).toVar();
-      const fz = float(mx_floorfrac(p2.z, Z2)).toVar();
+      const fx = float(mx_floorfrac(p3.x, X2)).toVar();
+      const fy = float(mx_floorfrac(p3.y, Y)).toVar();
+      const fz = float(mx_floorfrac(p3.z, Z2)).toVar();
       const u = float(mx_fade(fx)).toVar();
       const v2 = float(mx_fade(fy)).toVar();
       const w = float(mx_fade(fz)).toVar();
@@ -49918,35 +49918,35 @@ ${builder.flow.code}`;
     }, { p: "vec3", return: "vec3" });
     mx_perlin_noise_vec3 = /* @__PURE__ */ overloadingFn([mx_perlin_noise_vec3_0, mx_perlin_noise_vec3_1]);
     mx_cell_noise_float_0 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = float(p_immutable).toVar();
-      const ix = int(mx_floor(p2)).toVar();
+      const p3 = float(p_immutable).toVar();
+      const ix = int(mx_floor(p3)).toVar();
       return mx_bits_to_01(mx_hash_int(ix));
     }, { p: "float", return: "float" });
     mx_cell_noise_float_1 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec2(p_immutable).toVar();
-      const ix = int(mx_floor(p2.x)).toVar();
-      const iy = int(mx_floor(p2.y)).toVar();
+      const p3 = vec2(p_immutable).toVar();
+      const ix = int(mx_floor(p3.x)).toVar();
+      const iy = int(mx_floor(p3.y)).toVar();
       return mx_bits_to_01(mx_hash_int(ix, iy));
     }, { p: "vec2", return: "float" });
     mx_cell_noise_float_2 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec3(p_immutable).toVar();
-      const ix = int(mx_floor(p2.x)).toVar();
-      const iy = int(mx_floor(p2.y)).toVar();
-      const iz = int(mx_floor(p2.z)).toVar();
+      const p3 = vec3(p_immutable).toVar();
+      const ix = int(mx_floor(p3.x)).toVar();
+      const iy = int(mx_floor(p3.y)).toVar();
+      const iz = int(mx_floor(p3.z)).toVar();
       return mx_bits_to_01(mx_hash_int(ix, iy, iz));
     }, { p: "vec3", return: "float" });
     mx_cell_noise_float_3 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec4(p_immutable).toVar();
-      const ix = int(mx_floor(p2.x)).toVar();
-      const iy = int(mx_floor(p2.y)).toVar();
-      const iz = int(mx_floor(p2.z)).toVar();
-      const iw = int(mx_floor(p2.w)).toVar();
+      const p3 = vec4(p_immutable).toVar();
+      const ix = int(mx_floor(p3.x)).toVar();
+      const iy = int(mx_floor(p3.y)).toVar();
+      const iz = int(mx_floor(p3.z)).toVar();
+      const iw = int(mx_floor(p3.w)).toVar();
       return mx_bits_to_01(mx_hash_int(ix, iy, iz, iw));
     }, { p: "vec4", return: "float" });
     mx_cell_noise_float$1 = /* @__PURE__ */ overloadingFn([mx_cell_noise_float_0, mx_cell_noise_float_1, mx_cell_noise_float_2, mx_cell_noise_float_3]);
     mx_cell_noise_vec3_0 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = float(p_immutable).toVar();
-      const ix = int(mx_floor(p2)).toVar();
+      const p3 = float(p_immutable).toVar();
+      const ix = int(mx_floor(p3)).toVar();
       return vec3(
         mx_bits_to_01(mx_hash_int(ix, int(0))),
         mx_bits_to_01(mx_hash_int(ix, int(1))),
@@ -49954,9 +49954,9 @@ ${builder.flow.code}`;
       );
     }, { p: "float", return: "vec3" });
     mx_cell_noise_vec3_1 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec2(p_immutable).toVar();
-      const ix = int(mx_floor(p2.x)).toVar();
-      const iy = int(mx_floor(p2.y)).toVar();
+      const p3 = vec2(p_immutable).toVar();
+      const ix = int(mx_floor(p3.x)).toVar();
+      const iy = int(mx_floor(p3.y)).toVar();
       return vec3(
         mx_bits_to_01(mx_hash_int(ix, iy, int(0))),
         mx_bits_to_01(mx_hash_int(ix, iy, int(1))),
@@ -49985,11 +49985,11 @@ ${builder.flow.code}`;
       );
     }, { p: "vec3", return: "vec3" });
     mx_cell_noise_vec3_3 = /* @__PURE__ */ Fn(([p_immutable]) => {
-      const p2 = vec4(p_immutable).toVar();
-      const ix = int(mx_floor(p2.x)).toVar();
-      const iy = int(mx_floor(p2.y)).toVar();
-      const iz = int(mx_floor(p2.z)).toVar();
-      const iw = int(mx_floor(p2.w)).toVar();
+      const p3 = vec4(p_immutable).toVar();
+      const ix = int(mx_floor(p3.x)).toVar();
+      const iy = int(mx_floor(p3.y)).toVar();
+      const iz = int(mx_floor(p3.z)).toVar();
+      const iw = int(mx_floor(p3.w)).toVar();
       const seed2 = uint(3735928559 + (5 << 2) + 13).toVar();
       const a = uint().toVar(), b = uint().toVar(), c2 = uint().toVar();
       a.assign(b.assign(c2.assign(seed2)));
@@ -50033,13 +50033,13 @@ ${builder.flow.code}`;
       const diminish = float(diminish_immutable).toVar();
       const lacunarity = float(lacunarity_immutable).toVar();
       const octaves = int(octaves_immutable).toVar();
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const result = float(0).toVar();
       const amplitude = float(1).toVar();
       Loop(octaves, () => {
-        result.addAssign(amplitude.mul(mx_perlin_noise_float(p2)));
+        result.addAssign(amplitude.mul(mx_perlin_noise_float(p3)));
         amplitude.mulAssign(diminish);
-        p2.mulAssign(lacunarity);
+        p3.mulAssign(lacunarity);
       });
       return result;
     }, {
@@ -50053,13 +50053,13 @@ ${builder.flow.code}`;
       const diminish = float(diminish_immutable).toVar();
       const lacunarity = float(lacunarity_immutable).toVar();
       const octaves = int(octaves_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const result = float(0).toVar();
       const amplitude = float(1).toVar();
       Loop(octaves, () => {
-        result.addAssign(amplitude.mul(mx_perlin_noise_float(p2)));
+        result.addAssign(amplitude.mul(mx_perlin_noise_float(p3)));
         amplitude.mulAssign(diminish);
-        p2.mulAssign(lacunarity);
+        p3.mulAssign(lacunarity);
       });
       return result;
     }, {
@@ -50073,13 +50073,13 @@ ${builder.flow.code}`;
       const diminish = float(diminish_immutable).toVar();
       const lacunarity = float(lacunarity_immutable).toVar();
       const octaves = int(octaves_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const result = vec3(0).toVar();
       const amplitude = float(1).toVar();
       Loop(octaves, () => {
-        result.addAssign(amplitude.mul(mx_perlin_noise_vec3(p2)));
+        result.addAssign(amplitude.mul(mx_perlin_noise_vec3(p3)));
         amplitude.mulAssign(diminish);
-        p2.mulAssign(lacunarity);
+        p3.mulAssign(lacunarity);
       });
       return result;
     }, {
@@ -50093,8 +50093,8 @@ ${builder.flow.code}`;
       const diminish = float(diminish_immutable).toVar();
       const lacunarity = float(lacunarity_immutable).toVar();
       const octaves = int(octaves_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
-      return vec2(mx_fractal_noise_float$1(p2, octaves, lacunarity, diminish), mx_fractal_noise_float$1(p2.add(vec3(int(19), int(193), int(17))), octaves, lacunarity, diminish));
+      const p3 = vec3(p_immutable).toVar();
+      return vec2(mx_fractal_noise_float$1(p3, octaves, lacunarity, diminish), mx_fractal_noise_float$1(p3.add(vec3(int(19), int(193), int(17))), octaves, lacunarity, diminish));
     }, {
       p: "vec3",
       octaves: "int",
@@ -50106,9 +50106,9 @@ ${builder.flow.code}`;
       const diminish = float(diminish_immutable).toVar();
       const lacunarity = float(lacunarity_immutable).toVar();
       const octaves = int(octaves_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
-      const c2 = vec3(mx_fractal_noise_vec3$1(p2, octaves, lacunarity, diminish)).toVar();
-      const f = float(mx_fractal_noise_float$1(p2.add(vec3(int(19), int(193), int(17))), octaves, lacunarity, diminish)).toVar();
+      const p3 = vec3(p_immutable).toVar();
+      const c2 = vec3(mx_fractal_noise_vec3$1(p3, octaves, lacunarity, diminish)).toVar();
+      const f = float(mx_fractal_noise_float$1(p3.add(vec3(int(19), int(193), int(17))), octaves, lacunarity, diminish)).toVar();
       return vec4(c2, f);
     }, {
       p: "vec3",
@@ -50124,14 +50124,14 @@ ${builder.flow.code}`;
       const xoff = int(xoff_immutable).toVar();
       const y = int(y_immutable).toVar();
       const x = int(x_immutable).toVar();
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const tmp3 = vec3(mx_cell_noise_vec3$1(vec2(x.add(xoff), y.add(yoff)))).toVar();
       const off = vec2(tmp3.x, tmp3.y).toVar();
       off.subAssign(0.5);
       off.mulAssign(jitter);
       off.addAssign(0.5);
       const cellpos = vec2(vec2(float(x), float(y)).add(off)).toVar();
-      const diff = vec2(cellpos.sub(p2)).toVar();
+      const diff = vec2(cellpos.sub(p3)).toVar();
       If(metric.equal(int(2)), () => {
         return abs(diff.x).add(abs(diff.y));
       });
@@ -50158,13 +50158,13 @@ ${builder.flow.code}`;
       const z = int(z_immutable).toVar();
       const y = int(y_immutable).toVar();
       const x = int(x_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const off = vec3(mx_cell_noise_vec3_3d(vec3(x.add(xoff), y.add(yoff), z.add(zoff)))).toVar();
       off.subAssign(0.5);
       off.mulAssign(jitter);
       off.addAssign(0.5);
       const cellpos = vec3(vec3(float(x), float(y), float(z)).add(off)).toVar();
-      const diff = vec3(cellpos.sub(p2)).toVar();
+      const diff = vec3(cellpos.sub(p3)).toVar();
       If(metric.equal(int(2)), () => {
         return abs(diff.x).add(abs(diff.y)).add(abs(diff.z));
       });
@@ -50251,9 +50251,9 @@ ${builder.flow.code}`;
     mx_worley_noise_vec2_0 = /* @__PURE__ */ Fn(([p_immutable, jitter_immutable, metric_immutable]) => {
       const metric = int(metric_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar();
-      const localpos = vec2(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y)).toVar();
+      const localpos = vec2(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y)).toVar();
       const sqdist = vec2(1e6, 1e6).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
         Loop({ start: -1, end: int(1), name: "y", condition: "<=" }, ({ y }) => {
@@ -50274,9 +50274,9 @@ ${builder.flow.code}`;
     mx_worley_noise_vec3_0 = /* @__PURE__ */ Fn(([p_immutable, jitter_immutable, metric_immutable]) => {
       const metric = int(metric_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar();
-      const localpos = vec2(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y)).toVar();
+      const localpos = vec2(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y)).toVar();
       const sqdist = vec3(1e6, 1e6, 1e6).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
         Loop({ start: -1, end: int(1), name: "y", condition: "<=" }, ({ y }) => {
@@ -50301,9 +50301,9 @@ ${builder.flow.code}`;
     mx_worley_noise_vec2_1 = /* @__PURE__ */ Fn(([p_immutable, jitter_immutable, metric_immutable]) => {
       const metric = int(metric_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar(), Z2 = int().toVar();
-      const localpos = vec3(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y), mx_floorfrac(p2.z, Z2)).toVar();
+      const localpos = vec3(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y), mx_floorfrac(p3.z, Z2)).toVar();
       const sqdist = vec2(1e6, 1e6).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
         Loop({ start: -1, end: int(1), name: "y", condition: "<=" }, ({ y }) => {
@@ -50327,9 +50327,9 @@ ${builder.flow.code}`;
     mx_worley_noise_vec3_1 = /* @__PURE__ */ Fn(([p_immutable, jitter_immutable, metric_immutable]) => {
       const metric = int(metric_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar(), Z2 = int().toVar();
-      const localpos = vec3(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y), mx_floorfrac(p2.z, Z2)).toVar();
+      const localpos = vec3(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y), mx_floorfrac(p3.z, Z2)).toVar();
       const sqdist = vec3(1e6, 1e6, 1e6).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
         Loop({ start: -1, end: int(1), name: "y", condition: "<=" }, ({ y }) => {
@@ -50358,9 +50358,9 @@ ${builder.flow.code}`;
       const metric = int(metric_immutable).toVar();
       const style = int(style_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec2(p_immutable).toVar();
+      const p3 = vec2(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar();
-      const localpos = vec2(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y)).toVar();
+      const localpos = vec2(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y)).toVar();
       const sqdist = float(1e6).toVar();
       const minpos = vec2(0, 0).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
@@ -50378,9 +50378,9 @@ ${builder.flow.code}`;
           });
         });
       });
-      const result = vec3(mx_worley_noise_vec3$1(p2, jitter, metric)).toVar();
+      const result = vec3(mx_worley_noise_vec3$1(p3, jitter, metric)).toVar();
       If(style.equal(int(1)), () => {
-        result.assign(mx_cell_noise_vec3$1(minpos.add(p2)));
+        result.assign(mx_cell_noise_vec3$1(minpos.add(p3)));
       });
       return result;
     }, {
@@ -50394,9 +50394,9 @@ ${builder.flow.code}`;
       const metric = int(metric_immutable).toVar();
       const style = int(style_immutable).toVar();
       const jitter = float(jitter_immutable).toVar();
-      const p2 = vec3(p_immutable).toVar();
+      const p3 = vec3(p_immutable).toVar();
       const X2 = int().toVar(), Y = int().toVar(), Z2 = int().toVar();
-      const localpos = vec3(mx_floorfrac(p2.x, X2), mx_floorfrac(p2.y, Y), mx_floorfrac(p2.z, Z2)).toVar();
+      const localpos = vec3(mx_floorfrac(p3.x, X2), mx_floorfrac(p3.y, Y), mx_floorfrac(p3.z, Z2)).toVar();
       const sqdist = float(1e6).toVar();
       const minpos = vec3(0, 0, 0).toVar();
       Loop({ start: -1, end: int(1), name: "x", condition: "<=" }, ({ x }) => {
@@ -50415,9 +50415,9 @@ ${builder.flow.code}`;
           });
         });
       });
-      const result = vec3(mx_worley_noise_vec3$1(p2, jitter, metric)).toVar();
+      const result = vec3(mx_worley_noise_vec3$1(p3, jitter, metric)).toVar();
       If(style.equal(int(1)), () => {
-        result.assign(mx_cell_noise_vec3_3d(minpos.add(p2)));
+        result.assign(mx_cell_noise_vec3_3d(minpos.add(p3)));
       });
       return result;
     }, {
@@ -50571,21 +50571,21 @@ ${builder.flow.code}`;
         h = h.sub(floor(h)).mul(6).toVar();
         const hi = int(trunc(h));
         const f = h.sub(float(hi));
-        const p2 = v2.mul(s2.oneMinus());
+        const p3 = v2.mul(s2.oneMinus());
         const q = v2.mul(s2.mul(f).oneMinus());
         const t = v2.mul(s2.mul(f.oneMinus()).oneMinus());
         If(hi.equal(int(0)), () => {
-          result.assign(vec3(v2, t, p2));
+          result.assign(vec3(v2, t, p3));
         }).ElseIf(hi.equal(int(1)), () => {
-          result.assign(vec3(q, v2, p2));
+          result.assign(vec3(q, v2, p3));
         }).ElseIf(hi.equal(int(2)), () => {
-          result.assign(vec3(p2, v2, t));
+          result.assign(vec3(p3, v2, t));
         }).ElseIf(hi.equal(int(3)), () => {
-          result.assign(vec3(p2, q, v2));
+          result.assign(vec3(p3, q, v2));
         }).ElseIf(hi.equal(int(4)), () => {
-          result.assign(vec3(t, p2, v2));
+          result.assign(vec3(t, p3, v2));
         }).Else(() => {
-          result.assign(vec3(v2, p2, q));
+          result.assign(vec3(v2, p3, q));
         });
       });
       return result;
@@ -50635,7 +50635,7 @@ ${builder.flow.code}`;
       const afwidth = vec2(value.dFdx(), value.dFdy()).length().mul(0.7071067811865476);
       return smoothstep2(threshold.sub(afwidth), threshold.add(afwidth), value);
     };
-    _ramp = (a, b, uv2, p2) => mix(a, b, uv2[p2].clamp());
+    _ramp = (a, b, uv2, p3) => mix(a, b, uv2[p3].clamp());
     mx_ramplr = (valuel, valuer, texcoord = uv$1()) => _ramp(valuel, valuer, texcoord, "x");
     mx_ramptb = (valueb, valuet, texcoord = uv$1()) => _ramp(valueb, valuet, texcoord, "y");
     mx_ramp4 = (valuetl, valuetr, valuebl, valuebr, texcoord = uv$1()) => {
@@ -50645,7 +50645,7 @@ ${builder.flow.code}`;
       const bottom = mix(valuebl, valuebr, u);
       return mix(bottom, top2, v2);
     };
-    _split = (a, b, center, uv2, p2) => mix(a, b, mx_aastep(center, uv2[p2]));
+    _split = (a, b, center, uv2, p3) => mix(a, b, mx_aastep(center, uv2[p3]));
     mx_splitlr = (valuel, valuer, center, texcoord = uv$1()) => _split(valuel, valuer, center, texcoord, "x");
     mx_splittb = (valueb, valuet, center, texcoord = uv$1()) => _split(valueb, valuet, center, texcoord, "y");
     mx_transform_uv = (uv_scale = 1, uv_offset = 0, uv_geo = uv$1()) => uv_geo.mul(uv_scale).add(uv_offset);
@@ -50656,8 +50656,8 @@ ${builder.flow.code}`;
     mx_contrast = (input, amount = 1, pivot2 = 0.5) => float(input).sub(pivot2).mul(amount).add(pivot2);
     mx_noise_float = (texcoord = uv$1(), amplitude = 1, pivot2 = 0) => mx_perlin_noise_float(texcoord.convert("vec2|vec3")).mul(amplitude).add(pivot2);
     mx_noise_vec3 = (texcoord = uv$1(), amplitude = 1, pivot2 = 0) => mx_perlin_noise_vec3(texcoord.convert("vec2|vec3")).mul(amplitude).add(pivot2);
-    mx_perlin_noise_vec4_0 = /* @__PURE__ */ Fn(([p2]) => vec4(mx_perlin_noise_vec3(p2), mx_perlin_noise_float(p2.add(vec2(19, 73)))), { p: "vec2", return: "vec4" });
-    mx_perlin_noise_vec4_1 = /* @__PURE__ */ Fn(([p2]) => vec4(mx_perlin_noise_vec3(p2), mx_perlin_noise_float(p2.add(vec3(19, 73, 29)))), { p: "vec3", return: "vec4" });
+    mx_perlin_noise_vec4_0 = /* @__PURE__ */ Fn(([p3]) => vec4(mx_perlin_noise_vec3(p3), mx_perlin_noise_float(p3.add(vec2(19, 73)))), { p: "vec2", return: "vec4" });
+    mx_perlin_noise_vec4_1 = /* @__PURE__ */ Fn(([p3]) => vec4(mx_perlin_noise_vec3(p3), mx_perlin_noise_float(p3.add(vec3(19, 73, 29)))), { p: "vec3", return: "vec4" });
     mx_perlin_noise_vec4 = /* @__PURE__ */ overloadingFn([mx_perlin_noise_vec4_0, mx_perlin_noise_vec4_1]);
     mx_noise_vec4 = (texcoord = uv$1(), amplitude = 1, pivot2 = 0) => mx_perlin_noise_vec4(texcoord.convert("vec2|vec3")).mul(amplitude).add(pivot2);
     mx_smoothstep = (inNode, low = 0, high = 1) => {
@@ -51435,7 +51435,7 @@ ${builder.flow.code}`;
       const theta_sintheta = x.greaterThan(0).select(v3, max(x.mul(x).oneMinus(), 1e-7).inverseSqrt().mul(0.5).sub(v3));
       return v1.cross(v2).mul(theta_sintheta);
     }, { v1: "vec3", v2: "vec3", return: "vec3" });
-    LTC_Evaluate = /* @__PURE__ */ Fn(({ N: N2, V: V27, P, mInv, p0, p1, p2, p3 }) => {
+    LTC_Evaluate = /* @__PURE__ */ Fn(({ N: N2, V: V27, P, mInv, p0, p1, p2: p22, p3 }) => {
       const v1 = p1.sub(p0).toVar();
       const v2 = p3.sub(p0).toVar();
       const lightNormal = v1.cross(v2);
@@ -51446,7 +51446,7 @@ ${builder.flow.code}`;
         const mat = mInv.mul(mat3(T1, T2, N2).transpose()).toVar();
         const coords0 = mat.mul(p0.sub(P)).normalize().toVar();
         const coords1 = mat.mul(p1.sub(P)).normalize().toVar();
-        const coords2 = mat.mul(p2.sub(P)).normalize().toVar();
+        const coords2 = mat.mul(p22.sub(P)).normalize().toVar();
         const coords3 = mat.mul(p3.sub(P)).normalize().toVar();
         const vectorFormFactor = vec3(0).toVar();
         vectorFormFactor.addAssign(LTC_EdgeVectorFormFactor({ v1: coords0, v2: coords1 }));
@@ -51467,7 +51467,7 @@ ${builder.flow.code}`;
       p3: "vec3",
       return: "vec3"
     });
-    LTC_Evaluate_Volume = /* @__PURE__ */ Fn(({ P, p0, p1, p2, p3 }) => {
+    LTC_Evaluate_Volume = /* @__PURE__ */ Fn(({ P, p0, p1, p2: p22, p3 }) => {
       const v1 = p1.sub(p0).toVar();
       const v2 = p3.sub(p0).toVar();
       const lightNormal = v1.cross(v2);
@@ -51475,7 +51475,7 @@ ${builder.flow.code}`;
       If(lightNormal.dot(P.sub(p0)).greaterThanEqual(0), () => {
         const coords0 = p0.sub(P).normalize().toVar();
         const coords1 = p1.sub(P).normalize().toVar();
-        const coords2 = p2.sub(P).normalize().toVar();
+        const coords2 = p22.sub(P).normalize().toVar();
         const coords3 = p3.sub(P).normalize().toVar();
         const vectorFormFactor = vec3(0).toVar();
         vectorFormFactor.addAssign(LTC_EdgeVectorFormFactor({ v1: coords0, v2: coords1 }));
@@ -53792,10 +53792,10 @@ var init_three_webgpu = __esm({
       const nearEstimate = a.greaterThan(0).select(b.negate().div(a.add(1)), b.mul(-0.5).div(a));
       return nearEstimate.sub(start2.z).div(end2.z.sub(start2.z));
     }, { start: "vec4", end: "vec4", return: "float" });
-    closestLineToLine = Fn(({ p1, p2, p3, p4 }) => {
+    closestLineToLine = Fn(({ p1, p2: p22, p3, p4 }) => {
       const p13 = p1.sub(p3);
       const p43 = p4.sub(p3);
-      const p21 = p2.sub(p1);
+      const p21 = p22.sub(p1);
       const d1343 = p13.dot(p43);
       const d4321 = p43.dot(p21);
       const d1321 = p13.dot(p21);
@@ -53920,8 +53920,8 @@ var init_three_webgpu = __esm({
           const lineDir = worldEnd.sub(worldStart);
           const params = closestLineToLine({ p1: worldStart, p2: worldEnd, p3: vec3(0, 0, 0), p4: rayEnd });
           const p1 = worldStart.add(lineDir.mul(params.x));
-          const p2 = rayEnd.mul(params.y);
-          const delta = p1.sub(p2);
+          const p22 = rayEnd.mul(params.y);
+          const delta = p1.sub(p22);
           len.assign(delta.length());
         });
         const norm = len.div(materialLineWidth);
@@ -54850,7 +54850,7 @@ var init_three_webgpu = __esm({
       directRectArea({ lightColor, lightPosition: lightPosition2, halfWidth, halfHeight, reflectedLight, ltc_1, ltc_2 }) {
         const p0 = lightPosition2.add(halfWidth).sub(halfHeight);
         const p1 = lightPosition2.sub(halfWidth).sub(halfHeight);
-        const p2 = lightPosition2.sub(halfWidth).add(halfHeight);
+        const p22 = lightPosition2.sub(halfWidth).add(halfHeight);
         const p3 = lightPosition2.add(halfWidth).add(halfHeight);
         const N2 = normalView;
         const V27 = positionViewDirection;
@@ -54864,8 +54864,8 @@ var init_three_webgpu = __esm({
           vec3(t1.z, 0, t1.w)
         ).toVar();
         const fresnel = specularColorBlended.mul(t2.x).add(specularF90.sub(specularColorBlended).mul(t2.y)).toVar();
-        reflectedLight.directSpecular.addAssign(lightColor.mul(fresnel).mul(LTC_Evaluate({ N: N2, V: V27, P, mInv, p0, p1, p2, p3 })));
-        reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseContribution).mul(LTC_Evaluate({ N: N2, V: V27, P, mInv: mat3(1, 0, 0, 0, 1, 0, 0, 0, 1), p0, p1, p2, p3 })));
+        reflectedLight.directSpecular.addAssign(lightColor.mul(fresnel).mul(LTC_Evaluate({ N: N2, V: V27, P, mInv, p0, p1, p2: p22, p3 })));
+        reflectedLight.directDiffuse.addAssign(lightColor.mul(diffuseContribution).mul(LTC_Evaluate({ N: N2, V: V27, P, mInv: mat3(1, 0, 0, 0, 1, 0, 0, 0, 1), p0, p1, p2: p22, p3 })));
         if (this.clearcoat === true) {
           const Ncc = clearcoatNormalView;
           const uvClearcoat = LTC_Uv({ N: Ncc, V: V27, roughness: clearcoatRoughness });
@@ -54877,7 +54877,7 @@ var init_three_webgpu = __esm({
             vec3(t1Clearcoat.z, 0, t1Clearcoat.w)
           );
           const fresnelClearcoat = clearcoatF0.mul(t2Clearcoat.x).add(clearcoatF90.sub(clearcoatF0).mul(t2Clearcoat.y));
-          this.clearcoatSpecularDirect.addAssign(lightColor.mul(fresnelClearcoat).mul(LTC_Evaluate({ N: Ncc, V: V27, P, mInv: mInvClearcoat, p0, p1, p2, p3 })));
+          this.clearcoatSpecularDirect.addAssign(lightColor.mul(fresnelClearcoat).mul(LTC_Evaluate({ N: Ncc, V: V27, P, mInv: mInvClearcoat, p0, p1, p2: p22, p3 })));
         }
       }
       /**
@@ -55063,10 +55063,10 @@ var init_three_webgpu = __esm({
        * @param {(NodeFrame|NodeBuilder)} state - The current state.
        * @return {Texture} The environment texture.
        */
-      _getEnvTexture(state) {
+      _getEnvTexture(state2) {
         const envNode = this.envNode;
         if (envNode.isMaterialReferenceNode) {
-          envNode.updateReference(state);
+          envNode.updateReference(state2);
           return envNode.getValueFromReference();
         }
         return envNode.value;
@@ -55846,10 +55846,10 @@ var init_three_webgpu = __esm({
       directRectArea({ lightColor, lightPosition: lightPosition2, halfWidth, halfHeight }, builder) {
         const p0 = lightPosition2.add(halfWidth).sub(halfHeight);
         const p1 = lightPosition2.sub(halfWidth).sub(halfHeight);
-        const p2 = lightPosition2.sub(halfWidth).add(halfHeight);
+        const p22 = lightPosition2.sub(halfWidth).add(halfHeight);
         const p3 = lightPosition2.add(halfWidth).add(halfHeight);
         const P = builder.context.positionView;
-        const directLight = lightColor.xyz.mul(LTC_Evaluate_Volume({ P, p0, p1, p2, p3 })).pow(1.5);
+        const directLight = lightColor.xyz.mul(LTC_Evaluate_Volume({ P, p0, p1, p2: p22, p3 })).pow(1.5);
         this.scatteringLight(directLight, builder);
       }
       finish(builder) {
@@ -61014,12 +61014,12 @@ var init_three_webgpu = __esm({
           const value = defaults[index];
           if (value === void 0) return null;
           const stack2 = [value];
-          const seen = /* @__PURE__ */ new Set();
+          const seen2 = /* @__PURE__ */ new Set();
           while (stack2.length > 0) {
             const node = stack2.pop();
             if (parameterSet.has(node)) return null;
-            if (seen.has(node)) continue;
-            seen.add(node);
+            if (seen2.has(node)) continue;
+            seen2.add(node);
             for (const child2 of node.getChildren()) stack2.push(child2);
           }
         }
@@ -62031,8 +62031,8 @@ var init_three_webgpu = __esm({
         builder.context.irradiance.addAssign(irradiance);
       }
     };
-    sdBox = /* @__PURE__ */ Fn(([p2, b]) => {
-      const d = p2.abs().sub(b);
+    sdBox = /* @__PURE__ */ Fn(([p3, b]) => {
+      const d = p3.abs().sub(b);
       return length(max(d, 0)).add(min(max(d.x, d.y), 0));
     }, { p: "vec2", b: "vec2", return: "float" });
     ProjectorLightNode = class extends SpotLightNode {
@@ -69936,8 +69936,8 @@ void main() {
        */
       _createBuffer(gl, bufferType, array2, usage) {
         const bufferGPU = gl.createBuffer();
-        const state = this.backend.state;
-        if (bufferType === gl.ELEMENT_ARRAY_BUFFER && state.currentVAO !== null) state.resetVertexState();
+        const state2 = this.backend.state;
+        if (bufferType === gl.ELEMENT_ARRAY_BUFFER && state2.currentVAO !== null) state2.resetVertexState();
         gl.bindBuffer(bufferType, bufferGPU);
         gl.bufferData(bufferType, array2, usage);
         gl.bindBuffer(bufferType, null);
@@ -70086,10 +70086,10 @@ void main() {
        * @param {string} key - The cache key.
        */
       _deleteEntry(key2) {
-        const { gl, state } = this.backend;
+        const { gl, state: state2 } = this.backend;
         const entry = this.cache.get(key2);
         for (const vaoGPU of entry.vaos.values()) {
-          if (state.currentVAO === vaoGPU) state.resetVertexState();
+          if (state2.currentVAO === vaoGPU) state2.resetVertexState();
           gl.deleteVertexArray(vaoGPU);
         }
         for (const bufferData of entry.buffersData) {
@@ -70106,9 +70106,9 @@ void main() {
        * @return {WebGLVertexArrayObject} The VAO.
        */
       _createVAO(attributes, indexGPU) {
-        const { gl, state } = this.backend;
+        const { gl, state: state2 } = this.backend;
         const vaoGPU = gl.createVertexArray();
-        state.setVertexState(vaoGPU, indexGPU);
+        state2.setVertexState(vaoGPU, indexGPU);
         for (let i = 0; i < attributes.length; i++) {
           const attribute2 = attributes[i];
           const bufferAttribute2 = this.backend.getBufferAttribute(attribute2);
@@ -71145,127 +71145,127 @@ void main() {
        * @param {string} [colorSpace=NoColorSpace] - The color space.
        * @return {?number} The corresponding WebGL constant.
        */
-      convert(p2, colorSpace = NoColorSpace) {
+      convert(p3, colorSpace = NoColorSpace) {
         const { gl, extensions } = this;
         let extension;
         const transfer = ColorManagement.getTransfer(colorSpace);
-        if (p2 === UnsignedByteType) return gl.UNSIGNED_BYTE;
-        if (p2 === UnsignedShort4444Type) return gl.UNSIGNED_SHORT_4_4_4_4;
-        if (p2 === UnsignedShort5551Type) return gl.UNSIGNED_SHORT_5_5_5_1;
-        if (p2 === UnsignedInt5999Type) return gl.UNSIGNED_INT_5_9_9_9_REV;
-        if (p2 === UnsignedInt101111Type) return gl.UNSIGNED_INT_10F_11F_11F_REV;
-        if (p2 === ByteType) return gl.BYTE;
-        if (p2 === ShortType) return gl.SHORT;
-        if (p2 === UnsignedShortType) return gl.UNSIGNED_SHORT;
-        if (p2 === IntType) return gl.INT;
-        if (p2 === UnsignedIntType) return gl.UNSIGNED_INT;
-        if (p2 === FloatType) return gl.FLOAT;
-        if (p2 === HalfFloatType) {
+        if (p3 === UnsignedByteType) return gl.UNSIGNED_BYTE;
+        if (p3 === UnsignedShort4444Type) return gl.UNSIGNED_SHORT_4_4_4_4;
+        if (p3 === UnsignedShort5551Type) return gl.UNSIGNED_SHORT_5_5_5_1;
+        if (p3 === UnsignedInt5999Type) return gl.UNSIGNED_INT_5_9_9_9_REV;
+        if (p3 === UnsignedInt101111Type) return gl.UNSIGNED_INT_10F_11F_11F_REV;
+        if (p3 === ByteType) return gl.BYTE;
+        if (p3 === ShortType) return gl.SHORT;
+        if (p3 === UnsignedShortType) return gl.UNSIGNED_SHORT;
+        if (p3 === IntType) return gl.INT;
+        if (p3 === UnsignedIntType) return gl.UNSIGNED_INT;
+        if (p3 === FloatType) return gl.FLOAT;
+        if (p3 === HalfFloatType) {
           return gl.HALF_FLOAT;
         }
-        if (p2 === AlphaFormat) return gl.ALPHA;
-        if (p2 === RGBFormat) return gl.RGB;
-        if (p2 === RGBAFormat) return gl.RGBA;
-        if (p2 === DepthFormat) return gl.DEPTH_COMPONENT;
-        if (p2 === DepthStencilFormat) return gl.DEPTH_STENCIL;
-        if (p2 === RedFormat) return gl.RED;
-        if (p2 === RedIntegerFormat) return gl.RED_INTEGER;
-        if (p2 === RGFormat) return gl.RG;
-        if (p2 === RGIntegerFormat) return gl.RG_INTEGER;
-        if (p2 === RGBAIntegerFormat) return gl.RGBA_INTEGER;
-        if (p2 === RGB_S3TC_DXT1_Format || p2 === RGBA_S3TC_DXT1_Format || p2 === RGBA_S3TC_DXT3_Format || p2 === RGBA_S3TC_DXT5_Format) {
+        if (p3 === AlphaFormat) return gl.ALPHA;
+        if (p3 === RGBFormat) return gl.RGB;
+        if (p3 === RGBAFormat) return gl.RGBA;
+        if (p3 === DepthFormat) return gl.DEPTH_COMPONENT;
+        if (p3 === DepthStencilFormat) return gl.DEPTH_STENCIL;
+        if (p3 === RedFormat) return gl.RED;
+        if (p3 === RedIntegerFormat) return gl.RED_INTEGER;
+        if (p3 === RGFormat) return gl.RG;
+        if (p3 === RGIntegerFormat) return gl.RG_INTEGER;
+        if (p3 === RGBAIntegerFormat) return gl.RGBA_INTEGER;
+        if (p3 === RGB_S3TC_DXT1_Format || p3 === RGBA_S3TC_DXT1_Format || p3 === RGBA_S3TC_DXT3_Format || p3 === RGBA_S3TC_DXT5_Format) {
           if (transfer === SRGBTransfer) {
             extension = extensions.get("WEBGL_compressed_texture_s3tc_srgb");
             if (extension !== null) {
-              if (p2 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_S3TC_DXT1_EXT;
-              if (p2 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT;
-              if (p2 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT;
-              if (p2 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT;
+              if (p3 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_S3TC_DXT1_EXT;
+              if (p3 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT1_EXT;
+              if (p3 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT3_EXT;
+              if (p3 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_SRGB_ALPHA_S3TC_DXT5_EXT;
             } else {
               return null;
             }
           } else {
             extension = extensions.get("WEBGL_compressed_texture_s3tc");
             if (extension !== null) {
-              if (p2 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_RGB_S3TC_DXT1_EXT;
-              if (p2 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_RGBA_S3TC_DXT1_EXT;
-              if (p2 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_RGBA_S3TC_DXT3_EXT;
-              if (p2 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_RGBA_S3TC_DXT5_EXT;
+              if (p3 === RGB_S3TC_DXT1_Format) return extension.COMPRESSED_RGB_S3TC_DXT1_EXT;
+              if (p3 === RGBA_S3TC_DXT1_Format) return extension.COMPRESSED_RGBA_S3TC_DXT1_EXT;
+              if (p3 === RGBA_S3TC_DXT3_Format) return extension.COMPRESSED_RGBA_S3TC_DXT3_EXT;
+              if (p3 === RGBA_S3TC_DXT5_Format) return extension.COMPRESSED_RGBA_S3TC_DXT5_EXT;
             } else {
               return null;
             }
           }
         }
-        if (p2 === RGB_PVRTC_4BPPV1_Format || p2 === RGB_PVRTC_2BPPV1_Format || p2 === RGBA_PVRTC_4BPPV1_Format || p2 === RGBA_PVRTC_2BPPV1_Format) {
+        if (p3 === RGB_PVRTC_4BPPV1_Format || p3 === RGB_PVRTC_2BPPV1_Format || p3 === RGBA_PVRTC_4BPPV1_Format || p3 === RGBA_PVRTC_2BPPV1_Format) {
           extension = extensions.get("WEBGL_compressed_texture_pvrtc");
           if (extension !== null) {
-            if (p2 === RGB_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_4BPPV1_IMG;
-            if (p2 === RGB_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_2BPPV1_IMG;
-            if (p2 === RGBA_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_4BPPV1_IMG;
-            if (p2 === RGBA_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_2BPPV1_IMG;
+            if (p3 === RGB_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_4BPPV1_IMG;
+            if (p3 === RGB_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGB_PVRTC_2BPPV1_IMG;
+            if (p3 === RGBA_PVRTC_4BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_4BPPV1_IMG;
+            if (p3 === RGBA_PVRTC_2BPPV1_Format) return extension.COMPRESSED_RGBA_PVRTC_2BPPV1_IMG;
           } else {
             return null;
           }
         }
-        if (p2 === RGB_ETC1_Format || p2 === RGB_ETC2_Format || p2 === RGBA_ETC2_EAC_Format || p2 === R11_EAC_Format || p2 === SIGNED_R11_EAC_Format || p2 === RG11_EAC_Format || p2 === SIGNED_RG11_EAC_Format) {
+        if (p3 === RGB_ETC1_Format || p3 === RGB_ETC2_Format || p3 === RGBA_ETC2_EAC_Format || p3 === R11_EAC_Format || p3 === SIGNED_R11_EAC_Format || p3 === RG11_EAC_Format || p3 === SIGNED_RG11_EAC_Format) {
           extension = extensions.get("WEBGL_compressed_texture_etc");
           if (extension !== null) {
-            if (p2 === RGB_ETC1_Format || p2 === RGB_ETC2_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ETC2 : extension.COMPRESSED_RGB8_ETC2;
-            if (p2 === RGBA_ETC2_EAC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC : extension.COMPRESSED_RGBA8_ETC2_EAC;
-            if (p2 === R11_EAC_Format) return extension.COMPRESSED_R11_EAC;
-            if (p2 === SIGNED_R11_EAC_Format) return extension.COMPRESSED_SIGNED_R11_EAC;
-            if (p2 === RG11_EAC_Format) return extension.COMPRESSED_RG11_EAC;
-            if (p2 === SIGNED_RG11_EAC_Format) return extension.COMPRESSED_SIGNED_RG11_EAC;
+            if (p3 === RGB_ETC1_Format || p3 === RGB_ETC2_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ETC2 : extension.COMPRESSED_RGB8_ETC2;
+            if (p3 === RGBA_ETC2_EAC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ETC2_EAC : extension.COMPRESSED_RGBA8_ETC2_EAC;
+            if (p3 === R11_EAC_Format) return extension.COMPRESSED_R11_EAC;
+            if (p3 === SIGNED_R11_EAC_Format) return extension.COMPRESSED_SIGNED_R11_EAC;
+            if (p3 === RG11_EAC_Format) return extension.COMPRESSED_RG11_EAC;
+            if (p3 === SIGNED_RG11_EAC_Format) return extension.COMPRESSED_SIGNED_RG11_EAC;
           } else {
             return null;
           }
         }
-        if (p2 === RGBA_ASTC_4x4_Format || p2 === RGBA_ASTC_5x4_Format || p2 === RGBA_ASTC_5x5_Format || p2 === RGBA_ASTC_6x5_Format || p2 === RGBA_ASTC_6x6_Format || p2 === RGBA_ASTC_8x5_Format || p2 === RGBA_ASTC_8x6_Format || p2 === RGBA_ASTC_8x8_Format || p2 === RGBA_ASTC_10x5_Format || p2 === RGBA_ASTC_10x6_Format || p2 === RGBA_ASTC_10x8_Format || p2 === RGBA_ASTC_10x10_Format || p2 === RGBA_ASTC_12x10_Format || p2 === RGBA_ASTC_12x12_Format) {
+        if (p3 === RGBA_ASTC_4x4_Format || p3 === RGBA_ASTC_5x4_Format || p3 === RGBA_ASTC_5x5_Format || p3 === RGBA_ASTC_6x5_Format || p3 === RGBA_ASTC_6x6_Format || p3 === RGBA_ASTC_8x5_Format || p3 === RGBA_ASTC_8x6_Format || p3 === RGBA_ASTC_8x8_Format || p3 === RGBA_ASTC_10x5_Format || p3 === RGBA_ASTC_10x6_Format || p3 === RGBA_ASTC_10x8_Format || p3 === RGBA_ASTC_10x10_Format || p3 === RGBA_ASTC_12x10_Format || p3 === RGBA_ASTC_12x12_Format) {
           extension = extensions.get("WEBGL_compressed_texture_astc");
           if (extension !== null) {
-            if (p2 === RGBA_ASTC_4x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR : extension.COMPRESSED_RGBA_ASTC_4x4_KHR;
-            if (p2 === RGBA_ASTC_5x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR : extension.COMPRESSED_RGBA_ASTC_5x4_KHR;
-            if (p2 === RGBA_ASTC_5x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR : extension.COMPRESSED_RGBA_ASTC_5x5_KHR;
-            if (p2 === RGBA_ASTC_6x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR : extension.COMPRESSED_RGBA_ASTC_6x5_KHR;
-            if (p2 === RGBA_ASTC_6x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR : extension.COMPRESSED_RGBA_ASTC_6x6_KHR;
-            if (p2 === RGBA_ASTC_8x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR : extension.COMPRESSED_RGBA_ASTC_8x5_KHR;
-            if (p2 === RGBA_ASTC_8x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR : extension.COMPRESSED_RGBA_ASTC_8x6_KHR;
-            if (p2 === RGBA_ASTC_8x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR : extension.COMPRESSED_RGBA_ASTC_8x8_KHR;
-            if (p2 === RGBA_ASTC_10x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR : extension.COMPRESSED_RGBA_ASTC_10x5_KHR;
-            if (p2 === RGBA_ASTC_10x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR : extension.COMPRESSED_RGBA_ASTC_10x6_KHR;
-            if (p2 === RGBA_ASTC_10x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR : extension.COMPRESSED_RGBA_ASTC_10x8_KHR;
-            if (p2 === RGBA_ASTC_10x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR : extension.COMPRESSED_RGBA_ASTC_10x10_KHR;
-            if (p2 === RGBA_ASTC_12x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR : extension.COMPRESSED_RGBA_ASTC_12x10_KHR;
-            if (p2 === RGBA_ASTC_12x12_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR : extension.COMPRESSED_RGBA_ASTC_12x12_KHR;
+            if (p3 === RGBA_ASTC_4x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_4x4_KHR : extension.COMPRESSED_RGBA_ASTC_4x4_KHR;
+            if (p3 === RGBA_ASTC_5x4_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x4_KHR : extension.COMPRESSED_RGBA_ASTC_5x4_KHR;
+            if (p3 === RGBA_ASTC_5x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_5x5_KHR : extension.COMPRESSED_RGBA_ASTC_5x5_KHR;
+            if (p3 === RGBA_ASTC_6x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x5_KHR : extension.COMPRESSED_RGBA_ASTC_6x5_KHR;
+            if (p3 === RGBA_ASTC_6x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_6x6_KHR : extension.COMPRESSED_RGBA_ASTC_6x6_KHR;
+            if (p3 === RGBA_ASTC_8x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x5_KHR : extension.COMPRESSED_RGBA_ASTC_8x5_KHR;
+            if (p3 === RGBA_ASTC_8x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x6_KHR : extension.COMPRESSED_RGBA_ASTC_8x6_KHR;
+            if (p3 === RGBA_ASTC_8x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_8x8_KHR : extension.COMPRESSED_RGBA_ASTC_8x8_KHR;
+            if (p3 === RGBA_ASTC_10x5_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x5_KHR : extension.COMPRESSED_RGBA_ASTC_10x5_KHR;
+            if (p3 === RGBA_ASTC_10x6_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x6_KHR : extension.COMPRESSED_RGBA_ASTC_10x6_KHR;
+            if (p3 === RGBA_ASTC_10x8_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x8_KHR : extension.COMPRESSED_RGBA_ASTC_10x8_KHR;
+            if (p3 === RGBA_ASTC_10x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_10x10_KHR : extension.COMPRESSED_RGBA_ASTC_10x10_KHR;
+            if (p3 === RGBA_ASTC_12x10_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x10_KHR : extension.COMPRESSED_RGBA_ASTC_12x10_KHR;
+            if (p3 === RGBA_ASTC_12x12_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB8_ALPHA8_ASTC_12x12_KHR : extension.COMPRESSED_RGBA_ASTC_12x12_KHR;
           } else {
             return null;
           }
         }
-        if (p2 === RGBA_BPTC_Format || p2 === RGB_BPTC_SIGNED_Format || p2 === RGB_BPTC_UNSIGNED_Format) {
+        if (p3 === RGBA_BPTC_Format || p3 === RGB_BPTC_SIGNED_Format || p3 === RGB_BPTC_UNSIGNED_Format) {
           extension = extensions.get("EXT_texture_compression_bptc");
           if (extension !== null) {
-            if (p2 === RGBA_BPTC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT : extension.COMPRESSED_RGBA_BPTC_UNORM_EXT;
-            if (p2 === RGB_BPTC_SIGNED_Format) return extension.COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT;
-            if (p2 === RGB_BPTC_UNSIGNED_Format) return extension.COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT;
+            if (p3 === RGBA_BPTC_Format) return transfer === SRGBTransfer ? extension.COMPRESSED_SRGB_ALPHA_BPTC_UNORM_EXT : extension.COMPRESSED_RGBA_BPTC_UNORM_EXT;
+            if (p3 === RGB_BPTC_SIGNED_Format) return extension.COMPRESSED_RGB_BPTC_SIGNED_FLOAT_EXT;
+            if (p3 === RGB_BPTC_UNSIGNED_Format) return extension.COMPRESSED_RGB_BPTC_UNSIGNED_FLOAT_EXT;
           } else {
             return null;
           }
         }
-        if (p2 === RED_RGTC1_Format || p2 === SIGNED_RED_RGTC1_Format || p2 === RED_GREEN_RGTC2_Format || p2 === SIGNED_RED_GREEN_RGTC2_Format) {
+        if (p3 === RED_RGTC1_Format || p3 === SIGNED_RED_RGTC1_Format || p3 === RED_GREEN_RGTC2_Format || p3 === SIGNED_RED_GREEN_RGTC2_Format) {
           extension = extensions.get("EXT_texture_compression_rgtc");
           if (extension !== null) {
-            if (p2 === RED_RGTC1_Format) return extension.COMPRESSED_RED_RGTC1_EXT;
-            if (p2 === SIGNED_RED_RGTC1_Format) return extension.COMPRESSED_SIGNED_RED_RGTC1_EXT;
-            if (p2 === RED_GREEN_RGTC2_Format) return extension.COMPRESSED_RED_GREEN_RGTC2_EXT;
-            if (p2 === SIGNED_RED_GREEN_RGTC2_Format) return extension.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
+            if (p3 === RED_RGTC1_Format) return extension.COMPRESSED_RED_RGTC1_EXT;
+            if (p3 === SIGNED_RED_RGTC1_Format) return extension.COMPRESSED_SIGNED_RED_RGTC1_EXT;
+            if (p3 === RED_GREEN_RGTC2_Format) return extension.COMPRESSED_RED_GREEN_RGTC2_EXT;
+            if (p3 === SIGNED_RED_GREEN_RGTC2_Format) return extension.COMPRESSED_SIGNED_RED_GREEN_RGTC2_EXT;
           } else {
             return null;
           }
         }
-        if (p2 === UnsignedInt248Type) {
+        if (p3 === UnsignedInt248Type) {
           return gl.UNSIGNED_INT_24_8;
         }
-        return gl[p2] !== void 0 ? gl[p2] : null;
+        return gl[p3] !== void 0 ? gl[p3] : null;
       }
       /**
        * This method can be used to synchronize the CPU with the GPU by waiting until
@@ -71486,14 +71486,14 @@ void main() {
        */
       setTextureParameters(textureType, texture2) {
         const { gl, extensions, backend } = this;
-        const { state } = this.backend;
+        const { state: state2 } = this.backend;
         const workingPrimaries = ColorManagement.getPrimaries(ColorManagement.workingColorSpace);
         const texturePrimaries = texture2.colorSpace === NoColorSpace ? null : ColorManagement.getPrimaries(texture2.colorSpace);
         const unpackConversion = texture2.colorSpace === NoColorSpace || workingPrimaries === texturePrimaries ? gl.NONE : gl.BROWSER_DEFAULT_WEBGL;
-        state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, texture2.flipY);
-        state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, texture2.premultiplyAlpha);
-        state.pixelStorei(gl.UNPACK_ALIGNMENT, texture2.unpackAlignment);
-        state.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, unpackConversion);
+        state2.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, texture2.flipY);
+        state2.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, texture2.premultiplyAlpha);
+        state2.pixelStorei(gl.UNPACK_ALIGNMENT, texture2.unpackAlignment);
+        state2.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, unpackConversion);
         gl.texParameteri(textureType, gl.TEXTURE_WRAP_S, wrappingToGL[texture2.wrapS]);
         gl.texParameteri(textureType, gl.TEXTURE_WRAP_T, wrappingToGL[texture2.wrapT]);
         if (textureType === gl.TEXTURE_3D || textureType === gl.TEXTURE_2D_ARRAY) {
@@ -71587,13 +71587,13 @@ void main() {
        */
       copyBufferToTexture(buffer2, texture2) {
         const { gl, backend } = this;
-        const { state } = backend;
+        const { state: state2 } = backend;
         const { textureGPU, glTextureType, glFormat, glType } = backend.get(texture2);
         const { width, height: height2 } = texture2.source.data;
         gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, buffer2);
         backend.state.bindTexture(glTextureType, textureGPU);
-        state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-        state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        state2.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+        state2.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
         gl.texSubImage2D(glTextureType, 0, 0, 0, width, height2, glFormat, glType, 0);
         gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
         backend.state.unbindTexture();
@@ -71791,9 +71791,9 @@ void main() {
        */
       copyTextureToTexture(srcTexture, dstTexture, srcRegion = null, dstPosition = null, srcLevel = 0, dstLevel = 0) {
         const { gl, backend } = this;
-        const { state } = this.backend;
+        const { state: state2 } = this.backend;
         const { textureGPU: dstTextureGPU, glTextureType, glType, glFormat } = backend.get(dstTexture);
-        state.bindTexture(glTextureType, dstTextureGPU);
+        state2.bindTexture(glTextureType, dstTextureGPU);
         let width, height2, depth3, minX, minY, minZ;
         let dstX, dstY, dstZ;
         const image = srcTexture.isCompressedTexture ? srcTexture.mipmaps[dstLevel] : srcTexture.image;
@@ -71828,19 +71828,19 @@ void main() {
           dstY = 0;
           dstZ = 0;
         }
-        state.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, dstTexture.flipY);
-        state.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha);
-        state.pixelStorei(gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment);
-        const currentUnpackRowLen = state.getParameter(gl.UNPACK_ROW_LENGTH);
-        const currentUnpackImageHeight = state.getParameter(gl.UNPACK_IMAGE_HEIGHT);
-        const currentUnpackSkipPixels = state.getParameter(gl.UNPACK_SKIP_PIXELS);
-        const currentUnpackSkipRows = state.getParameter(gl.UNPACK_SKIP_ROWS);
-        const currentUnpackSkipImages = state.getParameter(gl.UNPACK_SKIP_IMAGES);
-        state.pixelStorei(gl.UNPACK_ROW_LENGTH, image.width);
-        state.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, image.height);
-        state.pixelStorei(gl.UNPACK_SKIP_PIXELS, minX);
-        state.pixelStorei(gl.UNPACK_SKIP_ROWS, minY);
-        state.pixelStorei(gl.UNPACK_SKIP_IMAGES, minZ);
+        state2.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, dstTexture.flipY);
+        state2.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, dstTexture.premultiplyAlpha);
+        state2.pixelStorei(gl.UNPACK_ALIGNMENT, dstTexture.unpackAlignment);
+        const currentUnpackRowLen = state2.getParameter(gl.UNPACK_ROW_LENGTH);
+        const currentUnpackImageHeight = state2.getParameter(gl.UNPACK_IMAGE_HEIGHT);
+        const currentUnpackSkipPixels = state2.getParameter(gl.UNPACK_SKIP_PIXELS);
+        const currentUnpackSkipRows = state2.getParameter(gl.UNPACK_SKIP_ROWS);
+        const currentUnpackSkipImages = state2.getParameter(gl.UNPACK_SKIP_IMAGES);
+        state2.pixelStorei(gl.UNPACK_ROW_LENGTH, image.width);
+        state2.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, image.height);
+        state2.pixelStorei(gl.UNPACK_SKIP_PIXELS, minX);
+        state2.pixelStorei(gl.UNPACK_SKIP_ROWS, minY);
+        state2.pixelStorei(gl.UNPACK_SKIP_IMAGES, minZ);
         const isSrc3D = srcTexture.isDataArrayTexture || srcTexture.isData3DTexture || srcTexture.isArrayTexture;
         const isDst3D = dstTexture.isDataArrayTexture || dstTexture.isData3DTexture || dstTexture.isArrayTexture;
         if (srcTexture.isDepthTexture) {
@@ -71848,10 +71848,10 @@ void main() {
           if (this._srcFramebuffer === null) this._srcFramebuffer = gl.createFramebuffer();
           if (this._dstFramebuffer === null) this._dstFramebuffer = gl.createFramebuffer();
           const attachment = srcTexture.format === DepthStencilFormat ? gl.DEPTH_STENCIL_ATTACHMENT : gl.DEPTH_ATTACHMENT;
-          const prevReadFramebuffer = state.currentBoundFramebuffers[gl.READ_FRAMEBUFFER] ?? null;
-          const prevDrawFramebuffer = state.currentBoundFramebuffers[gl.DRAW_FRAMEBUFFER] ?? null;
-          state.bindFramebuffer(gl.READ_FRAMEBUFFER, this._srcFramebuffer);
-          state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this._dstFramebuffer);
+          const prevReadFramebuffer = state2.currentBoundFramebuffers[gl.READ_FRAMEBUFFER] ?? null;
+          const prevDrawFramebuffer = state2.currentBoundFramebuffers[gl.DRAW_FRAMEBUFFER] ?? null;
+          state2.bindFramebuffer(gl.READ_FRAMEBUFFER, this._srcFramebuffer);
+          state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this._dstFramebuffer);
           gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
           gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, null, 0);
           for (let i = 0; i < depth3; i++) {
@@ -71869,16 +71869,16 @@ void main() {
           }
           gl.framebufferTexture2D(gl.READ_FRAMEBUFFER, attachment, gl.TEXTURE_2D, null, 0);
           gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, attachment, gl.TEXTURE_2D, null, 0);
-          state.bindFramebuffer(gl.READ_FRAMEBUFFER, prevReadFramebuffer);
-          state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, prevDrawFramebuffer);
+          state2.bindFramebuffer(gl.READ_FRAMEBUFFER, prevReadFramebuffer);
+          state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, prevDrawFramebuffer);
         } else if (srcLevel !== 0 || srcTexture.isRenderTargetTexture || backend.has(srcTexture)) {
           const srcTextureData = backend.get(srcTexture);
           if (this._srcFramebuffer === null) this._srcFramebuffer = gl.createFramebuffer();
           if (this._dstFramebuffer === null) this._dstFramebuffer = gl.createFramebuffer();
-          const prevReadFramebuffer = state.currentBoundFramebuffers[gl.READ_FRAMEBUFFER] ?? null;
-          const prevDrawFramebuffer = state.currentBoundFramebuffers[gl.DRAW_FRAMEBUFFER] ?? null;
-          state.bindFramebuffer(gl.READ_FRAMEBUFFER, this._srcFramebuffer);
-          state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this._dstFramebuffer);
+          const prevReadFramebuffer = state2.currentBoundFramebuffers[gl.READ_FRAMEBUFFER] ?? null;
+          const prevDrawFramebuffer = state2.currentBoundFramebuffers[gl.DRAW_FRAMEBUFFER] ?? null;
+          state2.bindFramebuffer(gl.READ_FRAMEBUFFER, this._srcFramebuffer);
+          state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, this._dstFramebuffer);
           for (let i = 0; i < depth3; i++) {
             if (isSrc3D) {
               gl.framebufferTextureLayer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0, srcTextureData.textureGPU, srcLevel, minZ + i);
@@ -71898,8 +71898,8 @@ void main() {
               gl.copyTexSubImage2D(glTextureType, dstLevel, dstX, dstY, minX, minY, width, height2);
             }
           }
-          state.bindFramebuffer(gl.READ_FRAMEBUFFER, prevReadFramebuffer);
-          state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, prevDrawFramebuffer);
+          state2.bindFramebuffer(gl.READ_FRAMEBUFFER, prevReadFramebuffer);
+          state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, prevDrawFramebuffer);
         } else {
           if (isDst3D) {
             if (srcTexture.isDataTexture || srcTexture.isData3DTexture) {
@@ -71919,15 +71919,15 @@ void main() {
             }
           }
         }
-        state.pixelStorei(gl.UNPACK_ROW_LENGTH, currentUnpackRowLen);
-        state.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, currentUnpackImageHeight);
-        state.pixelStorei(gl.UNPACK_SKIP_PIXELS, currentUnpackSkipPixels);
-        state.pixelStorei(gl.UNPACK_SKIP_ROWS, currentUnpackSkipRows);
-        state.pixelStorei(gl.UNPACK_SKIP_IMAGES, currentUnpackSkipImages);
+        state2.pixelStorei(gl.UNPACK_ROW_LENGTH, currentUnpackRowLen);
+        state2.pixelStorei(gl.UNPACK_IMAGE_HEIGHT, currentUnpackImageHeight);
+        state2.pixelStorei(gl.UNPACK_SKIP_PIXELS, currentUnpackSkipPixels);
+        state2.pixelStorei(gl.UNPACK_SKIP_ROWS, currentUnpackSkipRows);
+        state2.pixelStorei(gl.UNPACK_SKIP_IMAGES, currentUnpackSkipImages);
         if (dstLevel === 0 && dstTexture.generateMipmaps === true && dstTexture.mipmapsAutoUpdate === true) {
           gl.generateMipmap(glTextureType);
         }
-        state.unbindTexture();
+        state2.unbindTexture();
       }
       /**
        * Copies the current bound framebuffer to the given texture.
@@ -71938,7 +71938,7 @@ void main() {
        */
       copyFramebufferToTexture(texture2, renderContext, rectangle) {
         const { gl } = this;
-        const { state } = this.backend;
+        const { state: state2 } = this.backend;
         const { textureGPU } = this.backend.get(texture2);
         const { x, y, z: width, w: height2 } = rectangle;
         const requireDrawFrameBuffer = texture2.isDepthTexture === true || renderContext.renderTarget && renderContext.renderTarget.samples > 0;
@@ -71961,25 +71961,25 @@ void main() {
             const renderTargetContextData = this.backend.get(renderContext.renderTarget);
             const fb = renderTargetContextData.framebuffers[renderContext.getCacheKey()];
             const msaaFrameBuffer = renderTargetContextData.msaaFrameBuffer;
-            state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
-            state.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFrameBuffer);
+            state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+            state2.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFrameBuffer);
             const flippedY = srcHeight - y - height2;
             gl.blitFramebuffer(x, flippedY, x + width, flippedY + height2, x, flippedY, x + width, flippedY + height2, mask, gl.NEAREST);
-            state.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
-            state.bindTexture(gl.TEXTURE_2D, textureGPU);
+            state2.bindFramebuffer(gl.READ_FRAMEBUFFER, fb);
+            state2.bindTexture(gl.TEXTURE_2D, textureGPU);
             gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, x, flippedY, width, height2);
-            state.unbindTexture();
+            state2.unbindTexture();
           } else {
             const fb = gl.createFramebuffer();
-            state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+            state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
             gl.framebufferTexture2D(gl.DRAW_FRAMEBUFFER, attachment, gl.TEXTURE_2D, textureGPU, 0);
             gl.blitFramebuffer(0, 0, width, height2, 0, 0, width, height2, mask, gl.NEAREST);
             gl.deleteFramebuffer(fb);
           }
         } else {
-          state.bindTexture(gl.TEXTURE_2D, textureGPU);
+          state2.bindTexture(gl.TEXTURE_2D, textureGPU);
           gl.copyTexSubImage2D(gl.TEXTURE_2D, 0, 0, 0, x, srcHeight - height2 - y, width, height2);
-          state.unbindTexture();
+          state2.unbindTexture();
         }
         if (texture2.generateMipmaps === true && texture2.mipmapsAutoUpdate === true) this.generateMipmaps(texture2);
         this.backend._setFramebuffer(renderContext);
@@ -72460,8 +72460,8 @@ void main() {
         try {
           const resolvePromises = /* @__PURE__ */ new Map();
           for (const [uid, baseOffset] of this.queryOffsets) {
-            const state = this.queryStates.get(baseOffset);
-            if (state === "ended") {
+            const state2 = this.queryStates.get(baseOffset);
+            if (state2 === "ended") {
               const query = this.queries[baseOffset];
               resolvePromises.set(uid, this.resolveQuery(query));
             }
@@ -72803,21 +72803,21 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       beginRender(renderContext) {
-        const { state } = this;
+        const { state: state2 } = this;
         const renderContextData = this.get(renderContext);
         if (renderContext.viewport) {
           this.updateViewport(renderContext);
         } else {
           const { width, height: height2 } = renderContext;
-          state.viewport(0, 0, width, height2);
+          state2.viewport(0, 0, width, height2);
         }
         if (renderContext.scissor) {
           this.updateScissor(renderContext);
         } else {
           const { width, height: height2 } = renderContext;
-          state.scissor(0, 0, width, height2);
+          state2.scissor(0, 0, width, height2);
         }
-        state.setScissorTest(renderContext.scissor);
+        state2.setScissorTest(renderContext.scissor);
         this.initTimestampQuery(TimestampQuery.RENDER, this.getTimestampUID(renderContext));
         renderContextData.previousContext = this._currentContext;
         this._currentContext = renderContext;
@@ -72843,10 +72843,10 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       finishRender(renderContext) {
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         const renderContextData = this.get(renderContext);
         const previousContext = renderContextData.previousContext;
-        state.resetVertexState();
+        state2.resetVertexState();
         const occlusionQueryCount = renderContext.occlusionQueryCount;
         if (occlusionQueryCount > 0) {
           const lastOcclusionObject = this.getOcclusionData(renderContext).lastOcclusionObject;
@@ -72872,15 +72872,15 @@ void main() {
             this.updateViewport(previousContext);
           } else {
             const { width, height: height2 } = previousContext;
-            state.viewport(0, 0, width, height2);
+            state2.viewport(0, 0, width, height2);
           }
           if (previousContext.scissor) {
             this.updateScissor(previousContext);
           } else {
             const { width, height: height2 } = previousContext;
-            state.scissor(0, 0, width, height2);
+            state2.scissor(0, 0, width, height2);
           }
-          state.setScissorTest(previousContext.scissor);
+          state2.setScissorTest(previousContext.scissor);
         }
         this.prepareTimestampBuffer(TimestampQuery.RENDER, this.getTimestampUID(renderContext));
       }
@@ -72939,9 +72939,9 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       updateViewport(renderContext) {
-        const { state } = this;
+        const { state: state2 } = this;
         const { x, y, width, height: height2 } = renderContext.viewportValue;
-        state.viewport(x, renderContext.height - height2 - y, width, height2);
+        state2.viewport(x, renderContext.height - height2 - y, width, height2);
       }
       /**
        * Updates the scissor with the values from the given render context.
@@ -72949,9 +72949,9 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       updateScissor(renderContext) {
-        const { state } = this;
+        const { state: state2 } = this;
         const { x, y, width, height: height2 } = renderContext.scissorValue;
-        state.scissor(x, renderContext.height - height2 - y, width, height2);
+        state2.scissor(x, renderContext.height - height2 - y, width, height2);
       }
       /**
        * Defines the scissor test.
@@ -72959,8 +72959,8 @@ void main() {
        * @param {boolean} boolean - Whether the scissor test should be enabled or not.
        */
       setScissorTest(boolean) {
-        const state = this.state;
-        state.setScissorTest(boolean);
+        const state2 = this.state;
+        state2.setScissorTest(boolean);
       }
       /**
        * Restores the WebGL state to its default and invalidates the internal state cache.
@@ -73057,8 +73057,8 @@ void main() {
        * @param {Node|Array<Node>} computeGroup - The compute node(s).
        */
       beginCompute(computeGroup) {
-        const { state, gl } = this;
-        state.bindFramebuffer(gl.FRAMEBUFFER, null);
+        const { state: state2, gl } = this;
+        state2.bindFramebuffer(gl.FRAMEBUFFER, null);
         this.initTimestampQuery(TimestampQuery.COMPUTE, this.getTimestampUID(computeGroup));
       }
       /**
@@ -73071,17 +73071,17 @@ void main() {
        * @param {?number} [count=null] - The count of compute invocations. If `null`, the count is determined by the compute node.
        */
       compute(computeGroup, computeNode, bindings, pipeline, count = null) {
-        const { state, gl } = this;
+        const { state: state2, gl } = this;
         if (this.discard === false) {
-          state.enable(gl.RASTERIZER_DISCARD);
+          state2.enable(gl.RASTERIZER_DISCARD);
           this.discard = true;
         }
         const { programGPU, transformAttributes, attributes } = this.get(pipeline);
         for (let i = 0; i < attributes.length; i++) this._updateComputeAttribute(attributes[i]);
         for (let i = 0; i < transformAttributes.length; i++) this._updateComputeAttribute(transformAttributes[i]);
         const vaoGPU = this.vertexArrayUtils.getVAO(pipeline, attributes);
-        state.setVertexState(vaoGPU);
-        state.useProgram(programGPU);
+        state2.setVertexState(vaoGPU);
+        state2.useProgram(programGPU);
         this._bindUniforms(bindings);
         for (let i = 0; i < transformAttributes.length; i++) {
           gl.bindBufferBase(gl.TRANSFORM_FEEDBACK_BUFFER, i, this.get(transformAttributes[i]).transformBuffer);
@@ -73131,9 +73131,9 @@ void main() {
        * @param {Node|Array<Node>} computeGroup - The compute node(s).
        */
       finishCompute(computeGroup) {
-        const { state, gl } = this;
+        const { state: state2, gl } = this;
         this.discard = false;
-        state.disable(gl.RASTERIZER_DISCARD);
+        state2.disable(gl.RASTERIZER_DISCARD);
         this.prepareTimestampBuffer(TimestampQuery.COMPUTE, this.getTimestampUID(computeGroup));
         if (this._currentContext) {
           this._setFramebuffer(this._currentContext);
@@ -73191,19 +73191,19 @@ void main() {
       draw(renderObject) {
         const { object, pipeline, material, context: context2, hardwareClippingPlanes } = renderObject;
         const { programGPU } = this.get(pipeline);
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         const drawParams = renderObject.getDrawParameters();
         if (drawParams === null) return;
         this._bindUniforms(renderObject.getBindings());
         const frontFaceCW = object.isMesh && object.matrixWorld.determinantAffine() < 0;
-        state.setMaterial(material, frontFaceCW, hardwareClippingPlanes);
+        state2.setMaterial(material, frontFaceCW, hardwareClippingPlanes);
         if (context2.mrt !== null && context2.textures !== null) {
-          state.setMRTBlending(context2.textures, context2.mrt, material);
+          state2.setMRTBlending(context2.textures, context2.mrt, material);
         }
-        state.useProgram(programGPU);
+        state2.useProgram(programGPU);
         const index = renderObject.getIndex();
         const vaoGPU = this.vertexArrayUtils.getVAO(renderObject, renderObject.getAttributes(), index);
-        state.setVertexState(vaoGPU);
+        state2.setVertexState(vaoGPU);
         if (context2.occlusionQueryCount > 0) {
           const occlusionData = this.getOcclusionData(context2);
           const lastObject = occlusionData.lastOcclusionObject;
@@ -73228,7 +73228,7 @@ void main() {
         else if (object.isLineLoop) renderer.mode = gl.LINE_LOOP;
         else {
           if (material.wireframe === true) {
-            state.setLineWidth(material.wireframeLinewidth * this.renderer.getPixelRatio());
+            state2.setLineWidth(material.wireframeLinewidth * this.renderer.getPixelRatio());
             renderer.mode = gl.LINES;
           } else {
             renderer.mode = gl.TRIANGLES;
@@ -73302,14 +73302,14 @@ void main() {
                 const y = vp.y * pixelRatio;
                 const width = vp.width * pixelRatio;
                 const height2 = vp.height * pixelRatio;
-                state.viewport(
+                state2.viewport(
                   Math.floor(x),
                   Math.floor(renderObject.context.height - height2 - y),
                   Math.floor(width),
                   Math.floor(height2)
                 );
               }
-              state.bindBufferBase(gl.UNIFORM_BUFFER, cameraIndexBufferIndex, cameraData.indexesGPU[i]);
+              state2.bindBufferBase(gl.UNIFORM_BUFFER, cameraIndexBufferIndex, cameraData.indexesGPU[i]);
               this._draw(object, renderer, firstVertex, vertexCount, instanceCount, programGPU);
             }
             this._currentContext.activeCubeFace = prevActiveCubeFace;
@@ -73478,7 +73478,7 @@ void main() {
           vertexShader
         });
         if (promises !== null && this.parallel) {
-          const p2 = new Promise((resolve) => {
+          const p3 = new Promise((resolve) => {
             const parallel = this.parallel;
             const checkStatus = () => {
               if (gl.getProgramParameter(programGPU, parallel.COMPLETION_STATUS_KHR)) {
@@ -73490,7 +73490,7 @@ void main() {
             };
             checkStatus();
           });
-          promises.push(p2);
+          promises.push(p3);
           return;
         }
         this._completeCompile(renderObject, pipeline);
@@ -73586,13 +73586,13 @@ void main() {
        * @param {RenderPipeline} pipeline - The render pipeline.
        */
       _completeCompile(renderObject, pipeline) {
-        const { state, gl } = this;
+        const { state: state2, gl } = this;
         const pipelineData = this.get(pipeline);
         const { programGPU, fragmentShader, vertexShader } = pipelineData;
         if (gl.getProgramParameter(programGPU, gl.LINK_STATUS) === false) {
           this._logProgramError(programGPU, fragmentShader, vertexShader);
         }
-        state.useProgram(programGPU);
+        state2.useProgram(programGPU);
         const bindings = renderObject.getBindings();
         this._setupBindings(bindings, programGPU);
         this.set(pipeline, {
@@ -73652,7 +73652,7 @@ void main() {
         });
         if (promises !== null && this.parallel) {
           const parallel = this.parallel;
-          const p2 = new Promise((resolve) => {
+          const p3 = new Promise((resolve) => {
             const checkStatus = () => {
               if (gl.getProgramParameter(programGPU, parallel.COMPLETION_STATUS_KHR)) {
                 this._completeComputeCompile(computePipeline, bindings);
@@ -73663,7 +73663,7 @@ void main() {
             };
             checkStatus();
           });
-          promises.push(p2);
+          promises.push(p3);
           return;
         }
         this._completeComputeCompile(computePipeline, bindings);
@@ -73675,12 +73675,12 @@ void main() {
        * @param {Array<BindGroup>} bindings - Array of bind groups.
        */
       _completeComputeCompile(computePipeline, bindings) {
-        const { state, gl } = this;
+        const { state: state2, gl } = this;
         const { programGPU, fragmentShader, vertexShader } = this.get(computePipeline);
         if (gl.getProgramParameter(programGPU, gl.LINK_STATUS) === false) {
           this._logProgramError(programGPU, fragmentShader, vertexShader);
         }
-        state.useProgram(programGPU);
+        state2.useProgram(programGPU);
         this._setupBindings(bindings, programGPU);
       }
       /**
@@ -73907,9 +73907,9 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       initRenderTarget(renderContext) {
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         this._setFramebuffer(renderContext);
-        state.bindFramebuffer(gl.FRAMEBUFFER, null);
+        state2.bindFramebuffer(gl.FRAMEBUFFER, null);
       }
       /**
        * Configures the active framebuffer from the given render context.
@@ -73918,7 +73918,7 @@ void main() {
        * @param {RenderContext} descriptor - The render context.
        */
       _setFramebuffer(descriptor) {
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         let currentFrameBuffer = null;
         if (descriptor.textures !== null) {
           const renderTarget = descriptor.renderTarget;
@@ -73952,7 +73952,7 @@ void main() {
           }
           if (fb === void 0) {
             fb = gl.createFramebuffer();
-            state.bindFramebuffer(gl.FRAMEBUFFER, fb);
+            state2.bindFramebuffer(gl.FRAMEBUFFER, fb);
             const textures = descriptor.textures;
             const depthInvalidationArray = [];
             if (isCube) {
@@ -74016,7 +74016,7 @@ void main() {
           } else {
             const isRenderCameraDepthArray = this._isRenderCameraDepthArray(descriptor);
             if (isRenderCameraDepthArray) {
-              state.bindFramebuffer(gl.FRAMEBUFFER, fb);
+              state2.bindFramebuffer(gl.FRAMEBUFFER, fb);
               const layer = descriptor.activeCubeFace;
               const depthData = this.get(descriptor.depthTexture);
               const depthStyle = stencilBuffer ? gl.DEPTH_STENCIL_ATTACHMENT : gl.DEPTH_ATTACHMENT;
@@ -74029,7 +74029,7 @@ void main() {
               );
             }
             if ((isXRRenderTarget || useMultisampledRTT || renderTarget.multiview) && renderTarget._isOpaqueFramebuffer !== true) {
-              state.bindFramebuffer(gl.FRAMEBUFFER, fb);
+              state2.bindFramebuffer(gl.FRAMEBUFFER, fb);
               if (descriptor.textures.length > 0) {
                 const textureData = this.get(descriptor.textures[0]);
                 if (renderTarget.multiview) {
@@ -74060,7 +74060,7 @@ void main() {
           if (samples2 > 0 && useMultisampledRTT === false && !renderTarget.multiview) {
             if (msaaFb === void 0) {
               msaaFb = gl.createFramebuffer();
-              state.bindFramebuffer(gl.FRAMEBUFFER, msaaFb);
+              state2.bindFramebuffer(gl.FRAMEBUFFER, msaaFb);
               const msaaRenderbuffers = [];
               const textures = descriptor.textures;
               for (let i = 0; i < textures.length; i++) {
@@ -74084,9 +74084,9 @@ void main() {
           } else {
             currentFrameBuffer = fb;
           }
-          state.drawBuffers(descriptor, fb);
+          state2.drawBuffers(descriptor, fb);
         }
-        state.bindFramebuffer(gl.FRAMEBUFFER, currentFrameBuffer);
+        state2.bindFramebuffer(gl.FRAMEBUFFER, currentFrameBuffer);
       }
       /**
        * Setups the given bindings.
@@ -74120,7 +74120,7 @@ void main() {
        * @param {Array<BindGroup>} bindings - The bindings.
        */
       _bindUniforms(bindings) {
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         let uniformBuffers = 0;
         let textures = 0;
         for (const bindGroup of bindings) {
@@ -74128,10 +74128,10 @@ void main() {
             const bindingData = this.get(binding);
             if (binding.isUniformsGroup || binding.isUniformBuffer) {
               const index = uniformBuffers++;
-              state.bindBufferBase(gl.UNIFORM_BUFFER, index, bindingData.bufferGPU);
+              state2.bindBufferBase(gl.UNIFORM_BUFFER, index, bindingData.bufferGPU);
             } else if (binding.isSampledTexture) {
               const index = textures++;
-              state.bindTexture(bindingData.glTextureType, bindingData.textureGPU, gl.TEXTURE0 + index);
+              state2.bindTexture(bindingData.glTextureType, bindingData.textureGPU, gl.TEXTURE0 + index);
             }
           }
         }
@@ -74143,7 +74143,7 @@ void main() {
        * @param {RenderContext} renderContext - The render context.
        */
       _resolveRenderTarget(renderContext) {
-        const { gl, state } = this;
+        const { gl, state: state2 } = this;
         const renderTarget = renderContext.renderTarget;
         if (renderContext.textures !== null && renderTarget) {
           const renderTargetContextData = this.get(renderTarget);
@@ -74159,8 +74159,8 @@ void main() {
             const msaaRenderbuffers = renderTargetContextData.msaaRenderbuffers;
             const isMRT = textures.length > 1;
             const blitCount = Math.max(textures.length, 1);
-            state.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFrameBuffer);
-            state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+            state2.bindFramebuffer(gl.READ_FRAMEBUFFER, msaaFrameBuffer);
+            state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
             if (isMRT) {
               for (let i = 0; i < textures.length; i++) {
                 gl.framebufferRenderbuffer(gl.READ_FRAMEBUFFER, gl.COLOR_ATTACHMENT0 + i, gl.RENDERBUFFER, null);
@@ -74204,7 +74204,7 @@ void main() {
             }
           } else if (this._supportsInvalidateFramebuffer === true && renderTargetContextData.framebuffers && (renderTarget._autoAllocateDepthBuffer === true || renderTarget.samples > 0 && renderTarget.storeMultisampledDepthBuffer === false)) {
             const fb = renderTargetContextData.framebuffers[renderContext.getCacheKey()];
-            state.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
+            state2.bindFramebuffer(gl.DRAW_FRAMEBUFFER, fb);
             gl.invalidateFramebuffer(gl.DRAW_FRAMEBUFFER, renderTargetContextData.depthInvalidationArray);
           }
         }
@@ -79320,7 +79320,7 @@ var<${access}> ${name} : ${structName};`;
             }
           });
         } else {
-          const p2 = new Promise(async (resolve) => {
+          const p3 = new Promise(async (resolve) => {
             try {
               let asyncError = null;
               let pipelinePromise = null;
@@ -79349,7 +79349,7 @@ var<${access}> ${name} : ${structName};`;
               resolve();
             }
           });
-          promises.push(p2);
+          promises.push(p3);
         }
       }
       /**
@@ -82961,7 +82961,7 @@ var<${access}> ${name} : ${structName};`;
 var field, mammalViews;
 var init_mammal_views = __esm({
   "bundle/lab/mammal-views.js"() {
-    field = (target, lens, eye = [2.05, 3.1, 2.8]) => ({ target, lens, eye, focus: Math.hypot(...target.map((n, j) => n - eye[j])) });
+    field = (target, lens2, eye = [2.05, 3.1, 2.8]) => ({ target, lens: lens2, eye, focus: Math.hypot(...target.map((n, j) => n - eye[j])) });
     mammalViews = {
       stag: field([10.61, 1.83, -1.23], 48, [6.18, 2.32, 5.15]),
       marten: field([-6.42, 2.18, -31.55], 745),
@@ -82976,7 +82976,7 @@ var init_mammal_views = __esm({
 var view, waterbirdViews;
 var init_waterbird_views = __esm({
   "bundle/lab/waterbird-views.js"() {
-    view = (eye, target, lens) => ({ eye, target, lens, focus: Math.hypot(...eye.map((x, i) => x - target[i])) });
+    view = (eye, target, lens2) => ({ eye, target, lens: lens2, focus: Math.hypot(...eye.map((x, i) => x - target[i])) });
     waterbirdViews = {
       kingfisher: view([-3.61, 2.35, -2.19], [-6.38, 0.874, -8.76], 575),
       grebe: view([-2.63, 2.56, -1.45], [-8.65, 0.19, -17.22], 363),
@@ -82996,40 +82996,40 @@ var init_landmarks = __esm({
 });
 
 // bundle/lab/optics.js
-function gateWidth(p2, aspect3) {
-  const w = p2.crop ? 22.4 : 36, h = p2.crop ? 15 : 24;
+function gateWidth(p3, aspect3) {
+  const w = p3.crop ? 22.4 : 36, h = p3.crop ? 15 : 24;
   return aspect3 < 1 ? Math.min(h, w * aspect3) : Math.min(w, h * aspect3);
 }
 function sceneState(view3 = 0) {
-  let { a, s: s2, i, focus, lens } = scenes[view3];
+  let { a, s: s2, i, focus, lens: lens2 } = scenes[view3];
   const tracking = scenes[view3].subject || { 2: "bee", 6: "squirrel", 7: "otter", 8: "crayfish", 9: "butterfly", 10: "spider", 11: "flower", 13: "eagle", 14: "crossbill", 15: "damselfly", 16: "dragonfly", 17: "caterpillar", 20: "carp" }[view3] || null;
-  return { a, s: s2, i, lens, focus, view: view3, mode: 0, comp: 0, temp: 5500, crop: view3 === 10, macroScale: 0, look: [22, 24, 30, 31].includes(view3) ? 1 : 0, yaw: 0, pitch: 0, dx: 0, dz: 0, dy: 0, autofocus: !!tracking, tracking, follow: !!scenes[view3].subject || [6, 7, 8, 13, 14, 15, 16, 18, 20].includes(view3) };
+  return { a, s: s2, i, lens: lens2, focus, view: view3, mode: 0, comp: 0, temp: 5500, crop: view3 === 10, macroScale: 0, look: [22, 24, 30, 31].includes(view3) ? 1 : 0, yaw: 0, pitch: 0, dx: 0, dz: 0, dy: 0, autofocus: !!tracking, tracking, follow: !!scenes[view3].subject || [6, 7, 8, 13, 14, 15, 16, 18, 20].includes(view3) };
 }
-function meter(p2) {
-  p2.a = Math.max(p2.a, widest(p2));
-  const bias = (a, s2) => Math.log2(9.8 * isos[p2.i] / (a * a * s2));
-  if (p2.mode) {
-    const ap = p2.mode === 2, opts = ap ? stops : shutters;
+function meter(p3) {
+  p3.a = Math.max(p3.a, widest(p3));
+  const bias = (a, s2) => Math.log2(9.8 * isos[p3.i] / (a * a * s2));
+  if (p3.mode) {
+    const ap = p3.mode === 2, opts = ap ? stops : shutters;
     let best = Infinity;
     opts.forEach((val, j) => {
-      if (ap && j < widest(p2)) return;
-      let delta = Math.abs((ap ? bias(val, shutters[p2.s]) : bias(stops[p2.a], val)) - p2.comp);
+      if (ap && j < widest(p3)) return;
+      let delta = Math.abs((ap ? bias(val, shutters[p3.s]) : bias(stops[p3.a], val)) - p3.comp);
       if (delta < best) {
         best = delta;
-        p2[ap ? "a" : "s"] = j;
+        p3[ap ? "a" : "s"] = j;
       }
     });
   }
-  const z = bias(stops[p2.a], shutters[p2.s]);
-  p2.ev = Math.abs(z) < 0.05 ? 0 : z;
-  return p2;
+  const z = bias(stops[p3.a], shutters[p3.s]);
+  p3.ev = Math.abs(z) < 0.05 ? 0 : z;
+  return p3;
 }
-function depth2(p2) {
-  if (p2.macroScale) {
-    const m = p2.macroScale, half = stops[p2.a] * (p2.crop ? 0.019 : 0.03) * (1 + m) / (m * m * 1e3);
-    return [p2.focus - half, p2.focus + half];
+function depth2(p3) {
+  if (p3.macroScale) {
+    const m = p3.macroScale, half = stops[p3.a] * (p3.crop ? 0.019 : 0.03) * (1 + m) / (m * m * 1e3);
+    return [p3.focus - half, p3.focus + half];
   }
-  const f = p2.lens, u = p2.focus * 1e3, h = f * f / (stops[p2.a] * (p2.crop ? 0.019 : 0.03));
+  const f = p3.lens, u = p3.focus * 1e3, h = f * f / (stops[p3.a] * (p3.crop ? 0.019 : 0.03));
   return [h * u / (h + u - f) / 1e3, u - f >= h ? Infinity : h * u / (h - u + f) / 1e3];
 }
 var stops, shutters, isos, scenes, isStudio, maxLens, superTele, widest, topMacro, superMacro, projectionLength, frameWidth, minFocus, distance2, exposure, line;
@@ -83079,53 +83079,53 @@ var init_optics = __esm({
     isStudio = (view3) => !!scenes[view3].studio;
     maxLens = (view3) => scenes[view3].close ? 200 : scenes[view3].macro ? 150 : isStudio(view3) || [1, 2, 9].includes(view3) ? 500 : 1200;
     superTele = 800;
-    widest = (p2) => !p2.macroScale && p2.lens > superTele ? 6 : 0;
+    widest = (p3) => !p3.macroScale && p3.lens > superTele ? 6 : 0;
     topMacro = 10;
-    superMacro = (p2) => p2.macroScale > 2;
-    projectionLength = (p2) => p2.macroScale ? 1e3 * p2.focus * p2.macroScale : p2.lens;
-    frameWidth = (p2, aspect3) => gateWidth(p2, aspect3) * p2.focus / projectionLength(p2);
-    minFocus = (p2) => Math.max(0.12, p2.lens * (scenes[p2.view].macro || scenes[p2.view].close ? 108e-5 : 18e-4));
+    superMacro = (p3) => p3.macroScale > 2;
+    projectionLength = (p3) => p3.macroScale ? 1e3 * p3.focus * p3.macroScale : p3.lens;
+    frameWidth = (p3, aspect3) => gateWidth(p3, aspect3) * p3.focus / projectionLength(p3);
+    minFocus = (p3) => Math.max(0.12, p3.lens * (scenes[p3.view].macro || scenes[p3.view].close ? 108e-5 : 18e-4));
     distance2 = (x) => x > 3e3 ? "∞" : x < 1 ? (100 * x).toFixed(1) + " cm" : x >= 1e3 ? (x * 1e-3).toFixed(2) + " km" : x.toFixed(x > 20 ? 1 : 2) + " m";
-    exposure = (p2) => stops[p2.a].toFixed(1).replace(".0", "");
-    line = (p2) => (p2.macroScale ? (superMacro(p2) ? "Super macro " : "Macro ") + p2.macroScale + "× · " : "") + p2.lens + " mm   ·   f/" + exposure(p2) + "   ·   1/" + shutters[p2.s] + " s   ·   ISO " + isos[p2.i];
+    exposure = (p3) => stops[p3.a].toFixed(1).replace(".0", "");
+    line = (p3) => (p3.macroScale ? (superMacro(p3) ? "Super macro " : "Macro ") + p3.macroScale + "× · " : "") + p3.lens + " mm   ·   f/" + exposure(p3) + "   ·   1/" + shutters[p3.s] + " s   ·   ISO " + isos[p3.i];
   }
 });
 
 // bundle/lab/movement.js
-function heightRange(p2) {
-  return zones[p2.view].slice(2, 4);
+function heightRange(p3) {
+  return zones[p3.view].slice(2, 4);
 }
-function cameraHeight(p2) {
-  return scenes[p2.view].eye[1] + p2.dy;
+function cameraHeight(p3) {
+  return scenes[p3.view].eye[1] + p3.dy;
 }
-function limitView(p2, aspect3 = 1.5) {
-  const [x0, x1, y0, y1, z0, z1] = zones[p2.view], e = scenes[p2.view].eye;
-  p2.dx = clip(p2.dx, x0 - e[0], x1 - e[0]);
-  p2.dy = clip(p2.dy, y0 - e[1], y1 - e[1]);
-  p2.dz = clip(p2.dz, e[2] - z1, e[2] - z0);
-  const base2 = aims[p2.view], vertical = gateWidth(p2, aspect3) / (2 * projectionLength(p2) * aspect3);
+function limitView(p3, aspect3 = 1.5) {
+  const [x0, x1, y0, y1, z0, z1] = zones[p3.view], e = scenes[p3.view].eye;
+  p3.dx = clip(p3.dx, x0 - e[0], x1 - e[0]);
+  p3.dy = clip(p3.dy, y0 - e[1], y1 - e[1]);
+  p3.dz = clip(p3.dz, e[2] - z1, e[2] - z0);
+  const base2 = aims[p3.view], vertical = gateWidth(p3, aspect3) / (2 * projectionLength(p3) * aspect3);
   const horizontal = vertical * aspect3;
-  const studio = isStudio(p2.view), left2 = (studio ? 84 : 75) * degree, right2 = (studio ? 84 : 79) * degree;
+  const studio = isStudio(p3.view), left2 = (studio ? 84 : 75) * degree, right2 = (studio ? 84 : 79) * degree;
   const possible = Math.acos(clip(horizontal / (Math.tan(left2 - 3 * degree) * Math.hypot(1, vertical)), 0, 1)) - Math.atan(vertical);
-  const tilt = clip(p2.pitch + base2.pitch, -Math.min(possible, 1.38), Math.min(possible, 1.17));
+  const tilt = clip(p3.pitch + base2.pitch, -Math.min(possible, 1.38), Math.min(possible, 1.17));
   const half = Math.atan2(horizontal, Math.cos(tilt) - Math.abs(Math.sin(tilt)) * vertical);
-  p2.pitch = tilt - base2.pitch;
-  p2.yaw = clip(base2.yaw + p2.yaw, half - right2, left2 - half) - base2.yaw;
-  return p2;
+  p3.pitch = tilt - base2.pitch;
+  p3.yaw = clip(base2.yaw + p3.yaw, half - right2, left2 - half) - base2.yaw;
+  return p3;
 }
-function moveCamera(p2, keys2, dt, aspect3) {
-  const down = (k) => Number(keys2.has(k)), yaw2 = aims[p2.view].yaw + p2.yaw;
+function moveCamera(p3, keys2, dt, aspect3) {
+  const down = (k) => Number(keys2.has(k)), yaw2 = aims[p3.view].yaw + p3.yaw;
   let right2 = down("d") - down("a"), fwd = down("w") - down("s"), up5 = down("e") - Math.max(down("z"), down("q"));
-  const speed = [2.2, 0.67, 0.047, 1.8, 2.4, 0.106, 1.25, 0.92, 0.54, 0.27, 0.027, 0.027, 0.37, 2.2, 2.2, 0.055, 0.072, 0.035, 1.3, 2.2, 1.2, 0.76, 1.1, 1, 1, 1, 1, 0.87, 0.053, 1.7, 1, 1.2, 1.1][p2.view] * dt * (keys2.has("shift") ? 0.24 : 1);
-  if (down("arrowleft") || down("arrowright") || down("arrowup") || down("arrowdown")) p2.follow = false;
+  const speed = [2.2, 0.67, 0.047, 1.8, 2.4, 0.106, 1.25, 0.92, 0.54, 0.27, 0.027, 0.027, 0.37, 2.2, 2.2, 0.055, 0.072, 0.035, 1.3, 2.2, 1.2, 0.76, 1.1, 1, 1, 1, 1, 0.87, 0.053, 1.7, 1, 1.2, 1.1][p3.view] * dt * (keys2.has("shift") ? 0.24 : 1);
+  if (down("arrowleft") || down("arrowright") || down("arrowup") || down("arrowdown")) p3.follow = false;
   const step5 = speed / Math.max(1, Math.hypot(right2, fwd, up5));
-  p2.dx += step5 * (Math.cos(yaw2) * right2 - Math.sin(yaw2) * fwd);
-  p2.dz += step5 * (Math.cos(yaw2) * fwd + Math.sin(yaw2) * right2);
-  p2.dy += step5 * up5;
-  const swivel = dt * Math.min(0.96, 24 / projectionLength(p2)) * (keys2.has("shift") ? 0.24 : 1) * (p2.crop ? 0.625 : 1);
-  p2.pitch += swivel * (down("arrowup") - down("arrowdown"));
-  p2.yaw += swivel * (down("arrowleft") - down("arrowright"));
-  return limitView(p2, aspect3);
+  p3.dx += step5 * (Math.cos(yaw2) * right2 - Math.sin(yaw2) * fwd);
+  p3.dz += step5 * (Math.cos(yaw2) * fwd + Math.sin(yaw2) * right2);
+  p3.dy += step5 * up5;
+  const swivel = dt * Math.min(0.96, 24 / projectionLength(p3)) * (keys2.has("shift") ? 0.24 : 1) * (p3.crop ? 0.625 : 1);
+  p3.pitch += swivel * (down("arrowup") - down("arrowdown"));
+  p3.yaw += swivel * (down("arrowleft") - down("arrowright"));
+  return limitView(p3, aspect3);
 }
 var pi, degree, clip, aims, outdoor, macro, zones;
 var init_movement = __esm({
@@ -83279,7 +83279,7 @@ function finish(tex, anisotropy2, wrap) {
   return tex;
 }
 function photoMap(key2, options = {}) {
-  const p2 = neutral(key2, options), tex = new DataTexture(p2.data, p2.width, p2.height);
+  const p3 = neutral(key2, options), tex = new DataTexture(p3.data, p3.width, p3.height);
   tex.colorSpace = SRGBColorSpace;
   return finish(tex, options.anisotropy || 8, options.wrap ?? true);
 }
@@ -83369,9 +83369,9 @@ function dressFoxgloves(plant, textureSize2 = 8192) {
   const source = plant.geometry, idx = source.index.array, { position, normal: normal2, color: color2 } = source.attributes;
   const out = [], pos = [], nrm = [], tint = [], surface4 = [];
   const vec8 = (a, i) => new Vector3().fromBufferAttribute(a, i);
-  function push(p2, n, c2, u, v2, kind, phase) {
+  function push(p3, n, c2, u, v2, kind, phase) {
     const i = pos.length / 3;
-    pos.push(p2.x, p2.y, p2.z);
+    pos.push(p3.x, p3.y, p3.z);
     nrm.push(n.x, n.y, n.z);
     tint.push(c2.x, c2.y, c2.z);
     surface4.push(u, v2, kind, phase);
@@ -83402,12 +83402,12 @@ function dressFoxgloves(plant, textureSize2 = 8192) {
       };
       for (let j = 0; j <= cols; j++) {
         const u = j / cols, i = Math.floor(j / segments), h = j % segments / segments;
-        const p2 = fit(position, i, h), n = fit(normal2, i, h).normalize(), c2 = fit(color2, i, h);
+        const p3 = fit(position, i, h), n = fit(normal2, i, h).normalize(), c2 = fit(color2, i, h);
         const ang = u * Math.PI * 2;
-        p2.addScaledVector(n, t ** 9 * (44e-5 * Math.sin(7 * ang + phase * 8) + 15e-5 * Math.sin(13 * ang)));
+        p3.addScaledVector(n, t ** 9 * (44e-5 * Math.sin(7 * ang + phase * 8) + 15e-5 * Math.sin(13 * ang)));
         const lip = (0.5 - 0.5 * Math.sin(ang)) ** 3;
-        p2.addScaledVector(n, t ** 6 * ((27e-5 + 22e-5 * lip) * Math.sin(5 * ang + phase * 0.81) + 87e-6 * Math.sin(23 * ang)));
-        const v2 = push(p2, n, c2, u, t, 1, phase);
+        p3.addScaledVector(n, t ** 6 * ((27e-5 + 22e-5 * lip) * Math.sin(5 * ang + phase * 0.81) + 87e-6 * Math.sin(23 * ang)));
+        const v2 = push(p3, n, c2, u, t, 1, phase);
         if (k && j) {
           const a = v2 - cols - 2;
           out.push(v2, a + 1, a, v2 - 1, v2, a);
@@ -83510,23 +83510,23 @@ function trichomes(plant, bells, size) {
   const gold = new Color(15247174), pollen = new Color(16768903);
   let seed2 = 41;
   const rnd = () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
-  function point(p2, c2) {
-    pos.push(p2.x, p2.y, p2.z);
+  function point(p3, c2) {
+    pos.push(p3.x, p3.y, p3.z);
     tint.push(c2.r, c2.g, c2.b);
     return pos.length / 3 - 1;
   }
-  function ribbon(p2, q, r, a, b, w, u) {
-    const k = point(p2.clone().addScaledVector(u, -w), a);
-    point(p2.clone().addScaledVector(u, w), a);
+  function ribbon(p3, q, r, a, b, w, u) {
+    const k = point(p3.clone().addScaledVector(u, -w), a);
+    point(p3.clone().addScaledVector(u, w), a);
     point(q.clone().addScaledVector(u, -w * 0.53), b);
     point(q.clone().addScaledVector(u, w * 0.53), b);
     point(r, b);
     idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2, k + 2, k + 3, k + 4);
   }
-  function oval(p2, axis2, u, v2, h, w, a, b, n = 8) {
-    const k = point(p2.clone().addScaledVector(axis2, -h), a);
+  function oval(p3, axis2, u, v2, h, w, a, b, n = 8) {
+    const k = point(p3.clone().addScaledVector(axis2, -h), a);
     for (let row = 1; row <= 3; row++) {
-      const y = Math.PI * (row / 4 - 0.5), q = p2.clone().addScaledVector(axis2, h * Math.sin(y));
+      const y = Math.PI * (row / 4 - 0.5), q = p3.clone().addScaledVector(axis2, h * Math.sin(y));
       for (let j = 0; j < n; j++) {
         const x = 2 * Math.PI * j / n, base2 = w * Math.cos(y);
         const i2 = point(q.clone().addScaledVector(u, Math.cos(x) * base2).addScaledVector(v2, Math.sin(x) * base2), a.clone().lerp(b, 0.23 * row + 0.14 * rnd()));
@@ -83535,7 +83535,7 @@ function trichomes(plant, bells, size) {
         else idx.push(i2 - n, next - n, next, i2 - n, next, i2);
       }
     }
-    const i = point(p2.clone().addScaledVector(axis2, h), b);
+    const i = point(p3.clone().addScaledVector(axis2, h), b);
     for (let j = 0; j < n; j++) idx.push(i - n + j, i - n + (j + 1) % n, i);
   }
   for (const { id, read } of bells) {
@@ -83564,13 +83564,13 @@ function trichomes(plant, bells, size) {
     for (let i = 0; i < total; i++) {
       const u = (i / total + rnd() * 3e-3) % 1;
       const edge = i % 3 !== 1, row = edge ? 7 : 3.8 + 3.18 * rnd();
-      const p2 = read(u, row), n = read(u, row, true);
-      const tangent = read((u + 1e-3) % 1, row).sub(p2).normalize();
+      const p3 = read(u, row), n = read(u, row, true);
+      const tangent = read((u + 1e-3) % 1, row).sub(p3).normalize();
       const length2 = (22e-5 + 68e-5 * rnd()) * (edge ? 1 : 0.59);
       const dir = axis2.clone().multiplyScalar(edge ? 0.94 : 0.37).addScaledVector(n, (edge ? 1 : -1) * (0.28 + rnd() * 0.6)).addScaledVector(tangent, 0.34 * rnd() - 0.17).normalize();
-      const end2 = p2.clone().addScaledVector(dir, length2), mid = p2.clone().lerp(end2, 0.48).addScaledVector(n, length2 * 0.092);
+      const end2 = p3.clone().addScaledVector(dir, length2), mid = p3.clone().lerp(end2, 0.48).addScaledVector(n, length2 * 0.092);
       const c2 = (u < 0.47 ? blush : cream6).clone().multiplyScalar(0.51 + 0.49 * rnd());
-      ribbon(p2, mid, end2, c2, cream6, 22e-6 + 36e-6 * rnd(), i % 2 ? tangent : n);
+      ribbon(p3, mid, end2, c2, cream6, 22e-6 + 36e-6 * rnd(), i % 2 ? tangent : n);
     }
   }
   const g = new BufferGeometry();
@@ -83605,16 +83605,16 @@ function surfaceAtlas() {
     const l = ix & f - 1, r = ix + 1 & f - 1, t = (iy & g - 1) * 256, d = (iy + 1 & g - 1) * 256;
     return (1 - v2) * ((1 - u) * lattice[t + l] + u * lattice[t + r]) + v2 * ((1 - u) * lattice[d + l] + u * lattice[d + r]);
   }
-  const turn3 = Math.PI * 2, byte = (x) => Math.max(0, Math.min(255, 128 + 127 * x));
+  const turn4 = Math.PI * 2, byte = (x) => Math.max(0, Math.min(255, 128 + 127 * x));
   for (let y = 0, i = 0; y < size; y++) {
-    const v2 = y / size, wv = Math.cos(v2 * turn3 * 64);
+    const v2 = y / size, wv = Math.cos(v2 * turn4 * 64);
     for (let x = 0; x < size; x++) {
       const u = x / size, a = grain3(u, v2, 4), b = grain3(u, v2, 16), c2 = grain3(u, v2, 64), dust = rnd();
       const strata = 0.38 * a + 0.34 * b + 0.28 * c2 + 0.29 * grain3(u, v2, 128) + 0.25 * dust;
       const warp = u + 0.015 * a + 3e-3 * grain3(u, v2, 16, 4);
-      const growth = grain3(warp, v2, 128, 4), reed2 = Math.cos(turn3 * (warp * 26 + growth * 0.09));
-      const weft = Math.cos(turn3 * (u * 64 + 0.08 * a));
-      const seam = Math.cos(v2 * turn3 * 4);
+      const growth = grain3(warp, v2, 128, 4), reed2 = Math.cos(turn4 * (warp * 26 + growth * 0.09));
+      const weft = Math.cos(turn4 * (u * 64 + 0.08 * a));
+      const seam = Math.cos(v2 * turn4 * 4);
       const fibres = 0.36 * wv + 0.35 * weft + 0.13 * wv * weft + 0.12 * dust + 0.15 * b + 0.12 * a - 0.42 * Math.max(0, (seam - 0.995) * 200);
       const vein = grain3(u + 0.012 * b, v2 + 0.014 * a, 16, 4) + 0.25 * grain3(u, v2, 64, 16);
       const line2 = Math.max(0, 1 - Math.abs(vein) * 11);
@@ -83650,9 +83650,9 @@ function classify(geo, rotor) {
   }
   geo.setAttribute("finish", new BufferAttribute(data, 3));
 }
-function project(map, p2) {
+function project(map, p3) {
   const n = normalLocal.mul(normalLocal), q = n.mul(n), w = q.div(q.x.add(q.y).add(q.z).max(1e-4));
-  return texture(map, p2.zy).mul(w.x).add(texture(map, p2.xz).mul(w.y)).add(texture(map, p2.xy).mul(w.z));
+  return texture(map, p3.zy).mul(w.x).add(texture(map, p3.xz).mul(w.y)).add(texture(map, p3.xy).mul(w.z));
 }
 function relief(height2) {
   const a = positionView.dFdx(), b = positionView.dFdy();
@@ -83668,12 +83668,12 @@ function apply(mesh3, kind, textureSize2) {
   const style = attribute("finish", "vec3"), map = surfaceAtlas();
   const mat = new MeshStandardNodeMaterial({ vertexColors: true, side: DoubleSide });
   mat.name = "Shutterfell " + kind + " surface";
-  const p2 = positionLocal;
+  const p3 = positionLocal;
   let patina, height2, rough;
   if (flora) {
     const uv2 = attribute("botany", "vec4"), u = uv2.x, t = uv2.y, phase = uv2.w;
     const bell = uv2.z.max(0), leaf = uv2.z.negate().max(0);
-    const grain3 = project(map, p2.mul(49)).sub(0.5);
+    const grain3 = project(map, p3.mul(49)).sub(0.5);
     const axis2 = u.mul(6.2831853);
     const offset2 = phase.sub(0.5).mul(0.143).add(axis2.mul(3).add(t.mul(10)).sin().mul(9e-3));
     const pattern2 = texture(digitalis, vec2(u.add(offset2.mul(bell)), t));
@@ -83701,8 +83701,8 @@ function apply(mesh3, kind, textureSize2) {
     mat.vertexColors = false;
     mat.emissiveNode = patina.mul(bell.mul(0.077).add(0.04));
   } else {
-    const fine = rotor ? texture(map, vec2(p2.x.add(p2.z.mul(0.37)), p2.y.add(p2.z.mul(0.65))).mul(3.52)).sub(0.5) : project(map, p2.mul(1.29)).sub(0.5);
-    const weather = project(map, p2.mul(0.34)).r.sub(0.5);
+    const fine = rotor ? texture(map, vec2(p3.x.add(p3.z.mul(0.37)), p3.y.add(p3.z.mul(0.65))).mul(3.52)).sub(0.5) : project(map, p3.mul(1.29)).sub(0.5);
+    const weather = project(map, p3.mul(0.34)).r.sub(0.5);
     const stone = fine.r.mul(0.59).add(weather.mul(0.34));
     const timber2 = fine.g.mul(0.83).add(weather.mul(0.46));
     const grain3 = mix(stone, timber2, style.x);
@@ -83711,28 +83711,28 @@ function apply(mesh3, kind, textureSize2) {
     rough = mix(float(0.87).sub(style.x.mul(0.24)), float(rotor ? 0.89 : 0.19), style.y).sub(style.z.mul(0.35)).add(surface4.mul(0.14));
     height2 = surface4.mul(rotor ? 18e-4 : 48e-4);
     if (!rotor) {
-      const lime = project(photoMap("plaster", { size: textureSize2 >= 4096 ? 768 : 512, contrast: 1.25 }), p2.mul(0.43)).rgb;
+      const lime = project(photoMap("plaster", { size: textureSize2 >= 4096 ? 768 : 512, contrast: 1.25 }), p3.mul(0.43)).rgb;
       const plain = style.x.oneMinus().mul(style.y.oneMinus());
-      const wall = plain.mul(smoothstep2(1.02, 1.1, p2.y)).mul(smoothstep2(6.55, 6.42, p2.y));
+      const wall = plain.mul(smoothstep2(1.02, 1.1, p3.y)).mul(smoothstep2(6.55, 6.42, p3.y));
       patina = patina.mul(mix(vec3(1), lime.mul(1 / 0.42), wall));
       height2 = height2.add(lime.g.mul(wall).mul(0.02));
-      const run = project(photoMap("plaster", { size: textureSize2 >= 4096 ? 768 : 512, contrast: 1.25 }), p2.mul(vec3(1.9, 0.1, 1.9))).g;
-      patina = patina.mul(mix(vec3(1), vec3(0.74, 0.75, 0.66), smoothstep2(0.4, 0.3, run).mul(wall).mul(smoothstep2(1, 6.4, p2.y).mul(0.5).add(0.35))));
+      const run = project(photoMap("plaster", { size: textureSize2 >= 4096 ? 768 : 512, contrast: 1.25 }), p3.mul(vec3(1.9, 0.1, 1.9))).g;
+      patina = patina.mul(mix(vec3(1), vec3(0.74, 0.75, 0.66), smoothstep2(0.4, 0.3, run).mul(wall).mul(smoothstep2(1, 6.4, p3.y).mul(0.5).add(0.35))));
       if (textureSize2 >= 4096) {
-        const grit = project(photoMap("granite", { size: 1024 }), p2.mul(1.05)).rgb.mul(1 / 0.42);
-        const oak2 = project(photoMap("timber", { size: 768, contrast: 1.15 }), p2.mul(1.45)).rgb.mul(1 / 0.42);
+        const grit = project(photoMap("granite", { size: 1024 }), p3.mul(1.05)).rgb.mul(1 / 0.42);
+        const oak2 = project(photoMap("timber", { size: 768, contrast: 1.15 }), p3.mul(1.45)).rgb.mul(1 / 0.42);
         const block = plain.sub(wall);
         patina = patina.mul(mix(vec3(1), grit.mul(0.8).add(0.2), block)).mul(mix(vec3(1), oak2.mul(vec3(0.9, 1.1, 1.22)), smoothstep2(0.82, 0.98, style.x))).mul(mix(vec3(1), oak2, style.x.mul(smoothstep2(0.98, 0.82, style.x))));
-        const cap = smoothstep2(6.42, 6.6, p2.y).mul(smoothstep2(0.5, 0.2, style.x)).mul(smoothstep2(0.5, 0.3, style.z));
-        const chip = project(photoMap("slate", { size: 1024 }), p2.mul(0.83)).rgb.mul(1 / 0.42);
+        const cap = smoothstep2(6.42, 6.6, p3.y).mul(smoothstep2(0.5, 0.2, style.x)).mul(smoothstep2(0.5, 0.3, style.z));
+        const chip = project(photoMap("slate", { size: 1024 }), p3.mul(0.83)).rgb.mul(1 / 0.42);
         patina = patina.mul(mix(vec3(1), chip.mul(0.5).add(0.55).mul(vec3(1.42, 1.12, 0.88)), cap));
         rough = mix(rough, float(0.92), block.mul(0.6)).add(style.x.mul(0.12));
         height2 = height2.add(grit.g.mul(block).mul(6e-3)).add(oak2.g.mul(style.x).mul(45e-4));
       }
       mat.emissiveNode = vec3(1, 0.5, 0.17).mul(style.y).mul(lamplight).mul(weather.mul(1.6).add(0.9));
     } else if (textureSize2 >= 4096) {
-      const cloth = texture(photoMap("canvas", { size: 512 }), p2.xy.mul(0.9)).rgb.mul(1 / 0.42);
-      const oak2 = texture(photoMap("timber", { size: 768, contrast: 1.15 }), vec2(p2.x.add(p2.z.mul(0.4)), p2.y.add(p2.z.mul(0.6))).mul(1.6)).rgb.mul(1 / 0.42);
+      const cloth = texture(photoMap("canvas", { size: 512 }), p3.xy.mul(0.9)).rgb.mul(1 / 0.42);
+      const oak2 = texture(photoMap("timber", { size: 768, contrast: 1.15 }), vec2(p3.x.add(p3.z.mul(0.4)), p3.y.add(p3.z.mul(0.6))).mul(1.6)).rgb.mul(1 / 0.42);
       patina = patina.mul(mix(oak2.mul(0.8).add(0.2).mul(vec3(0.92, 1.12, 1.26)), cloth, style.y));
       height2 = height2.add(cloth.g.mul(style.y).mul(11e-4)).add(oak2.g.mul(style.y.oneMinus()).mul(35e-4));
       mat.emissiveNode = vertexColor().rgb.mul(style.y).mul(0.05);
@@ -83833,11 +83833,11 @@ function setFur(root2, layers) {
   for (const s2 of root2.userData.fur || []) s2.userData.limit = Math.max(3, layers);
 }
 function pelt(mesh3, owner, { hair, size = 150, fine = 1.7, flow = [-1, -0.35, 0], fur, sleeve: sleeve2 = 0, girth = 600, gain: gain2 = 1, roughness: roughness2 = 0.86, colour: colour4, strength = 0.85, droop = 1, tip = 1.2, dense: grid2, wet }) {
-  const g = mesh3.geometry, p2 = g.attributes.position, n = g.attributes.normal;
+  const g = mesh3.geometry, p3 = g.attributes.position, n = g.attributes.normal;
   let longest = 0;
   if (fur) {
-    const f = new Float32Array(p2.count), a = new Vector3(), b = new Vector3(), t = g.attributes.uv;
-    for (let i = 0; i < p2.count; i++) f[i] = fur(a.fromBufferAttribute(p2, i), b.fromBufferAttribute(n, i), t ? t.getX(i) : 0, t ? t.getY(i) : 0);
+    const f = new Float32Array(p3.count), a = new Vector3(), b = new Vector3(), t = g.attributes.uv;
+    for (let i = 0; i < p3.count; i++) f[i] = fur(a.fromBufferAttribute(p3, i), b.fromBufferAttribute(n, i), t ? t.getX(i) : 0, t ? t.getY(i) : 0);
     for (const v2 of f) longest = Math.max(longest, v2);
     g.setAttribute("fur", new BufferAttribute(f, 1));
   }
@@ -83906,11 +83906,11 @@ function sculptHead(id, face, owner, fine = true) {
     const K = 48;
     if (!s3.arc) {
       s3.arc = [0];
-      let p2 = round2(0, s3);
+      let p3 = round2(0, s3);
       for (let i2 = 1; i2 <= K; i2++) {
         const q = round2(Math.PI * i2 / K, s3);
-        s3.arc.push(s3.arc[i2 - 1] + Math.hypot(q[0] - p2[0], q[1] - p2[1]));
-        p2 = q;
+        s3.arc.push(s3.arc[i2 - 1] + Math.hypot(q[0] - p3[0], q[1] - p3[1]));
+        p3 = q;
       }
     }
     a = Math.abs(a) % (2 * Math.PI);
@@ -83953,8 +83953,8 @@ function sculptHead(id, face, owner, fine = true) {
       furs.push(o.fur(px2, v2) * ease((away - 1.25) / 1.1) * f);
       flow.push(-1);
       if (i) {
-        const p2 = i * M + j, q = i * M + (j + 1) % M;
-        ids.push(p2 - M, q - M, p2, p2, q - M, q);
+        const p3 = i * M + j, q = i * M + (j + 1) % M;
+        ids.push(p3 - M, q - M, p3, p3, q - M, q);
       }
     }
   });
@@ -84014,19 +84014,19 @@ function sculptHead(id, face, owner, fine = true) {
   {
     let best = 1e9;
     for (let a = 0.2; a < 2.9; a += 4e-3) {
-      const p2 = surface4(ex, a, s2);
-      if (Math.abs(p2[3] - ey) < best) {
-        best = Math.abs(p2[3] - ey);
-        at2 = p2[2];
-        level = Y(p2[1]);
+      const p3 = surface4(ex, a, s2);
+      if (Math.abs(p3[3] - ey) < best) {
+        best = Math.abs(p3[3] - ey);
+        at2 = p3[2];
+        level = Y(p3[1]);
       }
     }
   }
   function dome(r, depth3, shift, flip) {
-    const p2 = [], t = [], q = [], A = 24, B2 = 10;
+    const p3 = [], t = [], q = [], A = 24, B2 = 10;
     for (let i = 0; i <= B2; i++) for (let j = 0; j <= A; j++) {
       const e = i / B2, a = 2 * Math.PI * j / A, x = r * e * Math.cos(a), y = r * e * Math.sin(a);
-      p2.push(x, y, flip * depth3 * Math.sqrt(1 - e * e * 0.985));
+      p3.push(x, y, flip * depth3 * Math.sqrt(1 - e * e * 0.985));
       t.push((ex + x / U) / 1536, 1 - (ey - y / U - shift) / 1024);
       if (i && j) {
         const k2 = i * (A + 1) + j;
@@ -84034,7 +84034,7 @@ function sculptHead(id, face, owner, fine = true) {
       }
     }
     const d = new BufferGeometry();
-    d.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    d.setAttribute("position", new Float32BufferAttribute(p3, 3));
     d.setAttribute("uv", new Float32BufferAttribute(t, 2));
     d.setIndex(q);
     d.computeVertexNormals();
@@ -84077,10 +84077,10 @@ function skinMap(key2, wrap = false) {
 }
 function fuzz(mesh3, owner, { length: length2, size, flow = [1, 0.1, 0], droop = 0.9, tip = 1.35, base: base2 = 0.45, limit = 14 }) {
   const mat = new MeshStandardNodeMaterial({ side: DoubleSide, roughness: 0.95, alphaTest: 0.5, envMapIntensity: 0.7 });
-  const depth3 = uniform(6), h = varying(float(instanceIndex).add(1).div(depth3)), n = normalLocal, p2 = positionLocal.div(size);
+  const depth3 = uniform(6), h = varying(float(instanceIndex).add(1).div(depth3)), n = normalLocal, p3 = positionLocal.div(size);
   const lean = vec3(...flow), along2 = lean.sub(n.mul(lean.dot(n)));
   mat.positionNode = positionLocal.add(n.mul(h.mul(length2))).add(along2.mul(h.mul(h).mul(length2 * droop)));
-  const a = n.abs(), q = varying(p2), w = varying(a), map = strandMap();
+  const a = n.abs(), q = varying(p3), w = varying(a), map = strandMap();
   const s2 = mix(mix(texture(map, q.xy), texture(map, q.xz.add(0.31)), step(w.z, w.y)), texture(map, q.zy.add(0.57)), step(w.y.max(w.z).mul(1.1), w.x));
   mat.opacityNode = smoothstep2(-0.02, 0.02, s2.r.mul(s2.b.mul(0.9).add(0.55)).sub(h));
   mat.colorNode = vertexColor().rgb.mul(mix(float(base2), float(tip), h)).mul(s2.g.mul(0.5).add(0.75));
@@ -84098,10 +84098,10 @@ function fuzz(mesh3, owner, { length: length2, size, flow = [1, 0.1, 0], droop =
   return shell2;
 }
 function roundEar(owner, { long, wide, back, lining, rim = 6, size = 120 }) {
-  const N2 = 18, M = 26, p2 = [], c2 = [], t = [], q = [], a = new Color(), b = new Color(lining), d = new Color(back);
+  const N2 = 18, M = 26, p3 = [], c2 = [], t = [], q = [], a = new Color(), b = new Color(lining), d = new Color(back);
   for (let i = 0; i <= N2; i++) for (let j = 0; j <= M; j++) {
     const u = i / N2, v2 = 2 * Math.PI * j / M, y = Math.cos(v2), z = -Math.sin(v2), k = Math.sin(Math.PI * (0.1 + 0.9 * u)) ** 0.45, inner = y > 0;
-    p2.push((inner ? -0.55 * (1 - z * z) + 0.05 : 0.1 + 0.2 * y) * wide * k - 0.08 * u * long, long * u, z * wide * k);
+    p3.push((inner ? -0.55 * (1 - z * z) + 0.05 : 0.1 + 0.2 * y) * wide * k - 0.08 * u * long, long * u, z * wide * k);
     a.copy(d);
     if (inner) a.lerp(b, 0.75 - 0.55 * (1 - z * z) * (1 - 0.4 * u));
     c2.push(a.r, a.g, a.b);
@@ -84112,7 +84112,7 @@ function roundEar(owner, { long, wide, back, lining, rim = 6, size = 120 }) {
     }
   }
   const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+  g.setAttribute("position", new Float32BufferAttribute(p3, 3));
   g.setAttribute("color", new Float32BufferAttribute(c2, 3));
   g.setAttribute("uv", new Float32BufferAttribute(t, 2));
   g.setIndex(q);
@@ -84129,7 +84129,7 @@ function roundEar(owner, { long, wide, back, lining, rim = 6, size = 120 }) {
     flow: [-0.2, 0.8, 0],
     strength: 0.5,
     droop: 0.9,
-    fur: (p3, n, u, v2) => (Math.cos(v2 * 2 * Math.PI) > 0 ? rim * 0.8 * ease((Math.abs(Math.sin(v2 * 2 * Math.PI)) - 0.3) * 2) : rim) * Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.86))
+    fur: (p4, n, u, v2) => (Math.cos(v2 * 2 * Math.PI) > 0 ? rim * 0.8 * ease((Math.abs(Math.sin(v2 * 2 * Math.PI)) - 0.3) * 2) : rim) * Math.sin(Math.PI * Math.min(1, 0.12 + u * 0.86))
   });
   return m;
 }
@@ -84250,15 +84250,15 @@ var init_pelt = __esm({
 // bundle/lab/foliage.js
 function sprigs() {
   const pos = [], norm = [], col = [], uvs = [], flex2 = [], ids = [];
-  const p2 = new Vector3(), n = new Vector3();
+  const p3 = new Vector3(), n = new Vector3();
   function card(base2, dir, across, length2, width, droop, color2, light2, flip = false) {
     const start2 = pos.length / 3;
     n.copy(dir).multiplyScalar(0.45).addScaledVector(up, 0.9).normalize();
     for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) {
       const f = k / 2;
-      p2.copy(base2).addScaledVector(dir, length2 * f).addScaledVector(across, (j - 0.5) * width);
-      p2.y -= droop * f * f + Math.abs(j - 0.5) * 0.06 * width;
-      pos.push(p2.x, p2.y, p2.z);
+      p3.copy(base2).addScaledVector(dir, length2 * f).addScaledVector(across, (j - 0.5) * width);
+      p3.y -= droop * f * f + Math.abs(j - 0.5) * 0.06 * width;
+      pos.push(p3.x, p3.y, p3.z);
       norm.push(n.x, n.y, n.z);
       const l = light2 * (0.55 + 0.5 * f);
       col.push(color2.r * l, color2.g * l, color2.b * l);
@@ -84267,9 +84267,9 @@ function sprigs() {
     }
     for (const i of [0, 2]) ids.push(start2 + i, start2 + i + 1, start2 + i + 3, start2 + i, start2 + i + 3, start2 + i + 2);
   }
-  function shoot2(base2, dir, length2, width, droop, color2, light2, turn3 = 0) {
+  function shoot2(base2, dir, length2, width, droop, color2, light2, turn4 = 0) {
     const d = dir.clone().normalize();
-    const a = new Vector3().crossVectors(d, Math.abs(d.y) > 0.93 ? new Vector3(1, 0, 0) : up).normalize().applyAxisAngle(d, turn3);
+    const a = new Vector3().crossVectors(d, Math.abs(d.y) > 0.93 ? new Vector3(1, 0, 0) : up).normalize().applyAxisAngle(d, turn4);
     card(base2, d, a, length2, width, droop, color2, light2);
     card(base2, d, new Vector3().crossVectors(d, a), length2 * 0.92, width * 0.86, droop, color2, light2 * 0.86, true);
   }
@@ -84299,26 +84299,26 @@ function sprigs() {
 function partition(mesh3, cell = 9) {
   const g = mesh3.geometry, index = g.index?.array;
   if (!index || !mesh3.parent) return;
-  const p2 = g.attributes.position.array, tiles = /* @__PURE__ */ new Map();
+  const p3 = g.attributes.position.array, tiles = /* @__PURE__ */ new Map();
   for (let i = 0; i < index.length; i += 3) {
     const a = index[i] * 3, b = index[i + 1] * 3, c2 = index[i + 2] * 3;
-    const x = (p2[a] + p2[b] + p2[c2]) / 3, z = (p2[a + 2] + p2[b + 2] + p2[c2 + 2]) / 3;
+    const x = (p3[a] + p3[b] + p3[c2]) / 3, z = (p3[a + 2] + p3[b + 2] + p3[c2 + 2]) / 3;
     const s2 = cell * (Math.hypot(x, z) > 58 ? 6 : 1), key2 = s2 + ":" + Math.floor(x / s2) + ":" + Math.floor(z / s2);
     let list = tiles.get(key2);
     if (!list) tiles.set(key2, list = []);
     list.push(index[i], index[i + 1], index[i + 2]);
   }
   if (tiles.size < 2) return;
-  const box = new Box3(), v2 = new Vector3(), parent = mesh3.parent;
+  const box2 = new Box3(), v2 = new Vector3(), parent = mesh3.parent;
   for (const list of tiles.values()) {
     const t = new BufferGeometry();
     for (const key2 in g.attributes) t.setAttribute(key2, g.attributes[key2]);
     t.setIndex(new BufferAttribute(new index.constructor(list), 1));
-    box.makeEmpty();
-    for (const i of list) box.expandByPoint(v2.fromArray(p2, i * 3));
-    t.boundingSphere = box.getBoundingSphere(new Sphere());
+    box2.makeEmpty();
+    for (const i of list) box2.expandByPoint(v2.fromArray(p3, i * 3));
+    t.boundingSphere = box2.getBoundingSphere(new Sphere());
     t.boundingSphere.radius += 0.16;
-    t.boundingBox = box.clone().expandByScalar(0.16);
+    t.boundingBox = box2.clone().expandByScalar(0.16);
     const part3 = new Mesh(t, mesh3.material);
     part3.name = mesh3.name;
     part3.castShadow = mesh3.castShadow;
@@ -84355,8 +84355,8 @@ function prng(seed2) {
 }
 function quills() {
   const pos = [], tint = [], idx = [];
-  const push = (p2, c2) => {
-    pos.push(...p2.toArray());
+  const push = (p3, c2) => {
+    pos.push(...p3.toArray());
     tint.push(c2.r, c2.g, c2.b);
   };
   function sheet(m, n, fn) {
@@ -84367,31 +84367,31 @@ function quills() {
       if (i * j) idx.push(k - m - 2, k - m - 1, k, k - m - 2, k, k - 1);
     }
   }
-  function egg(p2, rx, ry, rz, col, turn3 = 0, n = 14) {
+  function egg(p3, rx, ry, rz, col, turn4 = 0, n = 14) {
     sheet(n, Math.ceil(n * 0.65), (u, v2) => {
       const a = TAU * u, b = PI3 * (v2 - 0.5), x = sin3(a) * cos2(b), y = sin3(b), z = cos2(a) * cos2(b);
-      push(V(rx * x, ry * y, rz * z).applyAxisAngle(V(1, 0, 0), turn3).add(p2), typeof col === "number" ? C(col) : col(x, y, z));
+      push(V(rx * x, ry * y, rz * z).applyAxisAngle(V(1, 0, 0), turn4).add(p3), typeof col === "number" ? C(col) : col(x, y, z));
     });
   }
-  function rod(p2, q, w12, w22, c2, n = 7) {
-    const d = q.clone().sub(p2).normalize(), x = V().crossVectors(d, abs2(d.z) < 0.94 ? V(0, 0, 1) : V(0, 1, 0)).normalize(), y = V().crossVectors(d, x);
+  function rod(p3, q, w12, w22, c2, n = 7) {
+    const d = q.clone().sub(p3).normalize(), x = V().crossVectors(d, abs2(d.z) < 0.94 ? V(0, 0, 1) : V(0, 1, 0)).normalize(), y = V().crossVectors(d, x);
     sheet(n, 1, (u, t) => {
       const w = t ? w22 : w12;
-      push(p2.clone().lerp(q, t).addScaledVector(x, w * cos2(u * TAU)).addScaledVector(y, w * sin3(u * TAU)), C(c2).multiplyScalar(0.86 + 0.14 * cos2(13 * u)));
+      push(p3.clone().lerp(q, t).addScaledVector(x, w * cos2(u * TAU)).addScaledVector(y, w * sin3(u * TAU)), C(c2).multiplyScalar(0.86 + 0.14 * cos2(13 * u)));
     });
   }
-  function vane2(p2, q, side2, width, c2, mark, curl = 0.14) {
-    const axis2 = q.clone().sub(p2), normal2 = V().crossVectors(axis2, side2).normalize();
+  function vane2(p3, q, side2, width, c2, mark, curl = 0.14) {
+    const axis2 = q.clone().sub(p3), normal2 = V().crossVectors(axis2, side2).normalize();
     sheet(4, 8, (u, t) => {
       const v2 = 2 * u - 1, r = width * pow6(max2(4e-5, sin3(PI3 * pow6(t, 1.22))), 0.48);
       const col = C(mark && t > 0.58 && t < 0.87 ? mark : c2);
-      push(p2.clone().addScaledVector(axis2, t).addScaledVector(side2, r * v2).addScaledVector(normal2, r * (curl - 0.16 * v2 * v2)), col.multiplyScalar((0.81 + 0.22 * t) * (v2 === 0 ? 1.19 : v2 < 0 ? 0.84 : 0.99)));
+      push(p3.clone().addScaledVector(axis2, t).addScaledVector(side2, r * v2).addScaledVector(normal2, r * (curl - 0.16 * v2 * v2)), col.multiplyScalar((0.81 + 0.22 * t) * (v2 === 0 ? 1.19 : v2 < 0 ? 0.84 : 0.99)));
     });
   }
-  function hair(p2, q, s2, w, c2, tip) {
+  function hair(p3, q, s2, w, c2, tip) {
     const k = pos.length / 3;
-    push(p2.clone().addScaledVector(s2, w), C(c2));
-    push(p2.clone().addScaledVector(s2, -w), C(c2));
+    push(p3.clone().addScaledVector(s2, w), C(c2));
+    push(p3.clone().addScaledVector(s2, -w), C(c2));
     push(q, C(tip));
     idx.push(k, k + 1, k + 2);
   }
@@ -84421,8 +84421,41 @@ function mossyBark(name, roughness2) {
 function soilAt(scene, x, z, defaultY) {
   const floor12 = scene.getObjectByName("Turf and mill path");
   if (!floor12) return defaultY;
-  const cast = new Raycaster(V(x, 8, z), V(0, -1, 0));
-  return cast.intersectObject(floor12, false)[0]?.point.y ?? defaultY;
+  return heightOn(floor12, x, z) ?? defaultY;
+}
+function heightOn(floor12, x, z) {
+  const g = floor12.geometry;
+  let plot = plots.get(g);
+  if (!plot) {
+    floor12.updateWorldMatrix(true, false);
+    const a = V(), n = g.attributes.position.count, P2 = new Float32Array(n * 3), I = g.index.array, cells2 = /* @__PURE__ */ new Map(), wide2 = [];
+    for (let i = 0; i < n; i++) a.fromBufferAttribute(g.attributes.position, i).applyMatrix4(floor12.matrixWorld).toArray(P2, i * 3);
+    for (let i = 0; i < I.length; i += 3) {
+      const [p3, q, r] = [I[i] * 3, I[i + 1] * 3, I[i + 2] * 3];
+      const x0 = Math.floor(Math.min(P2[p3], P2[q], P2[r]) * 2), x1 = Math.floor(Math.max(P2[p3], P2[q], P2[r]) * 2), z0 = Math.floor(Math.min(P2[p3 + 2], P2[q + 2], P2[r + 2]) * 2), z1 = Math.floor(Math.max(P2[p3 + 2], P2[q + 2], P2[r + 2]) * 2);
+      if ((x1 - x0 + 1) * (z1 - z0 + 1) > 60) {
+        wide2.push(p3, q, r);
+        continue;
+      }
+      for (let u = x0; u <= x1; u++) for (let v2 = z0; v2 <= z1; v2++) {
+        const k = u * 4096 + v2;
+        let c2 = cells2.get(k);
+        if (!c2) cells2.set(k, c2 = []);
+        c2.push(p3, q, r);
+      }
+    }
+    plots.set(g, plot = { P: P2, cells: cells2, wide: wide2 });
+  }
+  const { P, cells, wide } = plot;
+  let best;
+  for (const c2 of [cells.get(Math.floor(x * 2) * 4096 + Math.floor(z * 2)) || [], wide]) for (let i = 0; i < c2.length; i += 3) {
+    const p3 = c2[i], q = c2[i + 1], r = c2[i + 2], x0 = P[p3] - x, z0 = P[p3 + 2] - z, x1 = P[q] - x, z1 = P[q + 2] - z, x2 = P[r] - x, z2 = P[r + 2] - z;
+    const u = x1 * z2 - x2 * z1, v2 = x2 * z0 - x0 * z2, w = x0 * z1 - x1 * z0, d = u + v2 + w;
+    if (!d || (u < 0 || v2 < 0 || w < 0) && (u > 0 || v2 > 0 || w > 0)) continue;
+    const y = (u * P[p3 + 1] + v2 * P[q + 1] + w * P[r + 1]) / d;
+    if (y < 8 && (best === void 0 || y > best)) best = y;
+  }
+  return best;
 }
 function spineAt(t, h) {
   return V(0.073 * sin3(7 * t), h * t, -0.074 * sin3(5 * t));
@@ -84455,18 +84488,18 @@ function birdTrees(scene, size) {
     });
     const count = fine ? 2310 : 955;
     for (let i = 0; i < count; i++) {
-      const a = TAU * r(), v2 = r() * 0.9, p2 = at2(a, v2), q = at2(a + 0.08 * (r() - 0.5), v2 + 14e-4 + 0.024 * r());
+      const a = TAU * r(), v2 = r() * 0.9, p3 = at2(a, v2), q = at2(a + 0.08 * (r() - 0.5), v2 + 14e-4 + 0.024 * r());
       const dir = V(cos2(a), 0, -sin3(a)), w = 16e-4 + 48e-4 * r(), tint = tone[i % 6];
-      p2.addScaledVector(V(sin3(a), 0, cos2(a)), 16e-4);
-      bark3.hair(p2, q, dir, w, tint, i % 6 ? 9666930 : 8881757);
-      if (i % 3 === 0) bark3.hair(p2.clone().addScaledVector(dir, -w), q, dir, 17e-4, 3024671, 5326391);
+      p3.addScaledVector(V(sin3(a), 0, cos2(a)), 16e-4);
+      bark3.hair(p3, q, dir, w, tint, i % 6 ? 9666930 : 8881757);
+      if (i % 3 === 0) bark3.hair(p3.clone().addScaledVector(dir, -w), q, dir, 17e-4, 3024671, 5326391);
     }
     for (let i = 0; i < (fine ? 460 : 144); i++) {
-      const a = TAU * r(), v2 = 0.05 + 0.69 * r(), p2 = at2(a, v2);
+      const a = TAU * r(), v2 = 0.05 + 0.69 * r(), p3 = at2(a, v2);
       const dir = V(cos2(a), 0, -sin3(a)), radial = V(sin3(a), 0, cos2(a));
-      p2.addScaledVector(radial, 23e-4);
+      p3.addScaledVector(radial, 23e-4);
       const l = 8e-3 + 0.027 * r();
-      bark3.hair(p2, p2.clone().addScaledVector(dir, l), V(0, 1, 0), 18e-4, 11641733, 8155233);
+      bark3.hair(p3, p3.clone().addScaledVector(dir, l), V(0, 1, 0), 18e-4, 11641733, 8155233);
       if (i % 8 === 0) for (let j = 0; j < 11; j++) {
         const point = at2(a + 0.27 * (r() - 0.5), v2 + 0.012 * (r() - 0.5));
         bark3.egg(point, 4e-3 + 7e-3 * r(), 3e-3 + 5e-3 * r(), 7e-3, j % 3 ? 8815976 : 10855560, 0, 5);
@@ -84478,11 +84511,11 @@ function birdTrees(scene, size) {
       const elbow = grip.clone().add(V(0.51, -0.048, -0.08)), tip = grip.clone().add(V(-0.42, 0.038, 0.057));
       const line2 = new CatmullRomCurve3([spine(0.46), elbow, grip, tip]);
       const limb = (u, a) => {
-        const p2 = line2.getPoint(u), d = line2.getTangent(u), up5 = V(0, 1, 0);
+        const p3 = line2.getPoint(u), d = line2.getTangent(u), up5 = V(0, 1, 0);
         const side2 = V().crossVectors(d, up5).normalize();
         up5.crossVectors(side2, d);
         const w = (0.023 + 0.092 * pow6(1 - u, 1.23)) * (1 + 0.06 * sin3(11 * a + 3.6 * u));
-        return p2.addScaledVector(up5, w * cos2(a)).addScaledVector(side2, w * sin3(a));
+        return p3.addScaledVector(up5, w * cos2(a)).addScaledVector(side2, w * sin3(a));
       };
       bark3.sheet(fine ? 31 : 19, 50, (u, t) => {
         const a = u * TAU;
@@ -84497,19 +84530,19 @@ function birdTrees(scene, size) {
       }
     } else {
       for (let j = 0; j < 14; j++) {
-        const a = -1.52 + 0.24 * r(), p2 = at2(a, 0.381 + 0.059 * r());
+        const a = -1.52 + 0.24 * r(), p3 = at2(a, 0.381 + 0.059 * r());
         const d = 2e-3 + 4e-3 * r();
-        bark3.egg(p2, d, 0.86 * d, d, 3746592, 0, 7);
+        bark3.egg(p3, d, 0.86 * d, d, 3746592, 0, 7);
       }
     }
     for (let k = 0; k < 19; k++) {
       const u = 0.5 + 0.023 * k, a = k * 2.39996, span5 = (1 - u) * 3.23 + 0.28;
-      const p2 = spine(u), end2 = p2.clone().add(V(sin3(a) * span5, 0.52 + 1.12 * r(), cos2(a) * span5));
+      const p3 = spine(u), end2 = p3.clone().add(V(sin3(a) * span5, 0.52 + 1.12 * r(), cos2(a) * span5));
       if (near && end2.x < -0.31 && end2.y < 4.68) end2.y = 4.98;
       if (!near && end2.z > 0.36 && end2.y < 3.63) end2.y += 0.72;
-      const mid = p2.clone().lerp(end2, 0.56);
+      const mid = p3.clone().lerp(end2, 0.56);
       mid.y -= 0.21;
-      bark3.rod(p2, mid, 0.066, 0.037, 5849906);
+      bark3.rod(p3, mid, 0.066, 0.037, 5849906);
       bark3.rod(mid, end2, 0.038, 8e-3, 7035202);
       for (let j = 0; j < 9; j++) {
         const f = end2.clone().add(V(r() - 0.5, r() * 0.82 - 0.37, r() - 0.5));
@@ -84577,16 +84610,16 @@ function createWoodpecker(scene, size) {
   f.rod(V(0, -2e-3, -0.029), V(0, -6e-3, -0.076), 0.011, 75e-5, 4343378, 13);
   f.rod(V(0, -8e-3, -0.029), V(0, -7e-3, -0.076), 7e-3, 42e-5, 2105640, 12);
   for (const s2 of [-1, 1]) {
-    const p2 = V(0.0327 * s2, 0, -0.011);
-    iris.egg(p2, 42e-4, 58e-4, 58e-4, 4726805, 0, 17);
-    iris.egg(p2.clone().add(V(21e-4 * s2, 0, 0)), 34e-4, 45e-4, 45e-4, 526090, 0, 18);
-    iris.egg(p2.clone().add(V(55e-4 * s2, 15e-4, -1e-3)), 6e-4, 1e-3, 1e-3, 16777215, 0, 8);
+    const p3 = V(0.0327 * s2, 0, -0.011);
+    iris.egg(p3, 42e-4, 58e-4, 58e-4, 4726805, 0, 17);
+    iris.egg(p3.clone().add(V(21e-4 * s2, 0, 0)), 34e-4, 45e-4, 45e-4, 526090, 0, 18);
+    iris.egg(p3.clone().add(V(55e-4 * s2, 15e-4, -1e-3)), 6e-4, 1e-3, 1e-3, 16777215, 0, 8);
     targets.push(group(head, "Eye", s2 * 0.038, 4e-3, -0.011));
   }
   for (let i = 0; i < 2800; i++) {
     const a = r() * TAU, y = r() * 2 - 1, h = sqrt2(1 - y * y), x = sin3(a) * h, z = cos2(a) * h;
-    const p2 = V(0.039 * x, 0.081 * y, 0.042 * z).applyAxisAngle(V(1, 0, 0), -0.22);
-    fluff.hair(p2, p2.clone().add(V(3e-3 * x, -8e-3, 3e-3 * z)), V(cos2(a), 0, -sin3(a)), 32e-5, z < -0.12 ? 12563355 : black3, z < -0.12 ? white4 : 4542817);
+    const p3 = V(0.039 * x, 0.081 * y, 0.042 * z).applyAxisAngle(V(1, 0, 0), -0.22);
+    fluff.hair(p3, p3.clone().add(V(3e-3 * x, -8e-3, 3e-3 * z)), V(cos2(a), 0, -sin3(a)), 32e-5, z < -0.12 ? 12563355 : black3, z < -0.12 ? white4 : 4542817);
   }
   const barbs = plumed({ roughness: 0.82 }, 21, 0.7), soft = (m, l) => {
     m.material = barbs;
@@ -84632,9 +84665,9 @@ function createWoodpecker(scene, size) {
     return { y, a, raise, nod };
   }
   const pulse4 = (t, s2, e, w) => smooth18(t, s2, s2 + w) * (1 - smooth18(t, e - w, e));
-  const anchor = (p2, a, t, h) => {
+  const anchor = (p3, a, t, h) => {
     const at2 = barkAt(t, a);
-    return p2.copy(at2).addScaledVector(V(sin3(a), 0, cos2(a)), h).sub(root2.position).applyAxisAngle(along2, -root2.rotation.y);
+    return p3.copy(at2).addScaledVector(V(sin3(a), 0, cos2(a)), h).sub(root2.position).applyAxisAngle(along2, -root2.rotation.y);
   };
   const tip = group(head, "Bill tip", 0, -6e-3, -0.076);
   function update(seconds, fine = true) {
@@ -84678,7 +84711,7 @@ function createWoodpecker(scene, size) {
   update(0);
   return { root: root2, eye: targets[0], otherEye: targets[1], update };
 }
-var PI3, cos2, sin3, sqrt2, pow6, max2, min2, abs2, TAU, V, C, owlSeat, alderBase;
+var PI3, cos2, sin3, sqrt2, pow6, max2, min2, abs2, TAU, V, C, owlSeat, plots, alderBase;
 var init_bank_birds = __esm({
   "bundle/lab/bank-birds.js"() {
     init_three_webgpu();
@@ -84690,9 +84723,10 @@ var init_bank_birds = __esm({
     init_foliage();
     ({ PI: PI3, cos: cos2, sin: sin3, sqrt: sqrt2, pow: pow6, max: max2, min: min2, abs: abs2 } = Math);
     TAU = 2 * PI3;
-    V = (...p2) => new Vector3(...p2);
+    V = (...p3) => new Vector3(...p3);
     C = (n) => new Color(n);
     owlSeat = [8.28, 3.32, -1.52];
+    plots = /* @__PURE__ */ new WeakMap();
     alderBase = V(10.81, 0.68, -31.41);
   }
 });
@@ -84719,10 +84753,10 @@ function plumage(parent, fine) {
       if (j && i) ids.push(a - u - 2, a - u - 1, a, a - u - 2, a, a - 1);
     }
   }
-  function egg(x, y, z, w, h, l, c2, turn3 = 0, n = fine ? 14 : 10) {
+  function egg(x, y, z, w, h, l, c2, turn4 = 0, n = fine ? 14 : 10) {
     sheet(n, Math.max(4, n >> 1), (a, t) => {
       const lat = (t - 0.5) * PI4, dx = w * cos3(lat) * sin4(tau2 * a), dy = h * sin4(lat);
-      point(x + dx * cos3(turn3) - dy * sin4(turn3), y + dy * cos3(turn3) + dx * sin4(turn3), z + l * cos3(lat) * cos3(tau2 * a), c2, 0.84 + 0.16 * t);
+      point(x + dx * cos3(turn4) - dy * sin4(turn4), y + dy * cos3(turn4) + dx * sin4(turn4), z + l * cos3(lat) * cos3(tau2 * a), c2, 0.84 + 0.16 * t);
     });
   }
   function plume(x, y, z, dx, dy, dz, width, shade2, seed2, bars = false) {
@@ -84758,10 +84792,10 @@ function createBarnOwl(scene, size = 1024) {
   const downs = [];
   const smoothstep01 = (t) => (t = Math.max(0, Math.min(1, t)), t * t * (3 - 2 * t));
   function form(parent, name, rows, cols, at2, material, fuzz2) {
-    const p3 = [], t = [], q2 = [];
+    const p4 = [], t = [], q2 = [];
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
       const a = j / cols * tau2;
-      p3.push(...at2(i / rows, a));
+      p4.push(...at2(i / rows, a));
       t.push(j / cols, i / rows);
       if (i && j) {
         const k = i * (cols + 1) + j;
@@ -84769,13 +84803,13 @@ function createBarnOwl(scene, size = 1024) {
       }
     }
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p4, 3));
     g.setAttribute("uv", new Float32BufferAttribute(t, 2));
     let vol = 0;
     const mid = [0, 0, 0];
-    for (let i = 0; i < p3.length; i++) mid[i % 3] += p3[i] * 3 / p3.length;
+    for (let i = 0; i < p4.length; i++) mid[i % 3] += p4[i] * 3 / p4.length;
     for (let i = 0; i < q2.length; i += 3) {
-      const [a, b, c2] = [q2[i] * 3, q2[i + 1] * 3, q2[i + 2] * 3], x = (k, o) => p3[k + o] - mid[o];
+      const [a, b, c2] = [q2[i] * 3, q2[i + 1] * 3, q2[i + 2] * 3], x = (k, o) => p4[k + o] - mid[o];
       vol += x(a, 0) * (x(b, 1) * x(c2, 2) - x(b, 2) * x(c2, 1)) - x(a, 1) * (x(b, 0) * x(c2, 2) - x(b, 2) * x(c2, 0)) + x(a, 2) * (x(b, 0) * x(c2, 1) - x(b, 1) * x(c2, 0));
     }
     if (vol < 0) q2.reverse();
@@ -84799,7 +84833,7 @@ function createBarnOwl(scene, size = 1024) {
     const depth3 = uniform(6), h = varying(float(instanceIndex).add(1).div(depth3));
     const lean = vec3(0, 0.05, -1), along2 = lean.sub(normalLocal.mul(lean.dot(normalLocal)));
     mat.positionNode = positionLocal.add(normalLocal.mul(h.mul(length2 * 0.55))).add(along2.mul(h.mul(h).mul(length2 * 1.5)));
-    const p3 = positionLocal, s2 = texture(strandMap(), varying(vec2(p3.x.add(p3.y), p3.z.mul(0.55).add(p3.y.mul(0.3))).mul(9)));
+    const p4 = positionLocal, s2 = texture(strandMap(), varying(vec2(p4.x.add(p4.y), p4.z.mul(0.55).add(p4.y.mul(0.3))).mul(9)));
     mat.opacityNode = smoothstep2(-0.02, 0.02, s2.r.mul(s2.b.mul(0.9).add(0.5)).sub(h));
     mat.colorNode = material.colorNode.mul(mix(float(0.86), float(1.1), h));
     const m = new Mesh(mesh3.geometry, mat);
@@ -84812,7 +84846,7 @@ function createBarnOwl(scene, size = 1024) {
     m.userData.depth = depth3;
     downs.push(m);
   }
-  const p2 = positionLocal, n = varying(normalLocal), q = varying(p2);
+  const p3 = positionLocal, n = varying(normalLocal), q = varying(p3);
   const wrap = vec2(q.x.div(0.115), q.z.div(0.115)), flank = vec2(q.y.div(0.115).add(0.3), q.z.div(0.115));
   const plume2 = (map, k = 1) => mix(texture(map, wrap.mul(k)).rgb, texture(map, flank.mul(k)).rgb, smoothstep2(0.55, 0.85, n.normalize().x.abs()));
   const mantle2 = smoothstep2(-0.012, 0.016, q.y.add(texture(back, wrap.mul(0.7)).g.sub(0.5).mul(0.02)));
@@ -84871,7 +84905,7 @@ function createBarnOwl(scene, size = 1024) {
   };
   const faceMap = wrapPhoto("owlface");
   const faceMat = new MeshStandardNodeMaterial({ side: DoubleSide, roughness: 0.92 });
-  const planar = varying(vec2(p2.x.div(HW * 2).add(0.5), p2.y.div(HH * 2).add(0.5)));
+  const planar = varying(vec2(p3.x.div(HW * 2).add(0.5), p3.y.div(HH * 2).add(0.5)));
   faceMat.colorNode = texture(faceMap, planar).rgb.mul(1.02);
   const edge = 0.955;
   form(head, "Heart-shaped facial disc", fine ? 44 : 26, fine ? 96 : 48, (t, a) => {
@@ -84944,9 +84978,9 @@ function createBarnOwl(scene, size = 1024) {
     const base2 = V2(0.027 * s2, -0.073, -0.063), joint = V2(0.027 * s2, -0.073, -0.118);
     feet.rod(base2, joint, 62e-4, 42e-4, 14272686);
     for (let i = -1; i <= 1; i++) {
-      const p3 = joint.clone().add(V2(0.012 * i, -0.017, -1e-3));
-      feet.rod(joint, p3, 36e-4, 27e-4, 11836550);
-      feet.rod(p3, p3.clone().add(V2(2e-3, 2e-3, -0.013)), 24e-4, 3e-4, 2761248);
+      const p4 = joint.clone().add(V2(0.012 * i, -0.017, -1e-3));
+      feet.rod(joint, p4, 36e-4, 27e-4, 11836550);
+      feet.rod(p4, p4.clone().add(V2(2e-3, 2e-3, -0.013)), 24e-4, 3e-4, 2761248);
     }
     form(legs, "Thigh", 10, 20, (t, b) => [0.027 * s2 + 2e-3 * s2 * (1 - t) + sin4(b) * (0.021 * (1 - t) + 65e-4), -0.018 - 0.055 * t + cos3(b) * (0.016 * (1 - t) + 4e-3) * 0.6, -0.052 - 0.014 * t + cos3(b) * (0.02 * (1 - t) + 65e-4)], coat3, 7e-3);
     const w = feathers();
@@ -84997,7 +85031,7 @@ function createBarnOwl(scene, size = 1024) {
       v2.setComponent(i - 1, j === 1 || j === knots.length - 1 ? b[i] : val);
     }
   }
-  const d = V2(), e = V2(), f = V2(), turn3 = V2();
+  const d = V2(), e = V2(), f = V2(), turn4 = V2();
   function update(seconds, look = 1, ultra = true) {
     const t = seconds % 36;
     root2.visible = look === 1;
@@ -85022,7 +85056,7 @@ function createBarnOwl(scene, size = 1024) {
     const facing = segment(3.84, 4.64, t) - segment(29.58, 30.48, t);
     const spin = atan2(d.x, d.z), home = -0.99 + 0.041 * sin4(t * tau2 / 9);
     const yaw2 = home + atan2(sin4(spin - home), cos3(spin - home)) * facing;
-    const bank2 = MathUtils.clamp(-turn3.crossVectors(d, f).y * 1.67, -0.52, 0.52) * flying * facing;
+    const bank2 = MathUtils.clamp(-turn4.crossVectors(d, f).y * 1.67, -0.52, 0.52) * flying * facing;
     const pitch = (-Math.asin(d.y) * 0.79 - 0.07) * flying - (1 - flying) * 1.18;
     root2.rotation.set(pitch, yaw2, bank2, "YXZ");
     const gaze = atan2(2.05 - root2.position.x, 2.8 - root2.position.z) - yaw2;
@@ -85111,10 +85145,10 @@ function fallenHazel(parent, q = 1) {
     return tip.c.clone().addScaledVector(tip.y, (tip.r + grain(1, t)) * r * cos4(t)).addScaledVector(tip.z, (tip.r + grain(1, t)) * r * sin5(t)).addScaledVector(tip.d, relief2 * r * r - 7e-3 * (1 - r));
   }
   b.sheet(res, rows, (a, u) => {
-    const t = tau3 * a, g = grain(u, t), p2 = surface(u, t, 0, axes[Math.round(u * rows)]);
+    const t = tau3 * a, g = grain(u, t), p3 = surface(u, t, 0, axes[Math.round(u * rows)]);
     const pale2 = 0.43 + 0.13 * sin5(t * 12 + u * 3) + 0.19 * sin5(t * 25 + 12 * u) + 0.11 * cos4(t * 71 - u * 57) + 0.15 * rng();
     const col = C2(3941402).lerp(C2(10057300), pale2).multiplyScalar((0.8 + 0.15 * cos4(t) + 93 * g) * (0.74 + 0.27 * rng()));
-    b.push(u === 1 ? end2(t) : p2, col);
+    b.push(u === 1 ? end2(t) : p3, col);
   });
   b.sheet(res, 22, (a, r) => {
     const t = a * tau3, ring = sin5(67 * r + 2.1 * sin5(t * 4) * r);
@@ -85134,8 +85168,8 @@ function fallenHazel(parent, q = 1) {
     b.sheet(4, 17, (a, t) => {
       const v2 = t * 2.04 - 1.36, edge = pow8(abs3(2 * a - 1), 2);
       const h = (0.107 + 4e-3 * sin5(j * 1.6) + 9e-3 * cos4(3 * t + 5 * j)) * (1 - 0.14 * edge);
-      const p2 = V3(x + 0.015 * a + 9e-3 * sin5(v2 * 2 + j * 0.3), 0.91 + h * cos4(v2), -1.096 + 0.084 * sin5(v2));
-      b.push(p2, C2(6440499).lerp(C2(12423523), 0.18 + 0.14 * sin5(a * PI5) + 0.17 * rng()).multiplyScalar(1 - 0.44 * edge));
+      const p3 = V3(x + 0.015 * a + 9e-3 * sin5(v2 * 2 + j * 0.3), 0.91 + h * cos4(v2), -1.096 + 0.084 * sin5(v2));
+      b.push(p3, C2(6440499).lerp(C2(12423523), 0.18 + 0.14 * sin5(a * PI5) + 0.17 * rng()).multiplyScalar(1 - 0.44 * edge));
     });
   }
   for (const [u, t, dx, dy, dz] of [[0.257, 0.92, -0.054, 0.058, 0.093], [0.38, -1.1, -0.027, 0.105, -0.07], [0.882, 1.15, 0.046, 0.024, 0.061]]) {
@@ -85151,13 +85185,13 @@ function fallenHazel(parent, q = 1) {
   return root2;
 }
 function rot(mesh3) {
-  const p2 = mesh3.geometry.attributes.position, out = new Float32Array(p2.count * 4), n = 400, x = [], f = [], v2 = V3();
+  const p3 = mesh3.geometry.attributes.position, out = new Float32Array(p3.count * 4), n = 400, x = [], f = [], v2 = V3();
   for (let i = 0; i <= n; i++) {
     f.push(frame(i / n));
     x.push(f[i].c.x);
   }
-  for (let i = 0; i < p2.count; i++) {
-    v2.fromBufferAttribute(p2, i);
+  for (let i = 0; i < p3.count; i++) {
+    v2.fromBufferAttribute(p3, i);
     let k2 = 0;
     while (k2 < n - 1 && x[k2 + 1] < v2.x) k2++;
     const a = f[k2], d = v2.clone().sub(a.c), y = d.dot(a.y), z = d.dot(a.z), r = Math.hypot(y, z) || 1;
@@ -85179,11 +85213,11 @@ function cushions(root2, q) {
   const tint = [C2(5202976), C2(9413178), C2(3359770)];
   let i = 0;
   for (const [u0, u1, t02, t1] of [[0.1, 0.225, -0.75, 0.42], [0.455, 0.565, 1.42, 2.05], [0.735, 0.875, -0.95, 0.18], [0.285, 0.4, 1.62, 2.3], [0.6, 0.7, -1.3, -0.45], [0.93, 0.985, 0.2, 1], [0.02, 0.1, 0.5, 1.3]]) {
-    const N2 = q > 0.7 ? 46 : 26, p2 = [], c2 = [], t = [], idx = [], ph = i++ * 2.1;
+    const N2 = q > 0.7 ? 46 : 26, p3 = [], c2 = [], t = [], idx = [], ph = i++ * 2.1;
     for (let a = 0; a <= N2; a++) for (let b = 0; b <= N2; b++) {
       const x = a / N2 * 2 - 1, y = b / N2 * 2 - 1, d = Math.hypot(x, y) * (1 + 0.16 * sin5(Math.atan2(y, x) * 3 + ph) + 0.1 * sin5(Math.atan2(y, x) * 7 + ph * 2));
       const lump = 0.5 + 0.5 * sin5(x * 9 + ph) * cos4(y * 8 + ph), h = (1 - d * d) * 62e-4 * (0.65 + 0.5 * lump) - 12e-4, v2 = surface(mix2(u0, u1, a / N2), mix2(t02, t1, b / N2), max3(-4e-3, h));
-      p2.push(v2.x, v2.y, v2.z);
+      p3.push(v2.x, v2.y, v2.z);
       t.push(a / N2, b / N2);
       const k = tint[0].clone().lerp(tint[1], 0.55 * lump + 0.2 * (1 - d)).lerp(tint[2], max3(0, d - 0.6));
       c2.push(k.r, k.g, k.b);
@@ -85193,7 +85227,7 @@ function cushions(root2, q) {
       }
     }
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("uv", new Float32BufferAttribute(t, 2));
     g.setAttribute("color", new Float32BufferAttribute(c2, 3));
     g.setIndex(idx);
@@ -85265,7 +85299,7 @@ var init_fallen_hazel = __esm({
     init_pelt();
     ({ sin: sin5, cos: cos4, PI: PI5, abs: abs3, floor: floor2, max: max3, min: min3, sqrt: sqrt3, pow: pow8 } = Math);
     tau3 = 2 * PI5;
-    V3 = (...p2) => new Vector3(...p2);
+    V3 = (...p3) => new Vector3(...p3);
     C2 = (x) => new Color(x);
     mix2 = (a, b, t) => a + (b - a) * t;
     centre = new CatmullRomCurve3([
@@ -85287,9 +85321,9 @@ var init_fallen_hazel = __esm({
 // bundle/lab/micro.js
 function micro(name, roughness2, metalness2 = 0) {
   const m = new MeshStandardNodeMaterial({ side: DoubleSide, roughness: roughness2, metalness: metalness2 });
-  const p2 = positionLocal, base2 = vertexColor().rgb;
-  const cells = (mm) => project(strandMap(), p2.div(112 * mm));
-  const grain3 = (mm) => project(photoMap("granite", { size: 512, contrast: 0.8 }), p2.div(mm)).g;
+  const p3 = positionLocal, base2 = vertexColor().rgb;
+  const cells = (mm) => project(strandMap(), p3.div(112 * mm));
+  const grain3 = (mm) => project(photoMap("granite", { size: 512, contrast: 0.8 }), p3.div(mm)).g;
   if (/petals/.test(name)) {
     const c2 = cells(0.045), g = cells(0.013), w = grain3(9);
     m.colorNode = base2.mul(c2.r.mul(0.62).add(0.66)).mul(c2.g.mul(0.26).add(0.86)).mul(w.mul(0.5).add(0.8));
@@ -85339,10 +85373,10 @@ var init_micro = __esm({
 
 // bundle/lab/stag-beetle.js
 function createStagBeetle(parent, size = 8192) {
-  function joint(p2, name, x = 0, y = 0, z = 0) {
+  function joint(p3, name, x = 0, y = 0, z = 0) {
     const g = new Group();
     g.name = name;
-    p2.add(g);
+    p3.add(g);
     g.position.set(x, y, z);
     return g;
   }
@@ -85387,12 +85421,12 @@ function createStagBeetle(parent, size = 8192) {
     const section = curve.computeFrenetFrames(26, false);
     horn2.sheet(13, 26, (a, u) => {
       const i = Math.round(u * 26), r = 0.085 + 2.39 * (1 - u) ** 0.77, phi2 = tau4 * a;
-      const p2 = curve.getPointAt(u).addScaledVector(section.normals[i], cos5(phi2) * r).addScaledVector(section.binormals[i], 0.79 * sin6(phi2) * r);
-      horn2.push(p2, C3(7482654).lerp(C3(2231819), u * 0.88 + 0.07 * cos5(6 * phi2)));
+      const p3 = curve.getPointAt(u).addScaledVector(section.normals[i], cos5(phi2) * r).addScaledVector(section.binormals[i], 0.79 * sin6(phi2) * r);
+      horn2.push(p3, C3(7482654).lerp(C3(2231819), u * 0.88 + 0.07 * cos5(6 * phi2)));
     });
     for (const [t, n] of [[0.18, 2.1], [0.33, 4.52], [0.47, 1.84], [0.56, 1.55], [0.68, 0.98], [0.84, 2.94]]) {
-      const p2 = curve.getPointAt(t);
-      horn2.rod(p2, p2.clone().add(V4(1.18, 0.13 + n * 0.24, -s2 * (n + 0.58))), 0.63 + n * 0.159, 0.07, brown2, 10);
+      const p3 = curve.getPointAt(t);
+      horn2.rod(p3, p3.clone().add(V4(1.18, 0.13 + n * 0.24, -s2 * (n + 0.58))), 0.63 + n * 0.159, 0.07, brown2, 10);
     }
     horn2.rod(curve.getPointAt(0.86), V4(19.3, 4.37, -0.61 * s2), 0.63, 6e-3, 3479316);
     horn2.finish(jaw, "Forked chestnut antler", 0.31);
@@ -85400,9 +85434,9 @@ function createStagBeetle(parent, size = 8192) {
     feelers.push({ s: s2, antenna });
     club.rod(V4(), V4(3.26, 1, s2 * 5.7), 0.43, 0.34, black3);
     for (let j = 0; j < 8; j++) {
-      const p2 = V4(3.26 + 0.84 * j, 1 + 0.15 * j, s2 * (5.7 + 0.13 * j)), q2 = p2.clone().add(V4(0.84, 0.15, 0.13 * s2));
-      club.rod(p2, q2, 0.24, 0.33, black3);
-      if (j >= 4) club.rod(p2, q2.clone().add(V4(0.36, 0.45, s2 * (2.21 - 0.17 * (j - 4)))), 0.39, 0.23, black3);
+      const p3 = V4(3.26 + 0.84 * j, 1 + 0.15 * j, s2 * (5.7 + 0.13 * j)), q2 = p3.clone().add(V4(0.84, 0.15, 0.13 * s2));
+      club.rod(p3, q2, 0.24, 0.33, black3);
+      if (j >= 4) club.rod(p3, q2.clone().add(V4(0.36, 0.45, s2 * (2.21 - 0.17 * (j - 4)))), 0.39, 0.23, black3);
     }
     club.finish(antenna, "Four-leaved antennal club", 0.37);
     for (let j = 0; j < 3; j++) legs.push({ s: s2, j });
@@ -85427,7 +85461,7 @@ function createStagBeetle(parent, size = 8192) {
     }
     pieces.push({ a, b, start: start2, end: count });
   }
-  function ball(a, r) {
+  function ball2(a, r) {
     limb.egg(V4(), r, r, r, 2562840, 0, 8);
     pieces.push({ a, start: count, end: count += 63 });
   }
@@ -85436,9 +85470,9 @@ function createStagBeetle(parent, size = 8192) {
     const nodes = leg.nodes = Array.from({ length: 11 }, () => V4());
     const [hip, knee, ankle] = nodes;
     piece(hip, knee, 3021334, 1.22, 0.92, 10);
-    ball(knee, 0.95);
+    ball2(knee, 0.95);
     piece(knee, ankle, black3, 0.63, j === 0 ? 0.94 : 0.71, 9, s2);
-    ball(ankle, 0.74);
+    ball2(ankle, 0.74);
     for (let i = 2; i < 8; i++) piece(nodes[i], nodes[i + 1], i % 2 ? 4792857 : 2298902, 0.45 - 0.03 * (i - 2), 0.3, 7);
     for (const i of [9, 10]) piece(nodes[8], nodes[i], black3, 0.22, 0.026, 6);
   }
@@ -85477,14 +85511,14 @@ function createStagBeetle(parent, size = 8192) {
   const ease15 = (x) => (x = max4(0, min4(1, x)), x * x * (3 - 2 * x));
   function pose(beat) {
     const a = beat - 32 * Math.floor(beat / 32), back = a >= 16, h = a % 16, d = back ? -1 : 1;
-    const advance = min4(1, h / 8), turn3 = ease15((h - 8) / 8);
+    const advance = min4(1, h / 8), turn4 = ease15((h - 8) / 8);
     const u = 0.375 + 0.046 * d * (advance * 2 - 1), lat = 0.236 + 0.048 * d * sin6(PI6 * advance) ** 2;
     const mid = surface(u, lat), ax = surface(u + 0.018, lat).sub(surface(u - 0.018, lat)).normalize();
     const cross3 = surface(u, lat + 0.247).sub(surface(u, lat - 0.247)).normalize();
     const ny = V4().crossVectors(cross3, ax).normalize();
     cross3.crossVectors(ax, ny);
     const rot2 = new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(ax, ny, cross3));
-    rot2.multiply(new Quaternion().setFromAxisAngle(up5, -PI6 * ((back ? 1 : 0) + turn3) - 0.09 * d * sin6(advance * tau4)));
+    rot2.multiply(new Quaternion().setFromAxisAngle(up5, -PI6 * ((back ? 1 : 0) + turn4) - 0.09 * d * sin6(advance * tau4)));
     return { mid, rot: rot2, ny };
   }
   function gait(t) {
@@ -85517,10 +85551,10 @@ function createStagBeetle(parent, size = 8192) {
     const offset2 = (j + (s2 > 0 ? 1 : 0)) % 2 * 0.5 + 0.027 * j;
     const n = Math.floor(beat + offset2), f = beat + offset2 - n;
     const slide = ease15((f - 0.595) / 0.405), lift = sin6(PI6 * slide);
-    const p2 = foothold(leg, n - offset2 + 0.298), next = foothold(leg, n - offset2 + 1.298);
+    const p3 = foothold(leg, n - offset2 + 0.298), next = foothold(leg, n - offset2 + 1.298);
     const [hip, knee, ankle] = nodes;
-    base2.lerpVectors(p2.at, next.at, slide);
-    toward.lerpVectors(p2.angle, next.angle, slide).normalize();
+    base2.lerpVectors(p3.at, next.at, slide);
+    toward.lerpVectors(p3.angle, next.angle, slide).normalize();
     side2.crossVectors(toward, up5);
     base2.addScaledVector(toward, 11e-4 * lift);
     const rise2 = 338e-5 * lift;
@@ -85587,7 +85621,7 @@ var init_stag_beetle = __esm({
     init_bank_birds();
     init_fallen_hazel();
     init_micro();
-    V4 = (...p2) => new Vector3(...p2);
+    V4 = (...p3) => new Vector3(...p3);
     C3 = (x) => new Color(x);
     ({ sin: sin6, cos: cos5, PI: PI6, min: min4, max: max4, sqrt: sqrt4, abs: abs4 } = Math);
     tau4 = 2 * PI6;
@@ -85605,12 +85639,12 @@ function foxTrail(time2) {
   const { h, visit } = gladeTime(time2);
   const enter = ramp(h, 12.83, 16.18), stalk3 = ramp(h, 21.26, 24.66);
   const rush = visit ? ramp(h, 24.83, 26.54) : 0;
-  const turn3 = ramp(h, 31.47, 33.65), back = ramp(h, 32.86, 39.78), home = ramp(h, 42.2, 45.58);
+  const turn4 = ramp(h, 31.47, 33.65), back = ramp(h, 32.86, 39.78), home = ramp(h, 42.2, 45.58);
   const drift = ramp(h, 25.03, 28.66);
-  const x = -5.96 + 0.52 * enter + 0.56 * stalk3 + (visit ? 1.32 * rush : 0.37 * drift) + 0.119 * sin7(PI7 * turn3) - (visit ? 2.4 : 1.45) * back - 0.12 * sin7(PI7 * home);
-  const z = -30.17 + 0.083 * enter + 0.114 * stalk3 - (visit ? 0.087 * rush : 0.25 * drift) - 0.42 * turn3 + (visit ? 0.31 : 0.473) * back;
+  const x = -5.96 + 0.52 * enter + 0.56 * stalk3 + (visit ? 1.32 * rush : 0.37 * drift) + 0.119 * sin7(PI7 * turn4) - (visit ? 2.4 : 1.45) * back - 0.12 * sin7(PI7 * home);
+  const z = -30.17 + 0.083 * enter + 0.114 * stalk3 - (visit ? 0.087 * rush : 0.25 * drift) - 0.42 * turn4 + (visit ? 0.31 : 0.473) * back;
   const face = -0.2 + 0.69 * enter - 0.568 * ramp(h, 19.46, 21.95) + 0.068 * stalk3 + (visit ? 0.467 * rush : 0.48 * drift);
-  const watchYaw = mix3(face, PI7 - 0.24, turn3);
+  const watchYaw = mix3(face, PI7 - 0.24, turn4);
   return [x, z, mix3(watchYaw, -0.2, home)];
 }
 function birchGrip(y, yaw2, up5) {
@@ -85626,7 +85660,7 @@ function birchSeat(d) {
   return pos;
 }
 function birch(root2, ground2, q) {
-  const b = quills(), base2 = ground2(X, Z), p2 = V5();
+  const b = quills(), base2 = ground2(X, Z), p3 = V5();
   let seed2 = 7891;
   const rnd = () => (seed2 = Math.imul(1664525, seed2) + 1013904223 >>> 0) / 4294967296;
   const skin2 = (a, y, r = 0) => centre2(y).addScaledVector(V5(cos6(a), 0, sin7(a)), radius(y) * (1 + 0.038 * sin7(6 * a + 5 * y) + 0.027 * cos6(12 * a - y)) + r);
@@ -85659,10 +85693,10 @@ function birch(root2, ground2, q) {
       if (end2.y < 3.14 && end2.x < -3.205) end2.x = -3.205;
       b.rod(base3, end2, 5e-3, 1e-3, 4601636, 5);
       for (let k = 0; k < q * 10; k++) {
-        p2.copy(base3).lerp(end2, (k + 0.5) / (q * 10 + 1));
+        p3.copy(base3).lerp(end2, (k + 0.5) / (q * 10 + 1));
         const dir = k % 2 ? -1 : 1, col = C4(k % 3 ? 4284457 : 5796148);
         const off = V5(0.036 * cos6(k), -0.02, 0.035 * sin7(k));
-        b.sheet(2, 3, (u, v2) => b.push(p2.clone().addScaledVector(off, v2).add(V5(0.011 * dir, 4e-3, -0.017 * dir).multiplyScalar((u * 2 - 1) * sin7(v2 * PI7))), col.clone().multiplyScalar(0.81 + 0.24 * u + 0.23 * v2)));
+        b.sheet(2, 3, (u, v2) => b.push(p3.clone().addScaledVector(off, v2).add(V5(0.011 * dir, 4e-3, -0.017 * dir).multiplyScalar((u * 2 - 1) * sin7(v2 * PI7))), col.clone().multiplyScalar(0.81 + 0.24 * u + 0.23 * v2)));
       }
     }
   }
@@ -85760,15 +85794,15 @@ function contactGrid(rows, cols) {
     while (j > 0 && z < lerp2(a[j].z, b[j].z, u)) j--;
     while (j < 2 * h - 1 && z > lerp2(a[j + 1].z, b[j + 1].z, u)) j++;
     const lo = a[j], hi = b[j + 1], diag = lerp2(lo.z, hi.z, u);
-    const p2 = z < diag ? b[j] : a[j + 1], q = z < diag ? hi : lo;
-    return lerp2(lo.y, hi.y, u) + (z - diag) * (p2.y - q.y) / (p2.z - q.z);
+    const p3 = z < diag ? b[j] : a[j + 1], q = z < diag ? hi : lo;
+    return lerp2(lo.y, hi.y, u) + (z - diag) * (p3.y - q.y) / (p3.z - q.z);
   };
 }
 function barked(mesh3, q) {
-  const p2 = mesh3.geometry.attributes.position, out = new Float32Array(p2.count);
-  for (let i = 0; i < p2.count; i++) {
-    const x = p2.getX(i), l2 = x > -7.25 && x < -4.9 ? pineLimb(max6(start, min6(end, x))) : null;
-    out[i] = l2 && hypot2(p2.getY(i) - l2.y, p2.getZ(i) - l2.z) < l2.rad * 1.45 + 0.02 ? ease2((x + 7.16) / 0.16) : 0;
+  const p3 = mesh3.geometry.attributes.position, out = new Float32Array(p3.count);
+  for (let i = 0; i < p3.count; i++) {
+    const x = p3.getX(i), l2 = x > -7.25 && x < -4.9 ? pineLimb(max6(start, min6(end, x))) : null;
+    out[i] = l2 && hypot2(p3.getY(i) - l2.y, p3.getZ(i) - l2.z) < l2.rad * 1.45 + 0.02 ? ease2((x + 7.16) / 0.16) : 0;
   }
   mesh3.geometry.setAttribute("limb", new BufferAttribute(out, 1));
   const map = photoMap("bark", { size: 1024, contrast: 1.05 }), v2 = positionLocal, k = 0.92, on = attribute("limb", "float");
@@ -85814,41 +85848,41 @@ function bough2(root2, mat, batch17, ground2, q) {
   const rows = rich ? 110 : 75, cols = rich ? 40 : 24;
   const height2 = (u) => base2 + 6.43 * (0.48 * u + 0.52 * u ** 2.56);
   b.rings(rows, cols, (u, a) => {
-    const y = height2(u), p2 = skin2(y, a);
-    const n = V6().crossVectors(skin2(y, a + 0.015).sub(p2), skin2(y + 3e-3, a).sub(p2)).normalize();
+    const y = height2(u), p3 = skin2(y, a);
+    const n = V6().crossVectors(skin2(y, a + 0.015).sub(p3), skin2(y + 3e-3, a).sub(p3)).normalize();
     const tint = bark3(y, a).lerp(C5(13333829), 0.6 * ease2((y - 2.14) / 2.98));
     tint.multiplyScalar((0.76 + 0.25 * r()) * (0.66 + 0.34 * ease2((y - 0.25) / 0.75)));
-    return b.point(p2, n, tint, y * 0.97, a / PI8);
+    return b.point(p3, n, tint, y * 0.97, a / PI8);
   });
   for (let k = 0; k < 6; k++) {
     const a = k * 2.399, bend = a + 0.221 * sin8(11 * a);
-    const p2 = axis2(base2 + 0.5), m = offset(p2, 0.26 * cos7(a), -0.135, 0.26 * sin8(a));
+    const p3 = axis2(base2 + 0.5), m = offset(p3, 0.26 * cos7(a), -0.135, 0.26 * sin8(a));
     const end2 = offset(m, 0.31 * cos7(bend), 0, 0.31 * sin8(bend));
     end2.y = ground2(end2.x, end2.z) - 0.048;
     m.y = ground2(m.x, m.z) + 8e-3;
-    b.line([p2, m, m.clone().lerp(end2, 0.49), end2], [0.136, 0.117, 0.061, 8e-3], bark3, 8);
+    b.line([p3, m, m.clone().lerp(end2, 0.49), end2], [0.136, 0.117, 0.061, 8e-3], bark3, 8);
   }
   const steps = rich ? 121 : q > 0.5 ? 90 : 64, around = rich ? 40 : q > 0.5 ? 28 : 24;
   const touch = contactGrid(steps, around);
   const moss2 = (x, a) => ease2(2.3 * (cos7(a) - 0.22)) * ease2(1.7 * (0.31 + 0.37 * sin8(24 * x + 3 * a) + 0.29 * sin8(7 * x - 5 * a) + 0.19 * cos7(52 * x + 9 * a)));
   b.rings(steps, around, (u, a) => {
-    const x = lerp2(start, end, u), p2 = surface2(x, a);
-    const n = V6().crossVectors(surface2(x, a + 0.012).sub(p2), surface2(x + 2e-3, a).sub(p2)).normalize();
+    const x = lerp2(start, end, u), p3 = surface2(x, a);
+    const n = V6().crossVectors(surface2(x, a + 0.012).sub(p3), surface2(x + 2e-3, a).sub(p3)).normalize();
     const c2 = bark3(u, a).multiplyScalar(0.81 + 0.25 * r() + 0.072 * cos7(a));
     c2.lerp(C5(8492625), moss2(x, a) * 0.88);
     if (cos7(a) > 0.81) c2.lerp(C5(12886395), 0.21);
-    return b.point(p2, n, c2, u * 2.45, a / tau6);
+    return b.point(p3, n, c2, u * 2.45, a / tau6);
   });
   const far = new Vector3(0, 0, 1);
   const fine = random(7381);
-  function bottle(p2, e, size) {
-    const tangent = e.clone().sub(p2).normalize();
+  function bottle(p3, e, size) {
+    const tangent = e.clone().sub(p3).normalize();
     const side2 = V6().crossVectors(tangent, abs5(tangent.z) > 0.92 ? V6(1, 0, 0) : far).normalize();
     const axis3 = V6().crossVectors(side2, tangent);
-    leaf.line([p2, e], [52e-4 * size, 14e-4 * size], 7689526, 5);
+    leaf.line([p3, e], [52e-4 * size, 14e-4 * size], 7689526, 5);
     const count = Math.round(62 * q * size + 6), phase = tau6 * fine(), light2 = 0.79 + 0.69 * fine();
     for (let i = 0; i < count; i++) {
-      const a = i * 2.401 + phase + 0.47 * fine(), t = fine(), at2 = p2.clone().lerp(e, t);
+      const a = i * 2.401 + phase + 0.47 * fine(), t = fine(), at2 = p3.clone().lerp(e, t);
       const shape = 0.82 + 0.42 * fine();
       const shaft = (0.013 + 0.051 * t) * shape * size;
       const span5 = (0.048 + 0.017 * fine() - 0.022 * t * t) * size;
@@ -85902,32 +85936,32 @@ function bough2(root2, mat, batch17, ground2, q) {
     leaf.line([stem, top2, top2.clone().lerp(base3, 0.7), base3], [4e-3, 9e-3, 0.012, 1e-3], 5321760, 6);
     for (let i = 0; i < (rich ? 48 : 25); i++) {
       const t = i / (rich ? 48 : 25), a = i * 2.399, w = (0.013 + 0.011 * sin8(PI8 * t)) * (1 - t * t);
-      const p2 = top2.clone().lerp(base3, t), n = side2.clone().multiplyScalar(cos7(a)).addScaledVector(across, sin8(a));
+      const p3 = top2.clone().lerp(base3, t), n = side2.clone().multiplyScalar(cos7(a)).addScaledVector(across, sin8(a));
       const dir = n.clone().multiplyScalar(w).addScaledVector(v2, 0.015);
-      leaf.lock(p2, dir, n.clone().addScaledVector(v2, -0.23).normalize(), 9e-3 * (1 - 0.6 * t), C5(4861985), C5(12882787), 4e-3);
+      leaf.lock(p3, dir, n.clone().addScaledVector(v2, -0.23).normalize(), 9e-3 * (1 - 0.6 * t), C5(4861985), C5(12882787), 4e-3);
     }
   }
   cone(surface2(-6.544, 2.446, -5e-3), 0.079);
   cone(surface2(-5.863, 2.283, -6e-3), 0.062);
   cone(surface2(-5.788, 2.412, -6e-3), 0.074);
-  function fan2(p2, e, k, tilt, lum) {
-    const d = e.clone().sub(p2), wide = V6().crossVectors(d, abs5(d.y) < 0.2 ? V6(0, 1, 0) : far).normalize();
+  function fan2(p3, e, k, tilt, lum) {
+    const d = e.clone().sub(p3), wide = V6().crossVectors(d, abs5(d.y) < 0.2 ? V6(0, 1, 0) : far).normalize();
     wide.applyAxisAngle(d.clone().normalize(), tilt);
     const n = V6().crossVectors(d, wide).normalize();
     if (n.y < 0) n.negate();
     const col = C5(2377272).lerp(C5(5600065), k * 0.46 + 0.28 * r()).multiplyScalar(lum);
     tips2.rings(2, 2, (u, a, i, j) => {
       const edge = j - 1;
-      const p0 = p2.clone().addScaledVector(d, u).addScaledVector(wide, edge * d.length() * 0.62);
+      const p0 = p3.clone().addScaledVector(d, u).addScaledVector(wide, edge * d.length() * 0.62);
       p0.y += 0.048 * (edge === 0 ? 1 : 0) - 0.054 * sin8(PI8 * u);
       return tips2.point(p0, n, col.clone().multiplyScalar(0.56 + 0.72 * u + 0.16 * r()), j * 0.5, u);
     });
   }
-  function limb(p2, d, w, light2) {
-    const m = p2.clone().addScaledVector(d, 0.36), f = p2.clone().addScaledVector(d, 0.71), e = p2.clone().add(d);
+  function limb(p3, d, w, light2) {
+    const m = p3.clone().addScaledVector(d, 0.36), f = p3.clone().addScaledVector(d, 0.71), e = p3.clone().add(d);
     m.y -= 0.097;
     f.y -= 0.115;
-    b.line([p2, m, f, e], [w, w * 0.71, w * 0.39, 5e-3], bark3, w > 0.04 ? 9 : 5);
+    b.line([p3, m, f, e], [w, w * 0.71, w * 0.39, 5e-3], bark3, w > 0.04 ? 9 : 5);
     const side2 = V6(-d.z, 0, d.x).normalize();
     const count = rich ? 8 : 5;
     for (let j = 0; j < count; j++) {
@@ -85970,11 +86004,11 @@ var init_marten_pine = __esm({
     init_detail();
     ({ floor: floor3, max: max6, min: min6, sqrt: sqrt5, abs: abs5, PI: PI8, cos: cos7, sin: sin8, hypot: hypot2 } = Math);
     tau6 = 2 * PI8;
-    V6 = (...p2) => new Vector3(...p2);
+    V6 = (...p3) => new Vector3(...p3);
     C5 = (n) => new Color(n);
     lerp2 = (a, b, t) => a + (b - a) * t;
     ease2 = (t) => (t = max6(0, min6(1, t)), t * t * (3 - 2 * t));
-    offset = (p2, x, y, z) => V6(p2.x + x, p2.y + y, p2.z + z);
+    offset = (p3, x, y, z) => V6(p3.x + x, p3.y + y, p3.z + z);
     random = (seed2) => () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
     start = -7.289;
     end = -5.015;
@@ -85990,19 +86024,19 @@ function sequence2(seed2) {
   };
 }
 function batch2(group5) {
-  const p2 = [], colors = [], uv2 = [], idx = [];
+  const p3 = [], colors = [], uv2 = [], idx = [];
   function point(x, y, z, c2, u = x * 0.4, v2 = z * 0.4) {
-    p2.push(x, y, z);
+    p3.push(x, y, z);
     colors.push(c2[0], c2[1], c2[2]);
     uv2.push(u, v2);
-    return p2.length / 3 - 1;
+    return p3.length / 3 - 1;
   }
   function quad2(a, b, c2, d) {
     idx.push(a, b, d, b, c2, d);
   }
   function finish2(name, material, cast = true) {
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("uv", new Float32BufferAttribute(uv2, 2));
     g.setAttribute("color", new Float32BufferAttribute(colors, 3));
     g.setIndex(idx);
@@ -86148,15 +86182,15 @@ function meadowGround(textureSize2) {
     normalMap: photoNormal("turf", { size, strength: 1.7 }),
     normalScale: new Vector2(0.8, 0.8)
   });
-  const map = photoMap("turf", { size, contrast: 0.95 }), p2 = uv$1();
-  const near = texture(map, p2.mul(1.7)).rgb, far = texture(map, vec2(p2.x.mul(0.31).add(p2.y.mul(0.17)), p2.y.mul(0.29).sub(p2.x.mul(0.19)))).rgb;
+  const map = photoMap("turf", { size, contrast: 0.95 }), p3 = uv$1();
+  const near = texture(map, p3.mul(1.7)).rgb, far = texture(map, vec2(p3.x.mul(0.31).add(p3.y.mul(0.17)), p3.y.mul(0.29).sub(p3.x.mul(0.19)))).rgb;
   mat.colorNode = near.mul(far.mul(0.75).add(0.62 * 0.42)).mul(4.2);
   return mat;
 }
 function boulders(textureSize2) {
   const map = photoMap("granite", { size: textureSize2 >= 4096 ? 1024 : 512 });
   const mat = new MeshStandardNodeMaterial({ vertexColors: true, side: DoubleSide });
-  const p2 = positionWorld, close = project(map, p2.mul(1.35)).rgb, broad = project(map, p2.mul(0.29)).rgb;
+  const p3 = positionWorld, close = project(map, p3.mul(1.35)).rgb, broad = project(map, p3.mul(0.29)).rgb;
   const wet = smoothstep2(0.16, 0.02, positionWorld.y);
   const body2 = close.mul(broad.mul(0.7).add(0.3 * 0.42)).mul(5.2);
   mat.colorNode = body2.mul(vec3(1).sub(wet.mul(vec3(0.52, 0.47, 0.55))));
@@ -86260,21 +86294,21 @@ function terrain(group5, rnd, mat) {
   b.finish("Turf and mill path", mat, false);
 }
 function pebble(detail3) {
-  const g = new IcosahedronGeometry(1, detail3), p2 = g.attributes.position, seen = /* @__PURE__ */ new Map(), dirs = [], tris = [];
-  for (let i = 0; i < p2.count; i++) {
-    const v2 = [p2.getX(i), p2.getY(i), p2.getZ(i)], key2 = v2.map((x) => Math.round(x * 1e4)).join();
-    if (!seen.has(key2)) {
-      seen.set(key2, dirs.length);
+  const g = new IcosahedronGeometry(1, detail3), p3 = g.attributes.position, seen2 = /* @__PURE__ */ new Map(), dirs = [], tris = [];
+  for (let i = 0; i < p3.count; i++) {
+    const v2 = [p3.getX(i), p3.getY(i), p3.getZ(i)], key2 = v2.map((x) => Math.round(x * 1e4)).join();
+    if (!seen2.has(key2)) {
+      seen2.set(key2, dirs.length);
       dirs.push(v2);
     }
-    tris.push(seen.get(key2));
+    tris.push(seen2.get(key2));
   }
   g.dispose();
   return { dirs, tris };
 }
 function rocks(group5, rnd, mat, textureSize2) {
   const b = batch2(group5);
-  const fine = pebble(textureSize2 >= 8192 ? 4 : 3), small = pebble(1), cut = sequence2(90177), starts = [];
+  const fine = pebble(textureSize2 >= 8192 ? 4 : 3), small2 = pebble(1), cut = sequence2(90177), starts = [];
   const granite = [9144963, 10065290, 10522237, 7633017, 7959142, 5988194, 11905936].map(rgb);
   function stone(x, z, size, squash) {
     const g = ground(x, z), color2 = granite[Math.floor(rnd(0, granite.length))];
@@ -86299,7 +86333,7 @@ function rocks(group5, rnd, mat, textureSize2) {
       q[2] /= l;
     }
     const s1 = cut(0, tau7), s2 = cut(0, tau7), s3 = cut(0, tau7);
-    const { dirs, tris } = size < 0.27 || z < -17 && size < 0.36 ? small : fine, first = [];
+    const { dirs, tris } = size < 0.27 || z < -17 && size < 0.36 ? small2 : fine, first = [];
     let lead = true;
     const cs = cos8(phase), sn = sin9(phase);
     for (const [a, e, c2] of dirs) {
@@ -86637,12 +86671,12 @@ function meadow(group5, rnd, textureSize2) {
   for (const [b, name, map] of [[grass, "Meadow grass", "grass"], [reeds, "Loch rushes", "rush"], [flowers, "Buttercup and oxeye", "bloom"]]) {
     const mat = new MeshLambertNodeMaterial({ vertexColors: true, map: spray(map, textureSize2), color: new Color().setScalar(map === "grass" ? 1.35 : 1), alphaTest: map === "grass" ? 0.3 : 0.39, side: DoubleSide });
     const mesh3 = b.finish(name, mat, b !== grass);
-    const p2 = mesh3.geometry.attributes.position, weights = new Float32Array(3 * p2.count);
-    for (let i = 0; i < p2.count; i += 4) {
-      const x = (p2.getX(i) + p2.getX(i + 1)) * 0.5, z = (p2.getZ(i) + p2.getZ(i + 1)) * 0.5;
+    const p3 = mesh3.geometry.attributes.position, weights = new Float32Array(3 * p3.count);
+    for (let i = 0; i < p3.count; i += 4) {
+      const x = (p3.getX(i) + p3.getX(i + 1)) * 0.5, z = (p3.getZ(i) + p3.getZ(i + 1)) * 0.5;
       const wave = 0.99 * x + 0.52 * z + 0.33 * sin9(x * 1.31 - z * 1.04);
       const flutter2 = 0.81 * z - 0.71 * x + 0.35 * cos8(x * 2.13 + z * 0.83);
-      const h = (p2.getY(i + 2) - p2.getY(i)) * (z < -18 ? 0.48 : 0.92);
+      const h = (p3.getY(i + 2) - p3.getY(i)) * (z < -18 ? 0.48 : 0.92);
       for (let j = i + 2; j < i + 4; j++) {
         weights[3 * j] = wave;
         weights[3 * j + 1] = flutter2;
@@ -86751,12 +86785,12 @@ function martenRoute() {
   const P = [], N2 = [], raw = [];
   for (let i = 0; i <= 26; i++) {
     const u = i / 26, h = lerp3(0.72, 2.13, ease3(u * 0.5 + 0.5 * u)), a2 = lerp3(lerp3(-2, -1.45, u), -0.32, ease3((u - 0.68) * 3.2));
-    const [p2, n] = trunkSkin(h, a2);
-    raw.push([p2, n]);
+    const [p3, n] = trunkSkin(h, a2);
+    raw.push([p3, n]);
   }
   for (let i = 0; i <= 40; i++) {
-    const x = lerp3(-6.93, -5.12, i / 40), p2 = surface2(x, 0.05), n = p2.clone().sub(surface2(x, 0.05, -0.05)).normalize();
-    raw.push([p2, n]);
+    const x = lerp3(-6.93, -5.12, i / 40), p3 = surface2(x, 0.05), n = p3.clone().sub(surface2(x, 0.05, -0.05)).normalize();
+    raw.push([p3, n]);
   }
   const curve = new CatmullRomCurve3(raw.map((r) => r[0])), count = raw.length - 1, step5 = 0.02, L = curve.getLength(), M = floor4(L / step5);
   for (let i = 0; i <= M; i++) {
@@ -86766,9 +86800,9 @@ function martenRoute() {
   }
   for (let n = 0; n < 4; n++) for (let i = 1; i < M; i++) N2[i].copy(N2[i - 1]).add(N2[i]).add(N2[i + 1]).normalize();
   const scale3 = L / 3.4;
-  function at2(s2, p2, n) {
+  function at2(s2, p3, n) {
     const k = min8(M - 1e-3, max8(0, s2 * scale3 / L * M)), i = floor4(k), f = k - i;
-    p2.lerpVectors(P[i], P[i + 1], f);
+    p3.lerpVectors(P[i], P[i + 1], f);
     n.lerpVectors(N2[i], N2[i + 1], f).normalize();
   }
   const heading = (t) => PI9 * ease3((t - 22.6) / 1.7) - PI9 * ease3((t - 49) / 2);
@@ -86851,7 +86885,7 @@ var init_marten_route = __esm({
     init_marten_pine();
     ({ sin: sin10, cos: cos9, PI: PI9, min: min8, max: max8, floor: floor4, abs: abs7 } = Math);
     tau8 = 2 * PI9;
-    V7 = (...p2) => new Vector3(...p2);
+    V7 = (...p3) => new Vector3(...p3);
     ease3 = (x) => (x = min8(1, max8(0, x)), x * x * (3 - 2 * x));
     lerp3 = (a, b, t) => a + (b - a) * t;
     span = (t, a, b, c2, d) => ease3((t - a) / (b - a)) * ease3((d - t) / (d - c2));
@@ -86864,10 +86898,10 @@ var init_marten_route = __esm({
 function sequence3(seed2) {
   return () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
 }
-function group2(parent, name, p2 = V8()) {
+function group2(parent, name, p3 = V8()) {
   const n = new Group();
   n.name = name;
-  n.position.copy(p2);
+  n.position.copy(p3);
   parent.add(n);
   return n;
 }
@@ -86914,8 +86948,8 @@ function strokeMap(n, detailed) {
 }
 function batch3() {
   const positions = [], normals = [], colors = [], uv2 = [], indices = [];
-  function point(p2, n, c2, u = 0, v2 = 0) {
-    positions.push(p2.x, p2.y, p2.z);
+  function point(p3, n, c2, u = 0, v2 = 0) {
+    positions.push(p3.x, p3.y, p3.z);
     normals.push(n.x, n.y, n.z);
     colors.push(c2.r, c2.g, c2.b);
     uv2.push(u, v2);
@@ -86942,7 +86976,7 @@ function batch3() {
   }
   function line2(path3, radii2, tint, n = 7) {
     const tangent = V8(), lat = V8(), alt = V8(), col = typeof tint === "function" ? null : C6(tint);
-    const pts = path3.map((p2) => p2.isVector3 ? p2 : V8(...p2));
+    const pts = path3.map((p3) => p3.isVector3 ? p3 : V8(...p3));
     rings3(pts.length - 1, n, (u, q, i, j) => {
       if (!j) {
         tangent.subVectors(pts[min9(i + 1, pts.length - 1)], pts[max9(i - 1, 0)]).normalize();
@@ -86955,13 +86989,13 @@ function batch3() {
       return point(pts[i].clone().addScaledVector(dir, r), dir, col || tint(u, q), u, q / tau9);
     });
   }
-  function lock(p2, t, n, w, c2, d, wave = 0) {
+  function lock(p3, t, n, w, c2, d, wave = 0) {
     const l = V8().crossVectors(t, n).normalize();
-    const k = point(p2.clone().addScaledVector(l, w), n, c2);
-    point(p2.clone().addScaledVector(l, -w), n, c2);
-    const end2 = p2.clone().add(t);
+    const k = point(p3.clone().addScaledVector(l, w), n, c2);
+    point(p3.clone().addScaledVector(l, -w), n, c2);
+    const end2 = p3.clone().add(t);
     if (wave) {
-      const h = p2.clone().lerp(end2, 0.53).addScaledVector(n, wave).addScaledVector(l, w);
+      const h = p3.clone().lerp(end2, 0.53).addScaledVector(n, wave).addScaledVector(l, w);
       point(h.clone().addScaledVector(l, w * 0.68), n, c2.clone().lerp(d, 0.52));
       point(h.clone().addScaledVector(l, -w * 0.68), n, c2.clone().lerp(d, 0.52));
       point(end2, n, d);
@@ -86997,21 +87031,21 @@ function coat(b, rows, cols, dye, fur, length2, r, locks = false, shape = null, 
     const deriv = (k) => 0.5 * (g[k] - a[k] + v2 * (2 * (2 * a[k] - 5 * f[k] + 4 * g[k] - d[k]) + 3 * v2 * (3 * (f[k] - g[k]) + d[k] - a[k])));
     const x = curve(0), ry = max9(0.01, curve(2)), rz = max9(0.01, curve(3)), y = cos10(q), z = sin11(q);
     const n = V8(-((deriv(1) + deriv(2) * y) * y / ry + deriv(3) * z * z / rz) / max9(1e-3, deriv(0)), y / ry, z / rz).normalize();
-    const p2 = V8(x, curve(1) + ry * y, rz * z);
-    if (shape) shape(p2, n, x, q);
-    return { p: p2, n, c: dye(x, y, z, u).multiplyScalar(0.88 + 0.14 * y + 0.043 * sin11(5 * q + x * 0.085)) };
+    const p3 = V8(x, curve(1) + ry * y, rz * z);
+    if (shape) shape(p3, n, x, q);
+    return { p: p3, n, c: dye(x, y, z, u).multiplyScalar(0.88 + 0.14 * y + 0.043 * sin11(5 * q + x * 0.085)) };
   }
   b.rings(steps * step5, cols, (u, q) => {
-    const { p: p2, n, c: c2 } = sample4(u, q);
-    return b.point(p2, n, c2, 2 * u, q / PI10);
+    const { p: p3, n, c: c2 } = sample4(u, q);
+    return b.point(p3, n, c2, 2 * u, q / PI10);
   });
   for (let j = 0; j < fur; j++) {
-    const { p: p2, n, c: c2 } = sample4(0.03 + r() * 0.94, r() * tau9);
+    const { p: p3, n, c: c2 } = sample4(0.03 + r() * 0.94, r() * tau9);
     const l = length2 * (0.38 + 0.77 * r()), long = locks && n.y < 0.92 && r() > 0.32;
     const ang = 0.91 + 0.33 * r(), drift = V8(-ang, (r() - 0.5) * 0.36 - (long ? 2.56 : 0.17), (r() - 0.5) * 0.28);
     drift.addScaledVector(n, max9(0, -drift.dot(n)) * 0.84 + 0.35).multiplyScalar(l);
     const shade2 = 0.79 + r() * 0.53;
-    b.lock(p2, drift, n, l * (long ? 0.095 : 0.036), c2.clone().multiplyScalar(shade2), c2.multiplyScalar(shade2 * 1.33), long ? l * 0.15 : 0);
+    b.lock(p3, drift, n, l * (long ? 0.095 : 0.036), c2.clone().multiplyScalar(shade2), c2.multiplyScalar(shade2 * 1.33), long ? l * 0.15 : 0);
   }
   return sample4;
 }
@@ -87021,13 +87055,13 @@ function groom(parent, sample4, name, id, mats, r) {
   const hue2 = face ? 14921610 : cow ? 15380602 : fox ? 15173446 : mouse ? 15976326 : stag ? 11044458 : 10314824;
   for (let j = 0; j < density; j++) {
     const u = 0.075 + 0.816 * r(), a = tau9 * r();
-    const { p: p2, n, c: c2 } = sample4(u, a);
+    const { p: p3, n, c: c2 } = sample4(u, a);
     const mantle2 = cow && !tail2, side2 = abs8(n.z), back = n.y;
     const strand = mantle2 ? 0.75 + 0.34 * r() : 0.53 + 0.68 * r();
     const lower = ease4((0.34 - n.y) * 1.46);
-    const ruff = fox && face ? window2(p2.x, -99, -68, -38, 7) : 0;
-    const size = (fox ? tail2 ? 45 : face ? 7.5 + 21 * ruff : 23 + 11 * lower + 7 * window2(p2.x, 22, 127, 231, 271) : tail2 ? 33 : face ? mantle2 ? 14 : mouse ? 6 : stag ? 6.5 : 7 : mantle2 ? 52 : mouse ? 18 : 17) * strand;
-    if (face && p2.x > -16 && p2.x < 36 && p2.y > -8 && p2.y < 30 && side2 > 0.6) continue;
+    const ruff = fox && face ? window2(p3.x, -99, -68, -38, 7) : 0;
+    const size = (fox ? tail2 ? 45 : face ? 7.5 + 21 * ruff : 23 + 11 * lower + 7 * window2(p3.x, 22, 127, 231, 271) : tail2 ? 33 : face ? mantle2 ? 14 : mouse ? 6 : stag ? 6.5 : 7 : mantle2 ? 52 : mouse ? 18 : 17) * strand;
+    if (face && p3.x > -16 && p3.x < 36 && p3.y > -8 && p3.y < 30 && side2 > 0.6) continue;
     if (side2 < 1e-3 || !isFinite(n.x) || n.lengthSq() < 0.5) continue;
     const swirl = 0.087 * sin11(9 * a + u * 17) + 0.089 * cos10(5 * a - u * 16);
     const slope = fox ? tail2 ? 0.31 : face ? 0.17 + 0.31 * ruff : 0.21 + 0.36 * lower + 0.21 * sin11(10 * u) : mantle2 ? face ? 0.74 : 1.94 : tail2 ? 0.19 : face ? 0.09 : 0.23;
@@ -87045,7 +87079,7 @@ function groom(parent, sample4, name, id, mats, r) {
     const fibres = face ? 3 : tail2 ? 4 : cow ? 5 : 4;
     for (let k = 0; k < fibres; k++) {
       const rad2 = (r() - 0.5) * size * 0.33, jitter = 0.12 * (r() - 0.5);
-      const origin2 = p2.clone().addScaledVector(tangent, rad2).addScaledVector(drift, -size * r() * 0.18).addScaledVector(n, -0.39);
+      const origin2 = p3.clone().addScaledVector(tangent, rad2).addScaledVector(drift, -size * r() * 0.18).addScaledVector(n, -0.39);
       const l = size * (0.57 + 0.65 * r());
       const strand2 = direction.clone().addScaledVector(tangent, jitter - 0.11 * rad2 / size).multiplyScalar(l);
       const shade2 = tint.clone().multiplyScalar(0.69 + 0.57 * r());
@@ -87111,7 +87145,7 @@ function sleeve(parent, name, material, profile4, paint2, n = 12, deep2 = null) 
   const b = batch3();
   b.rings(profile4.length - 1, n, (u, a, i, j) => b.point(V8(), up2, paint2(u, a, i).multiplyScalar(0.93 + 0.097 * cos10(a)), u, a / tau9));
   const m = b.mesh(parent, name, material, true), g = m.geometry;
-  const { position: p2, normal: norm } = g.attributes, axis2 = V8(), left2 = V8(), top2 = V8(), normal2 = V8(), sideAxis = V8();
+  const { position: p3, normal: norm } = g.attributes, axis2 = V8(), left2 = V8(), top2 = V8(), normal2 = V8(), sideAxis = V8();
   const pose = (pts) => {
     let k = 0;
     for (let i = 0; i < pts.length; i++) {
@@ -87128,13 +87162,13 @@ function sleeve(parent, name, material, profile4, paint2, n = 12, deep2 = null) 
         top2.copy(left2).multiplyScalar(cos10(a)).addScaledVector(sideAxis, sin11(a));
         const q = pts[i], r = profile4[i];
         if (deep2) top2.copy(left2).multiplyScalar(cos10(a) * deep2[i]).addScaledVector(sideAxis, sin11(a));
-        p2.setXYZ(k, q.x + r * top2.x, q.y + r * top2.y, q.z + r * top2.z);
+        p3.setXYZ(k, q.x + r * top2.x, q.y + r * top2.y, q.z + r * top2.z);
         if (deep2) top2.copy(left2).multiplyScalar(cos10(a) / deep2[i]).addScaledVector(sideAxis, sin11(a)).normalize();
         normal2.copy(top2).addScaledVector(axis2, slope).normalize();
         norm.setXYZ(k, normal2.x, normal2.y, normal2.z);
       }
     }
-    p2.needsUpdate = norm.needsUpdate = true;
+    p3.needsUpdate = norm.needsUpdate = true;
     g.computeBoundingSphere();
   };
   pose.geometry = g;
@@ -87144,13 +87178,13 @@ function sleeve(parent, name, material, profile4, paint2, n = 12, deep2 = null) 
 function legFur(root2, id, limbs, mat, rng) {
   const b = batch3(), fibres = [];
   for (const { shape, front } of limbs) {
-    const { position: p2, normal: n, color: colour4 } = shape.geometry.attributes;
+    const { position: p3, normal: n, color: colour4 } = shape.geometry.attributes;
     for (let j = 0; j < 1220; j++) {
       const u = 0.54 + 6 * rng() ** 1.37, v3 = 12 * rng(), k = floor5(u) * 13 + floor5(v3), f = u - floor5(u), g = v3 - floor5(v3);
       const shade2 = C6(0).fromBufferAttribute(colour4, k).lerp(C6(0).fromBufferAttribute(colour4, k + 13), f).multiplyScalar(0.64 + 0.4 * rng());
       const len = (id === "fox" ? 24 : 18) * (0.49 + 0.64 * rng()) * (1 - 0.68 * u / 7);
       b.lock(V8(), up2, side, 1, shade2, shade2.clone().multiplyScalar(1.32));
-      fibres.push({ p: p2, n, k, f, g, len, w: len * (0.025 + 0.044 * rng()), sweep: (front ? -0.21 : -0.47) + 0.54 * (rng() - 0.5), lift: 0.13 + 0.22 * rng() });
+      fibres.push({ p: p3, n, k, f, g, len, w: len * (0.025 + 0.044 * rng()), sweep: (front ? -0.21 : -0.47) + 0.54 * (rng() - 0.5), lift: 0.13 + 0.22 * rng() });
     }
   }
   const m = b.mesh(root2, id + " leg fine guard hairs", mat, true);
@@ -87168,10 +87202,10 @@ function legFur(root2, id, limbs, mat, rng) {
   function update() {
     if (!m.visible) return;
     let j = 0;
-    for (const { p: p2, n, k, f, g, len, w: radius4, sweep, lift } of fibres) {
-      sample4(p2, k, f, g, q);
+    for (const { p: p3, n, k, f, g, len, w: radius4, sweep, lift } of fibres) {
+      sample4(p3, k, f, g, q);
       sample4(n, k, f, g, v2).normalize();
-      axis2.fromBufferAttribute(p2, k + 13).sub(a.fromBufferAttribute(p2, k)).normalize();
+      axis2.fromBufferAttribute(p3, k + 13).sub(a.fromBufferAttribute(p3, k)).normalize();
       axis2.x += sweep;
       axis2.addScaledVector(v2, lift - v2.dot(axis2)).normalize().multiplyScalar(len);
       d.crossVectors(axis2, v2).normalize().multiplyScalar(radius4);
@@ -87207,13 +87241,13 @@ function realFace(neck2, id, q, owner) {
       const taper = (leaf ? sin11(PI10 * (0.1 + 0.9 * u)) ** (stag || cow ? 0.62 : 0.42) : (1 - u) ** 0.62 * 1.02 + 0.02) * (0.78 + 0.22 * ease4(u * 5));
       const rim = -sin11(t), v2 = cos10(t), inner = v2 > 0;
       const cup = (inner ? -0.62 * (1 - rim * rim) + 0.05 : 0.1) * w * taper + (inner ? 0 : v2 * 0.2 * w * taper);
-      const p2 = V8(-u * long * (stag ? 0.1 : 0.05) + cup + (stag ? 14 : 6) * u * u, long * u, rim * w * taper);
+      const p3 = V8(-u * long * (stag ? 0.1 : 0.05) + cup + (stag ? 14 : 6) * u * u, long * u, rim * w * taper);
       const back = C6(backHex).lerp(C6(baseHex), fox ? ease4((0.34 - u) * 4) : u);
       const lining = C6(liningHex).lerp(C6(deepHex), ease4((0.55 - abs8(rim)) * 2) * (1 - 0.55 * u));
       const c2 = inner ? lining : back;
       if (!inner && fox) c2.lerp(C6(13208149), ease4((abs8(rim) - 0.86) * 7) * 0.6);
       if (mart) c2.lerp(C6(15785134), ease4((abs8(rim) - 0.8) * 6) * 0.8 + 0.6 * ease4((u - 0.8) * 5));
-      return a.point(p2, V8(inner ? 1 : -1, 0.1, rim), c2, u, t / tau9);
+      return a.point(p3, V8(inner ? 1 : -1, 0.1, rim), c2, u, t / tau9);
     });
     const m = smooth2(a.mesh(ear, id + " ear", null), 28);
     pelt(m, owner, {
@@ -87225,16 +87259,16 @@ function realFace(neck2, id, q, owner) {
       flow: cow ? [-0.5, 0.6, 0] : [0.15, 1, 0],
       strength: 0.55,
       droop: cow ? 1.5 : 0.8,
-      fur: (p2, n, u, v2) => {
+      fur: (p3, n, u, v2) => {
         const front = cos10(v2 * tau9) > 0;
         return (front ? rimFur * ease4((abs8(sin11(v2 * tau9)) - 0.35) * 2) : fuzz2) * sin11(PI10 * min9(1, 0.12 + u * 0.86));
       }
     });
     if (fox || mart || tiny) for (let j = 0; j < (tiny ? 22 : 17); j++) {
       const px3 = 1235 + rng() * 170, py2 = fox ? 640 + rng() * 105 : mart ? 600 + rng() * 95 : 560 + rng() * 110, S2 = head.section(px3), z = S2.w * 0.86;
-      const p2 = V8(head.X(px3), head.Y(py2), s2 * z), l = (46 + rng() * 52) * (tiny ? 1.25 : mart ? 0.9 : 1);
+      const p3 = V8(head.X(px3), head.Y(py2), s2 * z), l = (46 + rng() * 52) * (tiny ? 1.25 : mart ? 0.9 : 1);
       const d = V8(-l * (0.12 + 0.5 * rng()), l * (rng() - 0.58) * 0.5, s2 * l * 0.86);
-      bits.line([p2, p2.clone().addScaledVector(d, 0.5).add(V8(3, 5, 0)), p2.clone().add(d)], [0.42, 0.28, 0.03], j % 3 ? 1840402 : 15261910, 4);
+      bits.line([p3, p3.clone().addScaledVector(d, 0.5).add(V8(3, 5, 0)), p3.clone().add(d)], [0.42, 0.28, 0.03], j % 3 ? 1840402 : 15261910, 4);
     }
     if (cow) {
       const curve = new CatmullRomCurve3([[-46, 44, 44], [-48, 50, 92], [-40, 54, 150], [-18, 74, 214], [4, 118, 258], [14, 178, 274], [12, 222, 272]].map(([x, y, z]) => V8(x, y, z * s2))), path3 = [], rad2 = [];
@@ -87247,8 +87281,8 @@ function realFace(neck2, id, q, owner) {
     }
     if (stag) {
       for (let j = 0; j < 9; j++) {
-        const px3 = 1330 + rng() * 140, py2 = 700 + rng() * 80, S2 = head.section(px3), p2 = V8(head.X(px3), head.Y(py2), s2 * S2.w * 0.7);
-        bits.line([p2, p2.clone().add(V8(4 + 8 * rng(), -9 - 9 * rng(), s2 * (5 + 7 * rng())))], [0.3, 0.03], 2760729, 3);
+        const px3 = 1330 + rng() * 140, py2 = 700 + rng() * 80, S2 = head.section(px3), p3 = V8(head.X(px3), head.Y(py2), s2 * S2.w * 0.7);
+        bits.line([p3, p3.clone().add(V8(4 + 8 * rng(), -9 - 9 * rng(), s2 * (5 + 7 * rng())))], [0.3, 0.03], 2760729, 3);
       }
       const antler = (points) => {
         const curve = new CatmullRomCurve3(points.map(([x, y, z]) => V8(x * 0.94 + 4, y * 1 + 17, (z * 1 - 1) * s2 * (s2 === 1 ? 1.03 : 1)))), n = points.length * 6, path3 = [], rad2 = [];
@@ -87266,8 +87300,8 @@ function realFace(neck2, id, q, owner) {
       antler([[-132, 274, 162, 8], [-97, 304, 184, 6], [-76, 366, 180, 0.5]]);
       antler([[-147, 330, 168, 6.5], [-174, 362, 189, 4.6], [-201, 399, 177, 0.5]]);
       for (let j = 0; j < 26; j++) {
-        const a2 = j * tau9 / 13, p2 = V8(-17 + 18.5 * cos10(a2), 94 + (j > 12 ? 5 : 0) + 2.5 * sin11(5 * a2), (38 + 18.5 * sin11(a2)) * s2);
-        horn2.oval(p2.x, p2.y, p2.z, 5 + rng() * 2.2, 4.4, 5 + rng() * 2.2, 5915699, 0, 6);
+        const a2 = j * tau9 / 13, p3 = V8(-17 + 18.5 * cos10(a2), 94 + (j > 12 ? 5 : 0) + 2.5 * sin11(5 * a2), (38 + 18.5 * sin11(a2)) * s2);
+        horn2.oval(p3.x, p3.y, p3.z, 5 + rng() * 2.2, 4.4, 5 + rng() * 2.2, 5915699, 0, 6);
       }
     }
   }
@@ -87406,8 +87440,8 @@ function makeFace(neck2, id, q, materials, r) {
       });
       skin2.line(contour, contour.map((_, j) => rad2 * (0.064 + 0.099 * sin11(j * PI10 / 13))), 1970702, 6);
       for (let i = 1; i < 13; i++) {
-        const p2 = contour[i], l = rad2 * (stag || cow ? 0.94 : 0.51);
-        skin2.lock(p2, V8(-l * 0.62, l * 0.47, s2 * l * 0.75), V8(0, 0.62, s2 * 0.78), 0.38, C6(2101516), C6(3613977));
+        const p3 = contour[i], l = rad2 * (stag || cow ? 0.94 : 0.51);
+        skin2.lock(p3, V8(-l * 0.62, l * 0.47, s2 * l * 0.75), V8(0, 0.62, s2 * 0.78), 0.38, C6(2101516), C6(3613977));
       }
     }
     const eye = group2(face, id + " eye", V8(x + 4, y, z + s2 * rad2 * 1.16));
@@ -87423,12 +87457,12 @@ function makeFace(neck2, id, q, materials, r) {
       const taper = Math.pow(Math.sin(1e-3 + u * 3.139), tiny || mart ? 0.46 : 0.74) * (fox ? 1.57 - u : 1);
       const rim = -sin11(t), v2 = cos10(t), inner = v2 > 0.18;
       const n = V8(v2, 0.88 * (u - 0.45), rim).normalize();
-      const p2 = V8(-u * long * 0.18 + (0.41 * v2 - (inner ? 0.24 * (1 - rim * rim) : 0)) * w * taper, long * u, rim * w * taper);
+      const p3 = V8(-u * long * 0.18 + (0.41 * v2 - (inner ? 0.24 * (1 - rim * rim) : 0)) * w * taper, long * u, rim * w * taper);
       let c2 = C6(fox ? 3285536 : crown);
       if (inner) c2.lerp(C6(tiny ? 16228760 : mart ? 11830635 : cow ? 8736823 : 12617067), 0.97);
       if (!fox) c2.lerp(C6(mart ? 16768688 : tiny ? 16368554 : cream), ease4((u - 0.73) * 4) * 0.7);
       if (fox && inner) c2.lerp(C6(cream), ease4((abs8(rim) - 0.26) * 2));
-      return a.point(p2, n, c2, u, t / tau9);
+      return a.point(p3, n, c2, u, t / tau9);
     });
     if (q === 1) {
       const rng = sequence3(4761 + s2 * 27 + H);
@@ -87436,21 +87470,21 @@ function makeFace(neck2, id, q, materials, r) {
         const u = 0.17 + 0.78 * rng(), f = k % 2 ? 1 : -1;
         const rim = f * (0.67 + 0.31 * rng()), taper = sin11(1e-3 + u * 3.139) ** (tiny || mart ? 0.46 : 0.74) * (fox ? 1.57 - u : 1);
         const v2 = sqrt7(1 - rim * rim), dir = V8(v2, 0.88 * (u - 0.45), rim).normalize();
-        const p2 = V8(-u * long * 0.18 + (0.41 * v2 - 0.24 * (1 - rim * rim)) * w * taper, long * u, rim * w * taper);
+        const p3 = V8(-u * long * 0.18 + (0.41 * v2 - 0.24 * (1 - rim * rim)) * w * taper, long * u, rim * w * taper);
         const t = V8(0.42, 0.58 + rng(), -0.44 * rim).multiplyScalar((tiny ? 3 : 8) * (0.43 + 0.74 * rng()));
-        a.lock(p2, t, dir, 0.32 + rng() * 0.42, C6(mart ? 14330739 : crown), C6(tiny ? 15517360 : 16771016));
+        a.lock(p3, t, dir, 0.32 + rng() * 0.42, C6(mart ? 14330739 : crown), C6(tiny ? 15517360 : 16771016));
       }
     }
     a.mesh(ear, id + " ear", materials.coat);
     if (fox || mart || tiny) for (let j = 0; j < (tiny ? 14 : 9); j++) {
-      const x2 = L * (0.56 + r() * 0.29), p2 = V8(x2, Y - 1 + 12 * r(), jaw * 0.59 * s2);
+      const x2 = L * (0.56 + r() * 0.29), p3 = V8(x2, Y - 1 + 12 * r(), jaw * 0.59 * s2);
       const span5 = (tiny ? 132 : 72) * (0.48 + r() * 0.71), drift = V8(span5 * (r() - 0.38), span5 * (r() - 0.51) * 0.64, s2 * span5);
-      skin2.line([p2, p2.clone().addScaledVector(drift, 0.44).addScaledVector(up2, 6), p2.clone().add(drift)], [0.64, 0.41, 0.035], j % 4 ? milk : shadow2, 4);
+      skin2.line([p3, p3.clone().addScaledVector(drift, 0.44).addScaledVector(up2, 6), p3.clone().add(drift)], [0.64, 0.41, 0.035], j % 4 ? milk : shadow2, 4);
     }
     if (stag) {
       const antler = (points) => {
         const path3 = points.map(([x2, y2, z2]) => V8(x2, y2 * (s2 === 1 ? 1.04 : 1), z2 * s2));
-        skin2.line(path3, points.map((p2) => p2[3]), (u, a2) => C6(7951942).lerp(C6(15982272), 0.13 + 0.75 * ease4((u - 0.31) * 1.5)).multiplyScalar(0.96 + 0.15 * cos10(6 * a2)), 10);
+        skin2.line(path3, points.map((p3) => p3[3]), (u, a2) => C6(7951942).lerp(C6(15982272), 0.13 + 0.75 * ease4((u - 0.31) * 1.5)).multiplyScalar(0.96 + 0.15 * cos10(6 * a2)), 10);
       };
       antler([[-23, 51, 26, 12], [-20, 101, 37, 16], [-34, 144, 74, 14], [-91, 205, 130, 13], [-138, 283, 167, 11], [-148, 339, 169, 8], [-137, 371, 157, 6], [-122, 414, 136, 0.5]]);
       antler([[-21, 97, 36, 10], [22, 117, 56, 8], [65, 162, 65, 5], [81, 200, 70, 0.4]]);
@@ -87525,15 +87559,15 @@ function makeFace(neck2, id, q, materials, r) {
 function bank(scene) {
   const land = scene.getObjectByName("Turf and mill path")?.geometry, tri2 = [];
   if (!land) return () => 0.57;
-  const p2 = land.attributes.position, index = land.index.array;
+  const p3 = land.attributes.position, index = land.index.array;
   for (let k = 0; k < index.length; k += 3) {
-    const a = index[k], b = index[k + 1], c2 = index[k + 2], x = p2.getX(a), z = p2.getZ(a);
+    const a = index[k], b = index[k + 1], c2 = index[k + 2], x = p3.getX(a), z = p3.getZ(a);
     const glade = z >= -35 && z <= -26 && x < -2;
     const verge = z >= -4 && z < 1.5 && x >= 8 && x < 15;
     if (!glade && !verge) continue;
-    const u = p2.getX(b) - x, v2 = p2.getZ(b) - z, r = p2.getX(c2) - x, s2 = p2.getZ(c2) - z;
-    const y = p2.getY(a), det2 = u * s2 - v2 * r;
-    if (abs8(det2) > 1e-9) tri2.push({ x, y, z, u, v: v2, r, s: s2, det: det2, y1: p2.getY(b) - y, y2: p2.getY(c2) - y });
+    const u = p3.getX(b) - x, v2 = p3.getZ(b) - z, r = p3.getX(c2) - x, s2 = p3.getZ(c2) - z;
+    const y = p3.getY(a), det2 = u * s2 - v2 * r;
+    if (abs8(det2) > 1e-9) tri2.push({ x, y, z, u, v: v2, r, s: s2, det: det2, y1: p3.getY(b) - y, y2: p3.getY(c2) - y });
   }
   for (const name of ["Meadow grass", "Buttercup and oxeye"]) {
     const a = scene.getObjectByName(name)?.geometry.attributes.position;
@@ -87637,12 +87671,12 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     const d = abs8(abs8(q2 > PI10 ? q2 - tau9 : q2) - q02);
     return Math.exp(-(((x - x0) / sx) ** 2) - (d / sq) ** 2);
   };
-  const muscle = !(stag || fox) ? null : (p2, n, x, q2) => {
+  const muscle = !(stag || fox) ? null : (p3, n, x, q2) => {
     const k = stag ? 1 : 0.62;
     let d = 17 * swell(x, q2, 205, 62, 1.25, 0.55) + 11 * swell(x, q2, 168, 40, 2, 0.4) - 12 * swell(x, q2, 118, 26, 1.2, 0.6);
     d += -15 * swell(x, q2, -165, 52, 1.95, 0.55) + 20 * swell(x, q2, -322, 78, 1.3, 0.6) + 9 * swell(x, q2, -418, 34, 0.75, 0.3) - 10 * swell(x, q2, -392, 40, 1.9, 0.4);
     d += 5 * swell(x, q2, 200, 60, 0, 0.35) + 1.6 * sin11(x * 0.105) * swell(x, q2, 15, 85, 1.55, 0.5);
-    p2.addScaledVector(n, d * k);
+    p3.addScaledVector(n, d * k);
   };
   const cols = real ? q > 0.5 ? 72 : 44 : 38;
   const torsoSkin = coat(body2, profile4.map(([x, y, v2, w]) => [x, y, v2 * R, w * W]), cols, dye, real ? 0 : (cow ? 4900 : 3500) * q, cow ? 47 : 17, r, cow, muscle, real ? 6 : 3);
@@ -87657,7 +87691,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
       flow: stag ? [-1, -0.42, 0] : cow ? [-0.45, -1.25, 0] : [-1, -0.34, 0],
       roughness: 0.84,
       droop: stag ? 1 : cow ? 1.7 : 1.15,
-      fur: stag ? (p2, n) => 7 + 4 * ease4((-n.y - 0.1) * 1.6) + 26 * ease4((p2.x - 215) / 110) * ease4((0.5 - n.y) * 1.1) + 6 * ease4((-p2.x - 420) / 40) : cow ? (p2, n) => 40 + 26 * ease4(0.5 - n.y) : tiny ? (p2, n) => 24 + 6 * ease4(-n.y) : mart ? (p2, n) => 24 + 8 * ease4((-n.y - 0.05) * 1.5) : (p2, n) => 21 + 13 * ease4((-n.y - 0.05) * 1.5) + 9 * ease4((p2.x - 190) / 110) + 6 * ease4((-p2.x - 300) / 120)
+      fur: stag ? (p3, n) => 7 + 4 * ease4((-n.y - 0.1) * 1.6) + 26 * ease4((p3.x - 215) / 110) * ease4((0.5 - n.y) * 1.1) + 6 * ease4((-p3.x - 420) / 40) : cow ? (p3, n) => 40 + 26 * ease4(0.5 - n.y) : tiny ? (p3, n) => 24 + 6 * ease4(-n.y) : mart ? (p3, n) => 24 + 8 * ease4((-n.y - 0.05) * 1.5) : (p3, n) => 21 + 13 * ease4((-n.y - 0.05) * 1.5) + 9 * ease4((p3.x - 190) / 110) + 6 * ease4((-p3.x - 300) / 120)
     });
   }
   const { face, eyes, animate, muzzleSkin } = real ? realFace(root2, id, q, root2) : makeFace(root2, id, q, materials, r);
@@ -87682,7 +87716,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
       flow: stag ? [-0.62, -1, 0] : cow ? [-0.3, -1.2, 0] : [-1, -0.6, 0],
       droop: stag ? 1.25 : cow ? 1.7 : 1.1,
       tip: 1.3,
-      fur: (p2, n, u, v2) => {
+      fur: (p3, n, u, v2) => {
         const b = ease4((-cos10(v2 * tau9) + 0.35) * 1.1);
         return cow ? (38 + 34 * b) * ease4(u * 6) : mart ? 17 + 7 * b : tiny ? 20 : stag ? (16 + 44 * b) * ease4(u * 6) * (1 - 0.72 * ease4((u - 0.62) * 2.7)) : (19 + 16 * b) * (1 - 0.3 * ease4((u - 0.7) * 3));
       }
@@ -87736,7 +87770,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     flow: [-1, -0.28, 0],
     droop: 1.2,
     tip: 1.25,
-    fur: (p2, n) => (fox ? 40 : 52) * sin11(PI10 * min9(1, max9(0, 0.06 + (p2.x + 709) / 760))) ** 0.6
+    fur: (p3, n) => (fox ? 40 : 52) * sin11(PI10 * min9(1, max9(0, 0.06 + (p3.x + 709) / 760))) ** 0.6
   });
   const limbs = [];
   for (const front of [true, false]) for (const s2 of [-1, 1]) {
@@ -87786,7 +87820,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
         flow: [-0.25, -1, 0],
         droop: 1,
         strength: tiny ? 0.25 : 0.7,
-        fur: (p2, n, u) => stag ? 6.5 * (1 - 0.45 * ease4((u - 0.4) * 2)) : cow ? 44 * (1 - 0.55 * ease4((u - 0.5) * 2.4)) : tiny ? 9 * (1 - 0.95 * ease4((u - 0.4) * 3)) : mart ? 15 * (1 - 0.5 * ease4((u - 0.4) * 2)) : 18 * (1 - 0.62 * ease4((u - 0.3) * 2.6))
+        fur: (p3, n, u) => stag ? 6.5 * (1 - 0.45 * ease4((u - 0.4) * 2)) : cow ? 44 * (1 - 0.55 * ease4((u - 0.5) * 2.4)) : tiny ? 9 * (1 - 0.95 * ease4((u - 0.4) * 3)) : mart ? 15 * (1 - 0.5 * ease4((u - 0.4) * 2)) : 18 * (1 - 0.62 * ease4((u - 0.3) * 2.6))
       }
     ) : sleeve(
       root2,
@@ -87802,18 +87836,18 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     if (stag) {
       const h = (t % 29 + 29) % 29;
       const walk = ease4((h - 0.46) / 5.24) - ease4((h - 17.12) / 5.24);
-      const turn3 = ease4((h - 14.03) / 2.88) - ease4((h - 24.09) / 2.84);
+      const turn4 = ease4((h - 14.03) / 2.88) - ease4((h - 24.09) / 2.84);
       const angle3 = 0.37 + 0.091 * cos10(walk * PI10);
-      return [11.88 - 2.54 * walk, -1.69 + walk * 0.986 + 0.094 * sin11(walk * PI10), angle3 - PI10 + PI10 * turn3];
+      return [11.88 - 2.54 * walk, -1.69 + walk * 0.986 + 0.094 * sin11(walk * PI10), angle3 - PI10 + PI10 * turn4];
     }
     if (cow) return [-77.32, -136.6, -0.46];
     if (tiny) return [2.55, -1.07, -0.66];
     if (mart) {
       const h = (t % 11.8 + 11.8) % 11.8;
       const u = ease4(h / 3.55) - ease4((h - 5.9) / 3.55);
-      const turn3 = ease4((h - 4.71) / 1.19) - ease4((h - 10.62) / 1.18);
+      const turn4 = ease4((h - 4.71) / 1.19) - ease4((h - 10.62) / 1.18);
       const x = -6.76 + 0.67 * u;
-      return [x, pineLimb(x).z, -0.091 - 2.95 * turn3];
+      return [x, pineLimb(x).z, -0.091 - 2.95 * turn4];
     }
     return foxTrail(t);
   }
@@ -87890,11 +87924,11 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
       const puffs = (sin11(23 * t) + 0.39 * sin11(41 * t)) * air;
       const glanceAcross = window2(h, 16.97, 17.32, 18.76, 19.16);
       const birds = watch * (0.3 - 0.14 * glanceAcross + 0.018 * sin11(12 * t));
-      const turn3 = window2(h, 31.12, 31.61, 33.13, 33.78) - window2(h, 41.68, 42.18, 45.14, 45.8);
+      const turn4 = window2(h, 31.12, 31.61, 33.13, 33.78) - window2(h, 41.68, 42.18, 45.14, 45.8);
       hx = 394 + 29 * stalk3 - 28 * scout + 41 * leap - 59 * climbWatch;
       hy = 132 + 5 * breath - 197 * lower - 82 * crouch + 53 * air + 144 * climbWatch + 78 * watch + 6 * puffs + 9 * activity * sin11(tau9 * t / stride2);
       bend = -0.53 * lower - 0.156 * crouch + (0.645 - 0.093 * glanceAcross) * watch + 0.344 * air + 0.028 * puffs + 0.037 * taste + climbWatch * (0.84 + 0.25 * ease4((h - 26.61) / 0.81));
-      sweep = 0.044 * sin11(t * 2.48) + 0.042 * sin11(t * 1.84) + birds - 0.28 * air + 0.291 * turn3 - 0.574 * climbWatch - 0.147 * stalk3;
+      sweep = 0.044 * sin11(t * 2.48) + 0.042 * sin11(t * 1.84) + birds - 0.28 * air + 0.291 * turn4 - 0.574 * climbWatch - 0.147 * stalk3;
     }
     face.position.set(hx, hy, sweep * (fox ? -88 : 64));
     face.rotation.set(0.067 * sin11(t * 2.37) + 0.26 * scout, sweep - (cow ? 0.49 : stag ? -0.41 : 0), bend, "YXZ");
@@ -87924,8 +87958,8 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
     tail2.rotation.z = tiny ? 0.028 * sin11(3 * t) : cow ? 0.067 * sin11(2 * t) : stag ? 0.1 * sin11(t * 2) : fox ? 0.091 + 0.037 * sin11(t * 2.13) + 0.056 * listen - 0.13 * crouch - 0.22 * leap + 0.041 * sin11(t * 6.7) * watch - 0.094 * air : 0.03 + 0.05 * sin11(t * 1.3) + 0.1 * activity * sin11(act.cycle - 1.2) + (act ? 0.16 * act.watch * sin11(t * 2.6) - 0.42 * act.rest : 0);
     if (tiny) {
       const inv = root2.quaternion.clone().invert();
-      const local = (p3) => p3.sub(root2.position).applyQuaternion(inv).multiplyScalar(1 / scale3);
-      const p2 = V8(-391, 36, 0), line2 = [];
+      const local = (p4) => p4.sub(root2.position).applyQuaternion(inv).multiplyScalar(1 / scale3);
+      const p3 = V8(-391, 36, 0), line2 = [];
       const wrap = 1 - retreat.ground;
       const edge = retreat.y - 0.061;
       const start3 = local(oat(edge)), wiggle = sin11(t * 3.37);
@@ -87934,7 +87968,7 @@ function makeBody(parent, id, materials, q, ground2, pineTop) {
         const q2 = V8(-391 - 746 * u, 36 - 276 * ease4(u * 2) + 42 * wiggle * sin11(PI10 * u), 117 * sin11(5 * u + 2 * t) * u);
         const a = PI10 + tau9 * v2 * 1.28;
         const tip = local(oat(edge - 7e-3 * v2)).add(V8(-17, 56 * cos10(a), 56 * sin11(a)));
-        const curve = p2.clone().lerp(plus(start3, -17, -56), w);
+        const curve = p3.clone().lerp(plus(start3, -17, -56), w);
         curve.y += 110 * sin11(w * PI10);
         curve.z += sin11(w * PI10) * (46 + 26 * wiggle);
         line2.push(q2.lerp(v2 > 0 ? tip : curve, wrap));
@@ -88054,22 +88088,22 @@ function knoll(root2, mat, r, q) {
     return V8(x, pasture(x, z), z);
   };
   turf.rings(26, 58, (u, a) => {
-    const p2 = sample4(a, u * 1.038), n = V8(p2.y - pasture(p2.x + 0.08, p2.z), 0.08, p2.y - pasture(p2.x, p2.z + 0.08)).normalize();
-    const c2 = C6(10198083).lerp(C6(5530409), r() * 0.36 + 0.29 * sin11(p2.x * 2 + p2.z) * cos10(p2.z)).lerp(C6(6641995), ease4((u - 0.77) / 0.22));
-    return turf.point(p2, n, c2, p2.x * 0.4, p2.z * 0.4);
+    const p3 = sample4(a, u * 1.038), n = V8(p3.y - pasture(p3.x + 0.08, p3.z), 0.08, p3.y - pasture(p3.x, p3.z + 0.08)).normalize();
+    const c2 = C6(10198083).lerp(C6(5530409), r() * 0.36 + 0.29 * sin11(p3.x * 2 + p3.z) * cos10(p3.z)).lerp(C6(6641995), ease4((u - 0.77) / 0.22));
+    return turf.point(p3, n, c2, p3.x * 0.4, p3.z * 0.4);
   });
   for (let i = 0; i < 65; i++) {
-    const p2 = sample4(r() * tau9, 0.918 + r() * 0.085), s2 = 0.24 + r() * 0.7;
-    erratics.oval(p2.x, p2.y - 0.09, p2.z, s2, s2 * 0.67, s2 * 0.62, [10459789, 9669241, 9341564, 8551283][i % 4], r() - 0.5, 15);
+    const p3 = sample4(r() * tau9, 0.918 + r() * 0.085), s2 = 0.24 + r() * 0.7;
+    erratics.oval(p3.x, p3.y - 0.09, p3.z, s2, s2 * 0.67, s2 * 0.62, [10459789, 9669241, 9341564, 8551283][i % 4], r() - 0.5, 15);
   }
   for (let i = 0; i < q * 3500; i++) {
-    const p2 = sample4(r() * tau9, sqrt7(r()) * 0.91), c2 = C6(8096822).lerp(C6(6320683), r()), h = 0.048 + r() * 0.085;
-    for (let j = 0; j < 3; j++) b.lock(p2, V8(r() * 0.2 - 0.06, h * (0.5 + r()), r() * 0.15 - 0.08), side, 0.03, c2, C6(12103260));
-    if (i % 6 === 1 && p2.z > -140 && abs8(p2.x + 77.3) > 2.16) {
-      const w = 0.36 + 0.22 * r(), h2 = 0.42 + 0.24 * r(), turn3 = r() * PI10, shade2 = 0.72 + 0.5 * r(), n = V8(0, 0.8, 0.6);
+    const p3 = sample4(r() * tau9, sqrt7(r()) * 0.91), c2 = C6(8096822).lerp(C6(6320683), r()), h = 0.048 + r() * 0.085;
+    for (let j = 0; j < 3; j++) b.lock(p3, V8(r() * 0.2 - 0.06, h * (0.5 + r()), r() * 0.15 - 0.08), side, 0.03, c2, C6(12103260));
+    if (i % 6 === 1 && p3.z > -140 && abs8(p3.x + 77.3) > 2.16) {
+      const w = 0.36 + 0.22 * r(), h2 = 0.42 + 0.24 * r(), turn4 = r() * PI10, shade2 = 0.72 + 0.5 * r(), n = V8(0, 0.8, 0.6);
       for (let k = 0; k < 3; k++) {
-        const a = turn3 + k * PI10 / 3, x = w * cos10(a), z = w * sin11(a), lo = C6(16777215).multiplyScalar(0.42 * shade2), hi = C6(16777215).multiplyScalar(shade2);
-        heath.rings(1, 1, (u, _, i2, j) => heath.point(V8(p2.x + (j * 2 - 1) * x, p2.y - 0.05 + i2 * h2, p2.z + (j * 2 - 1) * z), n, i2 ? hi : lo, j, i2));
+        const a = turn4 + k * PI10 / 3, x = w * cos10(a), z = w * sin11(a), lo = C6(16777215).multiplyScalar(0.42 * shade2), hi = C6(16777215).multiplyScalar(shade2);
+        heath.rings(1, 1, (u, _, i2, j) => heath.point(V8(p3.x + (j * 2 - 1) * x, p3.y - 0.05 + i2 * h2, p3.z + (j * 2 - 1) * z), n, i2 ? hi : lo, j, i2));
       }
     }
   }
@@ -88097,7 +88131,7 @@ function mouseFlight(t, pull, golden) {
   const low = descend - ascend;
   const run = golden ? window2(h, 11.22, 12.13, 16.37, 17.44) : 0;
   const ground2 = golden ? window2(h, 11.06, 11.29, 17.44, 17.68) : 0;
-  const turn3 = golden ? window2(h, 14.11, 14.66, 17.39, 17.83) : 0;
+  const turn4 = golden ? window2(h, 14.11, 14.66, 17.39, 17.83) : 0;
   const y = mix4(1.409 + 0.067 * pull, 0.955, low);
   const gait = sin11(run * PI10), contact2 = 0.72 * sin11(PI10 * pull) * (1 - low);
   const weight = sin11(2 * tau9 * (y - 1.409) * 3 / 0.067) * contact2, roll = sin11(tau9 * (y - 1.409) * 3 / 0.067) * contact2;
@@ -88109,7 +88143,7 @@ function mouseFlight(t, pull, golden) {
     y: y + 165e-5 * gait * sin11(run * 13 * tau9),
     z: mix4(at2.z + gap * sin11(yaw2) + 11e-4 * roll, -1.108 + 0.016 * run, ground2),
     tilt: mix4(tilt - 0.036 * weight, 0, ground2),
-    yaw: mix4(yaw2, -0.1 + PI10 * turn3, ground2),
+    yaw: mix4(yaw2, -0.1 + PI10 * turn4, ground2),
     weight,
     roll,
     run,
@@ -88140,17 +88174,17 @@ function grasses(root2, mat, r, q) {
     const nodes = Array.from({ length: 24 }, (_, i) => stem(i / 22));
     b.line(nodes, nodes.map((_, i) => 29e-4 - 83e-6 * i), 8819771, 8);
     for (let i = 0; i < 3; i++) {
-      const p3 = stem(0.65 + i * 0.133), l = 0.055 + r() * 0.1, s2 = i % 2 ? -1 : 1;
+      const p4 = stem(0.65 + i * 0.133), l = 0.055 + r() * 0.1, s2 = i % 2 ? -1 : 1;
       b.rings(14, 4, (u, a) => {
         const vein = cos10(a), size = 55e-4 * sin11(PI10 * u) ** 0.78;
-        return b.point(plus(p3, s2 * l * u, l * (1.8 * u - 1.19 * u * u) + size * vein * 0.18, size * sin11(a) + l * (hero ? -0.43 : 0.19) * u), V8(u - 1, 0.73, vein * 0.26).normalize(), C6(8823616).lerp(C6(4742433), vein * 0.37 + 0.38), u, a / tau9);
+        return b.point(plus(p4, s2 * l * u, l * (1.8 * u - 1.19 * u * u) + size * vein * 0.18, size * sin11(a) + l * (hero ? -0.43 : 0.19) * u), V8(u - 1, 0.73, vein * 0.26).normalize(), C6(8823616).lerp(C6(4742433), vein * 0.37 + 0.38), u, a / tau9);
       });
     }
-    const p2 = nodes[23];
-    b.line([p2, plus(p2, k === -1 ? -0.011 : 0.011, 0.029, 0), plus(p2, k === -1 ? -0.029 : 0.029, 0.054, 0)], [11e-4, 7e-4, 1e-4], 12105309);
+    const p3 = nodes[23];
+    b.line([p3, plus(p3, k === -1 ? -0.011 : 0.011, 0.029, 0), plus(p3, k === -1 ? -0.029 : 0.029, 0.054, 0)], [11e-4, 7e-4, 1e-4], 12105309);
     for (let i = 0; i < 28; i++) {
       const a = i * 2.397, u = i / 28, d = 5e-3 * sin11(PI10 * u) ** 0.45;
-      const end2 = plus(p2, (k === -1 ? -0.03 : 0.03) * u ** 1.44 + d * cos10(a), u * 0.054, d * sin11(a));
+      const end2 = plus(p3, (k === -1 ? -0.03 : 0.03) * u ** 1.44 + d * cos10(a), u * 0.054, d * sin11(a));
       b.oval(end2.x, end2.y, end2.z, 28e-4, 6e-3, 26e-4, [12164683, 15323527, 10394947][i % 3], -0.46 - 0.44 * cos10(a), 6);
       if (i % 2 === 1 && q > 0.45) b.line([end2, plus(end2, 0.011 + 7e-3 * cos10(a), 0.017, 9e-3 * sin11(a))], [26e-5, 1e-5], cream, 3);
     }
@@ -88192,7 +88226,7 @@ function createMammals(scene, textureSize2 = 8192) {
   const material = (roughness2) => new MeshStandardMaterial({ roughness: roughness2, vertexColors: true, side: DoubleSide });
   const mats = { coat: material(0.91), plain: material(0.96), eye: material(0.21), glint: new MeshBasicMaterial({ vertexColors: true, side: DoubleSide }) };
   mats.fine = material(0.62);
-  Object.assign(mats.coat, strokeMap(q === 1 ? 1024 : textureSize2 >= 4096 ? 512 : 256, q === 1));
+  Object.assign(mats.coat, strokeMap(textureSize2 >= 4096 ? 512 : 256, q === 1));
   mats.coat.normalScale.set(0.42, 0.72);
   mats.coat.roughness = 0.74;
   const ground2 = bank(scene), r = sequence3(70491);
@@ -88233,7 +88267,7 @@ function mane(root2, id, q, material, radius4, palette) {
   }
   const m = b.mesh(root2, id + " throat fur", material, true);
   const { position, normal: normal2 } = m.geometry.attributes;
-  const dir = V8(), p2 = V8(), n = V8(), axis2 = V8(), right2 = V8(), tangent = V8();
+  const dir = V8(), p3 = V8(), n = V8(), axis2 = V8(), right2 = V8(), tangent = V8();
   return (pts) => {
     let j = 0;
     for (const f of bindings) {
@@ -88241,13 +88275,13 @@ function mane(root2, id, q, material, radius4, palette) {
       axis2.subVectors(next, a).normalize();
       right2.crossVectors(side, axis2).normalize();
       n.copy(right2).multiplyScalar(f.y).addScaledVector(side, f.z);
-      p2.copy(a).lerp(next, f.u).addScaledVector(n, f.rad - 1.2);
+      p3.copy(a).lerp(next, f.u).addScaledVector(n, f.rad - 1.2);
       dir.set(-0.66, -0.84, 0).addScaledVector(n, max9(0, -n.dot(dir)) * 0.94 + f.bend);
       tangent.crossVectors(dir, n).normalize().multiplyScalar(f.w);
-      position.setXYZ(j, p2.x + tangent.x, p2.y + tangent.y, p2.z + tangent.z);
-      position.setXYZ(j + 1, p2.x - tangent.x, p2.y - tangent.y, p2.z - tangent.z);
-      p2.addScaledVector(dir, f.l);
-      position.setXYZ(j + 2, p2.x, p2.y, p2.z);
+      position.setXYZ(j, p3.x + tangent.x, p3.y + tangent.y, p3.z + tangent.z);
+      position.setXYZ(j + 1, p3.x - tangent.x, p3.y - tangent.y, p3.z - tangent.z);
+      p3.addScaledVector(dir, f.l);
+      position.setXYZ(j + 2, p3.x, p3.y, p3.z);
       normal2.setXYZ(j, n.x, n.y, n.z);
       normal2.setXYZ(j + 1, n.x, n.y, n.z);
       normal2.setXYZ(j + 2, n.x, n.y, n.z);
@@ -88273,7 +88307,7 @@ var init_mammals = __esm({
     init_pelt();
     ({ sin: sin11, cos: cos10, PI: PI10, hypot: hypot4, abs: abs8, max: max9, min: min9, floor: floor5, sqrt: sqrt7, atan2: atan22 } = Math);
     tau9 = 2 * PI10;
-    V8 = (...p2) => new Vector3(...p2);
+    V8 = (...p3) => new Vector3(...p3);
     C6 = (n) => new Color(n);
     up2 = V8(0, 1, 0);
     forward = V8(1, 0, 0);
@@ -88281,7 +88315,7 @@ var init_mammals = __esm({
     ease4 = (x) => (x = min9(1, max9(0, x)), x * x * (3 - 2 * x));
     mix4 = (a, b, t) => a + (b - a) * t;
     window2 = (x, a, b, c2, d) => ease4((x - a) / (b - a)) * ease4((d - x) / (d - c2));
-    plus = (p2, x = 0, y = 0, z = 0) => p2.clone().add(V8(x, y, z));
+    plus = (p3, x = 0, y = 0, z = 0) => p3.clone().add(V8(x, y, z));
     milk = 16772546;
     ebony = 1708044;
     cream = 16176286;
@@ -88390,8 +88424,8 @@ function surface3(e, detail3, rnd) {
   } else {
     let row = 0;
     for (let x = x0 + 25; x < end2 - 2; ) {
-      const [, h, w] = profile(rows, x), small = step2((x - (e ? 139 : 111)) / 87);
-      const length2 = (e ? 39 : 32) * (1 - 0.585 * small), width = length2 * 0.256;
+      const [, h, w] = profile(rows, x), small2 = step2((x - (e ? 139 : 111)) / 87);
+      const length2 = (e ? 39 : 32) * (1 - 0.585 * small2), width = length2 * 0.256;
       const n = max10(8, Math.round(PI11 * (h + w) / (width * 1.45)));
       for (let j = 0; j < n; j++) {
         const a = tau10 * (j + 0.5 * (row % 2) + 0.21 * (rnd() - 0.5)) / n;
@@ -88401,7 +88435,7 @@ function surface3(e, detail3, rnd) {
         const l = min10(base2 - x0 - 1, length2 * (0.82 + 0.3 * rnd()));
         const span5 = width / (0.5 * (h + w)) * (0.88 + 0.26 * rnd());
         const curl = (rnd() - 0.5) * 0.45 * span5;
-        const raised = (1.4 + 2.1 * rnd()) * (1 - 0.54 * small), offset2 = pos.length / 3;
+        const raised = (1.4 + 2.1 * rnd()) * (1 - 0.54 * small2), offset2 = pos.length / 3;
         for (let i = 0; i <= 3; i++) for (let side2 = -1; side2 <= 1; side2++) {
           const u = i / 3, z = abs9(side2), f = u - 0.22 * z * u ** 4;
           const move = span5 * side2 * (0.91 + 0.19 * sin12(PI11 * u) - 0.49 * u ** 5);
@@ -88416,8 +88450,8 @@ function surface3(e, detail3, rnd) {
             0.16 * side2
           );
           if (i && side2 > -1) {
-            const p2 = offset2 + (i - 1) * 3 + side2;
-            idx.push(p2, p2 + 3, p2 + 1, p2 + 1, p2 + 3, p2 + 4);
+            const p3 = offset2 + (i - 1) * 3 + side2;
+            idx.push(p3, p3 + 3, p3 + 1, p3 + 1, p3 + 3, p3 + 4);
           }
         }
       }
@@ -88432,29 +88466,29 @@ function surface3(e, detail3, rnd) {
   return g;
 }
 function flexible(mesh3, neck2, e) {
-  const g = mesh3.geometry, p2 = g.attributes.position, n = g.attributes.normal;
+  const g = mesh3.geometry, p3 = g.attributes.position, n = g.attributes.normal;
   g.boundingSphere = new Sphere(vec(), 386);
-  p2.setUsage(DynamicDrawUsage);
+  p3.setUsage(DynamicDrawUsage);
   n.setUsage(DynamicDrawUsage);
-  const src = p2.array.slice(), normal2 = n.array.slice(), pivot2 = neck2.position;
-  const start2 = e ? 50 : 52, stop = e ? 236 : 201, weight = new Float32Array(p2.count);
-  let first = p2.count;
-  for (let i = 0; i < p2.count; i++) {
-    weight[i] = step2((p2.getX(i) - start2) / (stop - start2));
-    if (weight[i] > 0 && first === p2.count) first = i;
+  const src = p3.array.slice(), normal2 = n.array.slice(), pivot2 = neck2.position;
+  const start2 = e ? 50 : 52, stop = e ? 236 : 201, weight = new Float32Array(p3.count);
+  let first = p3.count;
+  for (let i = 0; i < p3.count; i++) {
+    weight[i] = step2((p3.getX(i) - start2) / (stop - start2));
+    if (weight[i] > 0 && first === p3.count) first = i;
   }
   const m = new Matrix4(), origin2 = pivot2.toArray();
   return () => {
     if (!mesh3.visible) return;
     const a = m.makeRotationFromQuaternion(neck2.quaternion).elements;
-    for (let i = first, k = i * 3; i < p2.count; i++, k += 3) {
+    for (let i = first, k = i * 3; i < p3.count; i++, k += 3) {
       const t = weight[i], x = src[k] - pivot2.x, y = src[k + 1] - pivot2.y, z = src[k + 2] - pivot2.z;
       for (let j = 0; j < 3; j++) {
-        p2.array[k + j] = src[k + j] + t * (a[j] * x + a[j + 4] * y + a[j + 8] * z - (src[k + j] - origin2[j]));
+        p3.array[k + j] = src[k + j] + t * (a[j] * x + a[j + 4] * y + a[j + 8] * z - (src[k + j] - origin2[j]));
         n.array[k + j] = mix5(normal2[k + j], a[j] * normal2[k] + a[j + 4] * normal2[k + 1] + a[j + 8] * normal2[k + 2], t);
       }
     }
-    p2.needsUpdate = n.needsUpdate = true;
+    p3.needsUpdate = n.needsUpdate = true;
   };
 }
 function mantle(frame3, neck2, e, size) {
@@ -88603,8 +88637,8 @@ function plumage2(fine, rnd) {
 }
 function batch4() {
   const xyz = [], rgb2 = [], uv2 = [], ix = [];
-  function add3(p2, c2, l, u, v2) {
-    xyz.push(p2.x, p2.y, p2.z);
+  function add3(p3, c2, l, u, v2) {
+    xyz.push(p3.x, p3.y, p3.z);
     rgb2.push(c2.r * l, c2.g * l, c2.b * l);
     uv2.push(u, v2);
   }
@@ -88621,8 +88655,8 @@ function batch4() {
   function oval(x, y, z, rx, ry, rz, c2, n = 14, tilt = 0) {
     grid2(n >> 1, n, (u, v2) => {
       const q = (u - 0.5) * PI12, r = cos12(q), a = rx * sin13(q), b = ry * r * cos12(v2 * turn), d = rz * r * sin13(v2 * turn);
-      const p2 = V9(x + a * cos12(tilt) - b * sin13(tilt), y + a * sin13(tilt) + b * cos12(tilt), z + d);
-      add3(p2, typeof c2 === "function" ? c2(a, b, d) : c2, 0.98 + 0.09 * b / ry, 4 * v2, u);
+      const p3 = V9(x + a * cos12(tilt) - b * sin13(tilt), y + a * sin13(tilt) + b * cos12(tilt), z + d);
+      add3(p3, typeof c2 === "function" ? c2(a, b, d) : c2, 0.98 + 0.09 * b / ry, 4 * v2, u);
     });
   }
   function loft2(rows, color2, n = 30, steps = 2) {
@@ -88630,8 +88664,8 @@ function batch4() {
     grid2(last2 * steps, n, (u, v2) => {
       const j = min11(last2 - 1, floor6(u * last2)), f = u * last2 - j;
       const [x, y, h, d] = rows[j].map((a2, k) => {
-        const b2 = rows[j + 1][k], p2 = rows[max11(0, j - 1)][k], q = rows[min11(last2, j + 2)][k];
-        return lerp4(a2, b2, ease5(f)) + 0.5 * f * (1 - f) * ((b2 - p2) * (1 - f) - (q - a2) * f);
+        const b2 = rows[j + 1][k], p3 = rows[max11(0, j - 1)][k], q = rows[min11(last2, j + 2)][k];
+        return lerp4(a2, b2, ease5(f)) + 0.5 * f * (1 - f) * ((b2 - p3) * (1 - f) - (q - a2) * f);
       });
       const b = cos12(v2 * turn), a = sin13(v2 * turn);
       add3(
@@ -88643,12 +88677,12 @@ function batch4() {
       );
     });
   }
-  function rod(p2, q, r, k, color2, n = 7) {
-    const f = q.clone().sub(p2).normalize(), a = V9().crossVectors(f, abs10(f.y) > 0.89 ? V9(1, 0, 0) : V9(0, 1, 0)).normalize();
+  function rod(p3, q, r, k, color2, n = 7) {
+    const f = q.clone().sub(p3).normalize(), a = V9().crossVectors(f, abs10(f.y) > 0.89 ? V9(1, 0, 0) : V9(0, 1, 0)).normalize();
     const b = V9().crossVectors(f, a).normalize();
     grid2(1, n, (u, v2) => {
       const x = lerp4(r, k, u);
-      add3(p2.clone().lerp(q, u).addScaledVector(a, cos12(v2 * turn) * x).addScaledVector(b, sin13(v2 * turn) * x), color2, 1, v2, u);
+      add3(p3.clone().lerp(q, u).addScaledVector(a, cos12(v2 * turn) * x).addScaledVector(b, sin13(v2 * turn) * x), color2, 1, v2, u);
     });
   }
   function feather(start2, end2, width, c2, edge, axis2 = V9(0, 1, 0), bend = V9(), rows = 6) {
@@ -88711,14 +88745,14 @@ function cover2(parent, coat3, seed2, patches, down = false) {
   coat3.detail.layers.push({ parent, build: build3 });
 }
 function vision(head, x, y, z, r, iris) {
-  const lens = batch4(), targets = [];
+  const lens2 = batch4(), targets = [];
   const unit2 = group3(head, "Blink", x, y);
   for (const s2 of [-1, 1]) {
-    lens.oval(0, 0, z * s2, r * 1.13, r * 1.07, r * 0.31, black, 16);
-    lens.grid(5, 44, (u, v2, j, k) => {
+    lens2.oval(0, 0, z * s2, r * 1.13, r * 1.07, r * 0.31, black, 16);
+    lens2.grid(5, 44, (u, v2, j, k) => {
       const a = v2 * turn, rho = u * r;
       const light2 = 0.69 + 0.15 * cos12(k * 5.62) + 0.18 * cos12(k * 2.63 + j * 0.29) - 0.18 * sin13(a);
-      lens.add(
+      lens2.add(
         V9(cos12(a) * rho, sin13(a) * rho, s2 * (z + r * (0.16 + 0.31 * sqrt8(1 - u * u)))),
         iris,
         light2 * (1 + 0.54 * sin13(u * PI12)),
@@ -88726,16 +88760,16 @@ function vision(head, x, y, z, r, iris) {
         u
       );
     });
-    lens.oval(0.06 * r, 0, (z + 0.34 * r) * s2, r * 0.63, r * 0.67, r * 0.24, black, 22);
-    lens.oval(0.26 * r, 0.32 * r, (z + 0.565 * r) * s2, r * 0.154, r * 0.139, r * 0.08, C7(16777215).multiplyScalar(2.7), 8);
-    lens.oval(-0.27 * r, -0.23 * r, (z + 0.55 * r) * s2, r * 0.071, r * 0.062, r * 0.042, sky, 6);
+    lens2.oval(0.06 * r, 0, (z + 0.34 * r) * s2, r * 0.63, r * 0.67, r * 0.24, black, 22);
+    lens2.oval(0.26 * r, 0.32 * r, (z + 0.565 * r) * s2, r * 0.154, r * 0.139, r * 0.08, C7(16777215).multiplyScalar(2.7), 8);
+    lens2.oval(-0.27 * r, -0.23 * r, (z + 0.55 * r) * s2, r * 0.071, r * 0.062, r * 0.042, sky, 6);
     for (let j = 0; j < 12; j++) {
       const pt = (a) => V9(-1.09 * r * cos12(a), r * 1.01 * sin13(a), s2 * (z + r * 0.092));
-      lens.rod(pt(j * PI12 / 12), pt((j + 1) * PI12 / 12), r * 0.088, r * 0.088, ink, 5);
+      lens2.rod(pt(j * PI12 / 12), pt((j + 1) * PI12 / 12), r * 0.088, r * 0.088, ink, 5);
     }
     targets.push(group3(head, "Corneal focus", x, y, (z + 0.565 * r) * s2));
   }
-  lens.mesh(unit2, "Iris and catchlight", shine);
+  lens2.mesh(unit2, "Iris and catchlight", shine);
   return { eye: targets[0], otherEye: targets[1], blink(t) {
     const u = (t % 5.63 + 5.63) % 5.63;
     unit2.scale.y = 1 - 0.97 * (pulse2(u, 1.21, 1.26, 1.28, 1.352) + pulse2(u, 4.61, 4.65, 4.67, 4.72));
@@ -88748,8 +88782,8 @@ function neck(parent, coat3, R, color2, high) {
     tube.add(V9(), color2(u, cos12(v2 * turn), sin13(v2 * turn)), 0.96 + 0.09 * cos12(6 * PI12 * v2), v2 * 4, u * 2);
   });
   const m = tube.mesh(parent, "Flexible neck and throat", coat3);
-  const g = m.geometry, p2 = g.attributes.position;
-  p2.setUsage(DynamicDrawUsage);
+  const g = m.geometry, p3 = g.attributes.position;
+  p3.setUsage(DynamicDrawUsage);
   g.attributes.normal.setUsage(DynamicDrawUsage);
   g.boundingSphere = new Sphere(V9(), 1120);
   for (let i = 0; i <= rows; i++) mids.push(V9());
@@ -88762,10 +88796,10 @@ function neck(parent, coat3, R, color2, high) {
       const d = max11(0.01, hypot6(dx, dy)), u = j / rows, r = R(u);
       for (let i = 0; i < n; i++) {
         const t = turn * i / n, h = cos12(t) * r;
-        p2.setXYZ(j * n + i, a.x + h * dy / d, a.y - h * dx / d, a.z - sin13(t) * r * 0.89);
+        p3.setXYZ(j * n + i, a.x + h * dy / d, a.y - h * dx / d, a.z - sin13(t) * r * 0.89);
       }
     }
-    p2.needsUpdate = true;
+    p3.needsUpdate = true;
     g.computeVertexNormals();
   };
 }
@@ -88779,8 +88813,8 @@ function waves(root2, count, radius4) {
     col.push(0.47, 0.86, 0.91, c2, 0.18, 0.38, 0.43, c2 * 0.33);
   }
   const g = new BufferGeometry();
-  const p2 = new Float32BufferAttribute(pos, 3).setUsage(DynamicDrawUsage);
-  g.setAttribute("position", p2);
+  const p3 = new Float32BufferAttribute(pos, 3).setUsage(DynamicDrawUsage);
+  g.setAttribute("position", p3);
   g.setAttribute("color", new Float32BufferAttribute(col, 4));
   g.setIndex(idx);
   g.boundingSphere = new Sphere(V9(), radius4);
@@ -88796,10 +88830,10 @@ function waves(root2, count, radius4) {
       const w = width * (0.79 + 0.22 * sin13(8 * a + phase) + 0.21 * cos12(13 * a - 2 * phase)) * sin13(i * PI12 / n);
       for (let k = 0; k < 2; k++) {
         const u = (rx + w * (k - 0.5)) * c2, v2 = (rz + w * (k - 0.5)) * s2;
-        p2.setXYZ((j * (n + 1) + i) * 2 + k, x + ca * u + sa * v2, 28e-4 + 2e-4 * j, z - sa * u + ca * v2);
+        p3.setXYZ((j * (n + 1) + i) * 2 + k, x + ca * u + sa * v2, 28e-4 + 2e-4 * j, z - sa * u + ca * v2);
       }
     }
-    p2.needsUpdate = true;
+    p3.needsUpdate = true;
   }
   function wake(j, obj, rx, rz, t) {
     const { x, z } = obj.position, a = obj.rotation.y;
@@ -88815,7 +88849,7 @@ function branch(root2, rnd, high) {
   b.scale.setScalar(1e-3);
   const trunk = [[-355, -896, -170], [-329, -691, -160], [-345, -545, -152], [-293, -391, -149], [-250, -233, -98], [-204, -131, -81], [-120, -48, -28], [-57, -16, -12], [-31, -11, 0], [38, -11, 0], [69, -6, 4], [88, 11, 3]];
   function stem(points, width, tip) {
-    const curve = new CatmullRomCurve3(points.map((p2) => V9(...p2)));
+    const curve = new CatmullRomCurve3(points.map((p3) => V9(...p3)));
     const n = points.length * (high ? 5 : 3), cols = high ? 18 : 10;
     let normal2, axis2, mid;
     wood.grid(n, cols, (u, v2, j, i) => {
@@ -88864,9 +88898,9 @@ function makeSplash(root2, high, rnd) {
     drops.visible = t >= 0 && t < 0.74;
     drops.position.set(x, 0, z);
     for (let j = 0; j < 4; j++) {
-      const p2 = clamp5((t - 0.062 * j) / 1.58);
-      const r = 0.057 + 0.51 * sqrt8(p2);
-      ripple.ring(j, x + 0.014 * j, z, 0, r, r * 0.95, 0.016 * (1 - p2) * ease5(p2 * 33), t * 5 + j);
+      const p3 = clamp5((t - 0.062 * j) / 1.58);
+      const r = 0.057 + 0.51 * sqrt8(p3);
+      ripple.ring(j, x + 0.014 * j, z, 0, r, r * 0.95, 0.016 * (1 - p3) * ease5(p3 * 33), t * 5 + j);
     }
     if (!drops.visible) return;
     for (let i = 0; i < cap; i++) {
@@ -88939,8 +88973,8 @@ function kingfisher(parent, coat3, high, rnd) {
     }
     W.mesh(wing5, "Blue remiges", coat3.detail?.material || coat3);
     wings.push(wing5);
-    const p2 = V9(-2, -16, s2 * 10), k = V9(-7, -29, s2 * 10), heel = V9(-1, -41, s2 * 10);
-    legs.rod(p2, k, 2.55, 1.72, orange);
+    const p3 = V9(-2, -16, s2 * 10), k = V9(-7, -29, s2 * 10), heel = V9(-1, -41, s2 * 10);
+    legs.rod(p3, k, 2.55, 1.72, orange);
     legs.rod(k, heel, 1.74, 1.42, orange);
     for (const d of [-1, 0, 1, 2]) {
       const toe = d < 0 ? -9 : 8 - d * 4, near = d < 0 ? 12 : 6;
@@ -89146,17 +89180,17 @@ function reedNest(parent, rnd, high) {
     const span5 = 0.41 + rnd() * 0.53, h = 50 + 27 * pulse2(u, 0.2, 0.68, 0.84, 1) - 43 * ramp3(u, 0.82, 1) + 17 * rnd();
     const c2 = (u > 0.84 ? wet : straw).clone().lerp(k % 7 === 0 ? rush : k % 5 === 0 ? dry : wet, rnd() * 0.86);
     const width = 0.83 + rnd() * 3.8, lean = -16 + rnd() * 38, bend = 6 + rnd() * 23;
-    let p2 = point(a - span5 * 0.5, radius4(a, R - lean), h - bend);
+    let p3 = point(a - span5 * 0.5, radius4(a, R - lean), h - bend);
     for (let j = 1; j < 4; j++) {
       const f = j / 3, m = a + (f - 0.5) * span5;
       const q = point(m, radius4(m, R + (f - 0.5) * lean * 2), h - bend * (f - 0.5) ** 2 * 4 + 4 * rnd());
-      weave.rod(p2, q, width, width * (j === 3 ? 0.32 : 0.98), c2, 4);
-      p2 = q;
+      weave.rod(p3, q, width, width * (j === 3 ? 0.32 : 0.98), c2, 4);
+      p3 = q;
     }
   }
   for (let j = 0; j < 52; j++) {
-    const a = rnd() * turn, p2 = point(a, 119 + rnd() * 66, 52 + rnd() * 21), q = point(a + 0.38, 265 + 62 * rnd(), -12 + 18 * rnd());
-    weave.feather(p2, q, 5 + 7 * rnd(), j % 2 ? rush : wet, j % 2 ? leaf : dry, V9(sin13(a), 0.08, -cos12(a)), V9(0, 17 + rnd() * 13, 0), 4);
+    const a = rnd() * turn, p3 = point(a, 119 + rnd() * 66, 52 + rnd() * 21), q = point(a + 0.38, 265 + 62 * rnd(), -12 + 18 * rnd());
+    weave.feather(p3, q, 5 + 7 * rnd(), j % 2 ? rush : wet, j % 2 ? leaf : dry, V9(sin13(a), 0.08, -cos12(a)), V9(0, 17 + rnd() * 13, 0), 4);
   }
   for (let j = 0; j < 42; j++) {
     const x = -402 + 495 * rnd(), z = -310 - 184 * rnd();
@@ -89170,8 +89204,8 @@ function reedNest(parent, rnd, high) {
       reed2.rod(tip, tip.clone().add(V9(2, 38, 3)), 1.4, 0.47, straw);
     }
     if (j % 5 === 0) {
-      const p2 = V9(x, 0.8 + rnd() * 2, z + 106);
-      reed2.oval(p2.x, p2.y, p2.z, 39, 2.2, 27, rush, 13);
+      const p3 = V9(x, 0.8 + rnd() * 2, z + 106);
+      reed2.oval(p3.x, p3.y, p3.z, 39, 2.2, 27, rush, 13);
     }
   }
   weave.mesh(root2, "Woven rushes and wet reeds", bark2);
@@ -89382,8 +89416,8 @@ function swanProfile(root2, head, coat3, high, young, white4, shade2) {
     skin2.add(V9(), colour4, 0.995 + 0.014 * cos12(12 * turn * v2 + 8 * u) + 0.014 * sin13(i * 75.1 + j * 3.7), v2 * 6, u * 4);
   });
   const mesh3 = skin2.mesh(root2, "Continuous swan neck and crown", coat3);
-  const g = mesh3.geometry, p2 = g.attributes.position;
-  p2.setUsage(DynamicDrawUsage);
+  const g = mesh3.geometry, p3 = g.attributes.position;
+  p3.setUsage(DynamicDrawUsage);
   g.attributes.normal.setUsage(DynamicDrawUsage);
   g.boundingSphere = new Sphere(V9(), young ? 230 : 1050);
   const points = [V9(), V9(), V9(), V9(), V9()], spline = new CatmullRomCurve3(points);
@@ -89418,10 +89452,10 @@ function swanProfile(root2, head, coat3, high, young, white4, shade2) {
       b.crossVectors(forward2, a).normalize();
       for (let i = 0; i < N2; i++) {
         const h = r * cs[i], k = w * sn[i];
-        p2.setXYZ(j * N2 + i, o.x + h * a.x + k * b.x, o.y + h * a.y + k * b.y, o.z + h * a.z + k * b.z);
+        p3.setXYZ(j * N2 + i, o.x + h * a.x + k * b.x, o.y + h * a.y + k * b.y, o.z + h * a.z + k * b.z);
       }
     }
-    p2.needsUpdate = true;
+    p3.needsUpdate = true;
     g.computeVertexNormals();
   };
 }
@@ -89509,13 +89543,13 @@ function muteSwan(parent, coat3, rnd, high) {
   ]);
   const eyes = vision(head, 35, 9.6, 42.2, 6.65, C7(6504490));
   function pose(t, phase) {
-    const turn3 = 0.19 * sin13(phase * 4), bend = pulse2(phase, 1.2, 2.53, 2.94, 4.41);
+    const turn4 = 0.19 * sin13(phase * 4), bend = pulse2(phase, 1.2, 2.53, 2.94, 4.41);
     const sip = pulse2(phase, 2.03, 2.51, 2.99, 3.69), swallow = pulse2(phase, 3.53, 4.26, 4.39, 4.78);
     const watch = pulse2(phase, 4.72, 5.08, 5.66, 6.17), z = 64 * watch;
     const d = bend * (0.96 + 0.04 * sin13(phase * 12)), bob = 8 * sin13(phase * 7) + 10 * swallow;
     const px2 = 337 + 27 * cos12(phase * 3) + 325 * d - 53 * watch, py2 = 668 + bob - 573 * d - 35 * sip - 28 * watch;
     head.position.set(px2, py2, z);
-    head.rotation.set(0.047 * sin13(6 * phase), turn3 - 0.87 * watch, -0.088 - 0.41 * d - 0.056 * sin13(phase * 6) - 0.25 * sip + 0.34 * swallow, "YXZ");
+    head.rotation.set(0.047 * sin13(6 * phase), turn4 - 0.87 * watch, -0.088 - 0.41 * d - 0.056 * sin13(phase * 6) - 0.25 * sip + 0.34 * swallow, "YXZ");
     flex2(V9(219, 125, 0), V9(289 + 72 * d, 291 + 23 * d, z * 0.13), V9(214 + 251 * d - 24 * watch, 480 - 203 * d, z * 0.26), swallow);
     eyes.blink(t);
   }
@@ -89761,8 +89795,8 @@ function greyHeron(parent, coat3, rnd, high) {
     eyes.blink(t);
     const back = phase > 14, frac = back ? 1 - ramp3(phase, 15, 24.8) : ramp3(phase, 0, 9.8);
     legs.forEach(({ s: s2, upper, lower, hock, foot }, j) => {
-      const shifted = frac * 3, index = floor6(shifted), p2 = shifted - index;
-      const step5 = ramp3(p2, 0.018 + 0.5 * j, 0.48 + 0.5 * j), lift = sin13(step5 * PI12);
+      const shifted = frac * 3, index = floor6(shifted), p3 = shifted - index;
+      const step5 = ramp3(p3, 0.018 + 0.5 * j, 0.48 + 0.5 * j), lift = sin13(step5 * PI12);
       const along2 = (index + step5 - frac * 3) * 592 / 3 + 84 * (j - 0.5);
       const f = V9(along2, -42 + 109 * lift, s2 * 58), hip = V9(32, level - 67, s2 * 44);
       const mid = hip.clone().lerp(f, 0.46), len = hip.distanceTo(f);
@@ -89823,7 +89857,7 @@ var init_waterbirds = __esm({
     init_waterbird_views();
     ({ PI: PI12, cos: cos12, sin: sin13, sqrt: sqrt8, abs: abs10, hypot: hypot6, max: max11, min: min11, pow: pow10, atan2: atan23, floor: floor6 } = Math);
     turn = PI12 * 2;
-    V9 = (...p2) => new Vector3(...p2);
+    V9 = (...p3) => new Vector3(...p3);
     C7 = (c2) => new Color(c2);
     lerp4 = (a, b, u) => a + (b - a) * u;
     clamp5 = (t) => max11(0, min11(1, t));
@@ -90073,12 +90107,12 @@ function makeRocks(scene, rnd) {
   return rocks2;
 }
 function batch5() {
-  const p2 = [], rgb2 = [], tri2 = [], sections = [];
+  const p3 = [], rgb2 = [], tri2 = [], sections = [];
   function ring(count, n, fn) {
-    const first = p2.length / 3;
+    const first = p3.length / 3;
     for (let i = 0; i < count; i++) for (let j = 0; j < n; j++) {
       const [x, y, z, c2] = fn(i, j * tau11 / n);
-      p2.push(x, y, z);
+      p3.push(x, y, z);
       rgb2.push(c2.r, c2.g, c2.b);
       if (i) {
         const a = first + i * n + j, b = a - j + (j + 1) % n;
@@ -90104,18 +90138,18 @@ function batch5() {
   }
   function tube(sizes, tints, n = 7) {
     const points = sizes.map(() => vec5());
-    sections.push({ first: p2.length / 3, points, n, sizes });
+    sections.push({ first: p3.length / 3, points, n, sizes });
     ring(sizes.length, n, (i, a) => [0, 0, 0, colour(tints[i]).multiplyScalar(0.83 + 0.16 * cos13(a))]);
     return points;
   }
   function finish2(group5, name, mat) {
-    const g = new BufferGeometry(), attr = new Float32BufferAttribute(p2, 3);
+    const g = new BufferGeometry(), attr = new Float32BufferAttribute(p3, 3);
     g.setAttribute("position", attr);
     g.setAttribute("color", new Float32BufferAttribute(rgb2, 3));
     g.setIndex(tri2);
     if (sections.length) {
       attr.setUsage(DynamicDrawUsage);
-      g.setAttribute("normal", new BufferAttribute(new Float32Array(p2.length), 3).setUsage(DynamicDrawUsage));
+      g.setAttribute("normal", new BufferAttribute(new Float32Array(p3.length), 3).setUsage(DynamicDrawUsage));
       g.boundingSphere = new Sphere(vec5(), 61);
     } else g.computeVertexNormals();
     const obj = new Mesh(g, mat);
@@ -90160,7 +90194,7 @@ function wetShell(map, key2) {
 function loft(px0, px1, steps, cols, arch, shift) {
   const c2 = shapes.crayfish, ok = c2.x.map((x, i) => [x, c2.t[i], c2.b[i]]).filter((v2) => v2[1] !== null);
   const xs = ok.map((v2) => v2[0]), ts = ok.map((v2) => v2[1]), bs = ok.map((v2) => v2[2]);
-  const p2 = [], t = [], k = [], q = [];
+  const p3 = [], t = [], k = [], q = [];
   for (let i = 0; i <= steps; i++) {
     const u = i / steps, px2 = px0 + (px1 - px0) * u, mid = 515, half = max12(0.1, (span3(xs, bs, px2) - span3(xs, ts, px2)) / 2);
     const [up5, down, seat] = arch(px2), w = half * unit;
@@ -90180,7 +90214,7 @@ function loft(px0, px1, steps, cols, arch, shift) {
     for (let j = 0; j <= cols; j++) {
       const a = tau11 * j / cols - PI13, [y, z] = at2(a), g = abs11(a) / PI13 * 24, f = min12(23, Math.floor(g));
       const d = min12(1, (arc[f] + (arc[f + 1] - arc[f]) * (g - f)) / flank), sign3 = a < 0 ? -1 : 1;
-      p2.push(lineX(px2) - (shift ? shift(px2, a) : 0), seat + y, z);
+      p3.push(lineX(px2) - (shift ? shift(px2, a) : 0), seat + y, z);
       t.push(px2 / 1536, 1 - (mid + sign3 * half * 0.965 * d) / 1024);
       const shade2 = 1 - 0.45 * smooth4((-cos13(a) + 0.15) * 1.3);
       k.push(shade2, shade2 * 0.97, shade2 * 0.92);
@@ -90190,11 +90224,11 @@ function loft(px0, px1, steps, cols, arch, shift) {
       }
     }
   }
-  return { p: p2, t, k, q };
+  return { p: p3, t, k, q };
 }
-function build(parent, name, mat, { p: p2, t, k, q }, weld = 0) {
+function build(parent, name, mat, { p: p3, t, k, q }, weld = 0) {
   const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+  g.setAttribute("position", new Float32BufferAttribute(p3, 3));
   g.setAttribute("uv", new Float32BufferAttribute(t, 2));
   g.setAttribute("color", new Float32BufferAttribute(k, 3));
   g.setIndex(q);
@@ -90213,30 +90247,30 @@ function build(parent, name, mat, { p: p2, t, k, q }, weld = 0) {
   parent.add(m);
   return m;
 }
-function inflate(key2, box, cols, rows, place, power = 0.5) {
+function inflate(key2, box2, cols, rows, place, power = 0.5) {
   const W = cols * 4, H = rows * 4, canvas2 = document.createElement("canvas");
   canvas2.width = W;
   canvas2.height = H;
   const x = canvas2.getContext("2d", { willReadFrequently: true }), img = photo(key2), sx = img.width / 1536, sy = img.height / 1024;
-  x.drawImage(img, box[0] * sx, box[1] * sy, (box[2] - box[0]) * sx, (box[3] - box[1]) * sy, 0, 0, W, H);
+  x.drawImage(img, box2[0] * sx, box2[1] * sy, (box2[2] - box2[0]) * sx, (box2[3] - box2[1]) * sy, 0, 0, W, H);
   const a = x.getImageData(0, 0, W, H).data, d = new Float32Array(W * H);
   for (let i = 0; i < W * H; i++) d[i] = a[4 * i + 3] > 128 ? 1e3 : 0;
   const relax = (i, j, k2) => {
     const u = i + j * W;
     for (const [m, n, l] of k2) {
-      const p3 = i + m, q2 = j + n;
-      d[u] = min12(d[u], (p3 < 0 || q2 < 0 || p3 >= W || q2 >= H ? 0 : d[p3 + q2 * W]) + l);
+      const p4 = i + m, q2 = j + n;
+      d[u] = min12(d[u], (p4 < 0 || q2 < 0 || p4 >= W || q2 >= H ? 0 : d[p4 + q2 * W]) + l);
     }
   };
   for (let j = 0; j < H; j++) for (let i = 0; i < W; i++) relax(i, j, [[-1, 0, 1], [0, -1, 1], [-1, -1, 1.41], [1, -1, 1.41]]);
   for (let j = H - 1; j >= 0; j--) for (let i = W - 1; i >= 0; i--) relax(i, j, [[1, 0, 1], [0, 1, 1], [1, 1, 1.41], [-1, 1, 1.41]]);
-  const p2 = [], t = [], k = [], q = [];
+  const p3 = [], t = [], k = [], q = [];
   for (const face of [1, -1]) {
-    const base2 = p2.length / 3;
+    const base2 = p3.length / 3;
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
       const u = min12(W - 1, i * 4), v2 = min12(H - 1, j * 4), h = (d[u + v2 * W] / H) ** power;
-      const px2 = box[0] + (box[2] - box[0]) * i / cols, py2 = box[1] + (box[3] - box[1]) * j / rows;
-      p2.push(...place(px2, py2, h, face));
+      const px2 = box2[0] + (box2[2] - box2[0]) * i / cols, py2 = box2[1] + (box2[3] - box2[1]) * j / rows;
+      p3.push(...place(px2, py2, h, face));
       t.push(px2 / 1536, 1 - py2 / 1024);
       const c2 = face > 0 ? 1 : 0.62;
       k.push(c2, c2 * 0.97, c2 * 0.92);
@@ -90246,7 +90280,7 @@ function inflate(key2, box, cols, rows, place, power = 0.5) {
       }
     }
   }
-  return { p: p2, t, k, q };
+  return { p: p3, t, k, q };
 }
 function shell(body2, tail2, rnd, detail3) {
   const trim = batch5(), eyes = batch5(), under = batch5(), map = skinMap("crayfish");
@@ -90310,27 +90344,27 @@ function path2(t) {
   const yaw2 = -0.18 - 0.36 * u - 0.21 * (ease15(3.86, 5.75) - ease15(9.28, 10.68)) + 0.11 * (ease15(23.5, 24.86) - ease15(26.45, 28.36));
   return { x, z, yaw: yaw2, c: cos13(yaw2), s: sin14(yaw2) };
 }
-function height(p2, x, z) {
-  return shelf(p2.x + p2.c * x + p2.s * z, p2.z - p2.s * x + p2.c * z);
+function height(p3, x, z) {
+  return shelf(p3.x + p3.c * x + p3.s * z, p3.z - p3.s * x + p3.c * z);
 }
-function stride(p2, footX, footZ) {
-  return [p2.x + p2.c * footX + p2.s * footZ, p2.z - p2.s * footX + p2.c * footZ];
+function stride(p3, footX, footZ) {
+  return [p3.x + p3.c * footX + p3.s * footZ, p3.z - p3.s * footX + p3.c * footZ];
 }
 function mussels(rocks2, root2) {
-  const shells = batch5(), meat = batch5(), p2 = path2(8.3);
-  const [X2, Z2] = stride(p2, 16.8, 2.45), Y = shelf(X2, Z2);
+  const shells = batch5(), meat = batch5(), p3 = path2(8.3);
+  const [X2, Z2] = stride(p3, 16.8, 2.45), Y = shelf(X2, Z2);
   function valve(x, z, angle2, scale3, open, hinged) {
     const h = shelf(x, z) + 0.39 * scale3;
-    for (const inside of [false, true]) {
+    for (const inside2 of [false, true]) {
       shells.ring(23, 19, (i, a) => {
-        const t = i / 22, b = inside ? -a : a, w = Math.pow(sin14(PI13 * t), 0.53) * (0.58 + 0.71 * t);
+        const t = i / 22, b = inside2 ? -a : a, w = Math.pow(sin14(PI13 * t), 0.53) * (0.58 + 0.71 * t);
         const u = (t - 0.53) * 5.88 * scale3;
         const v2 = 1.52 * cos13(b) * w * scale3;
         const thickness2 = 0.97 * w * sin14(b) * scale3;
-        const hi = inside ? 15458509 : 2241348, lo = inside ? 5464200 : 397089;
+        const hi = inside2 ? 15458509 : 2241348, lo = inside2 ? 5464200 : 397089;
         const c2 = colour(lo).lerp(colour(hi), 0.42 + 0.37 * cos13(b + u) + 0.18 * sin14(5 * u + b));
         const lip2 = hinged ? 1.13 * scale3 * w : 0;
-        const y = lip2 + (hinged ? -1 : 1) * thickness2 * (inside ? 0.64 : 1);
+        const y = lip2 + (hinged ? -1 : 1) * thickness2 * (inside2 ? 0.64 : 1);
         const zlocal = v2 * cos13(open) - y * sin14(open);
         return [
           x + u * cos13(angle2) - zlocal * sin14(angle2),
@@ -90380,8 +90414,8 @@ function shoreRipples(scene) {
   const ripples2 = [], n = 48, idx = [];
   for (const [start2, end2] of [[16.76, 18.31], [23.02, 24.64]]) {
     for (let k = 0; k < 7; k++) {
-      const t = mix7(start2, end2, k / 6), p2 = path2(t), x = (k - 3) * (start2 < 20 ? 5 : -5);
-      const [cx, cz] = stride(p2, x, (k % 2 ? 1 : -1) * (k === 0 ? 3 : 6));
+      const t = mix7(start2, end2, k / 6), p3 = path2(t), x = (k - 3) * (start2 < 20 ? 5 : -5);
+      const [cx, cz] = stride(p3, x, (k % 2 ? 1 : -1) * (k === 0 ? 3 : 6));
       ripples2.push({ t, cx: cx * 0.01, cz: cz * 0.01 });
       const off = (ripples2.length - 1) * (n + 1) * 3;
       for (let j = 0; j < n; j++) for (let i = 0; i < 2; i++) {
@@ -90466,21 +90500,21 @@ function walkingLegs(root2, detail3) {
   const face = vec5(), lift3 = vec5(), across = vec5(), basis = new Matrix4();
   const a = vec5(), b = vec5(), c2 = vec5(), d = vec5(), e = vec5();
   const footX = [15.92, 10.84, 6.1, -0.78, -6.2], footZ = [9.5, 12.01, 11.51, 11.93, 9.16];
-  return (t, p2, base2, turn3, food) => {
+  return (t, p3, base2, turn4, food) => {
     for (const { i, sign: sign3, points: q } of legs) {
       if (i === 0) {
         const sway = 0.22 * sin14(0.9 * t + sign3), open = 0.5 + 0.5 * sin14(0.61 * t + 2 * sign3);
         const X3 = 19.6 + sway, Z3 = sign3 * (4.2 + 0.9 * open);
-        e.set(X3, height(p2, X3, Z3) - base2 + 1.15 + 0.25 * sin14(1.7 * t + sign3), Z3);
+        e.set(X3, height(p3, X3, Z3) - base2 + 1.15 + 0.25 * sin14(1.7 * t + sign3), Z3);
         if (food.grip > 0) {
           a.copy(food.target);
           a.z += sign3 * (0.7 + 0.3 * (1 - food.pull));
           a.y += 0.1;
           e.lerp(a, food.grip * 0.94);
         }
-        a.set(9.3, -1.35, 2.3 * sign3).applyQuaternion(turn3);
-        b.set(10.6, -1, 4.7 * sign3).applyQuaternion(turn3);
-        c2.set(12.2, 1.05 + 0.2 * sin14(1.1 * t + sign3), sign3 * (6.9 + 0.4 * open)).applyQuaternion(turn3);
+        a.set(9.3, -1.35, 2.3 * sign3).applyQuaternion(turn4);
+        b.set(10.6, -1, 4.7 * sign3).applyQuaternion(turn4);
+        c2.set(12.2, 1.05 + 0.2 * sin14(1.1 * t + sign3), sign3 * (6.9 + 0.4 * open)).applyQuaternion(turn4);
         face.subVectors(e, c2);
         const reach = face.length();
         face.multiplyScalar(1 / reach);
@@ -90512,9 +90546,9 @@ function walkingLegs(root2, detail3) {
       const phase = clock2 - Math.floor(clock2), when = t - phase * cycle + cycle * 0.33;
       const u = smooth4((phase - 0.61) / 0.39), x = footX[i] + 0.67 * sign3 * sin14(i + 1.3), z = sign3 * footZ[i] + 0.45 * cos13(2.8 * i);
       const from = stride(path2(when), x, z), to = stride(path2(when + cycle), x, z);
-      const X2 = mix7(from[0], to[0], u), Z2 = mix7(from[1], to[1], u), dx = X2 - p2.x, dz = Z2 - p2.z;
+      const X2 = mix7(from[0], to[0], u), Z2 = mix7(from[1], to[1], u), dx = X2 - p3.x, dz = Z2 - p3.z;
       const lift = sin14(PI13 * u) * min12(2.6, hypot7(to[0] - from[0], to[1] - from[1]) * 0.62);
-      e.set(dx * p2.c - dz * p2.s, shelf(X2, Z2) - base2 + lift, dx * p2.s + dz * p2.c);
+      e.set(dx * p3.c - dz * p3.s, shelf(X2, Z2) - base2 + lift, dx * p3.s + dz * p3.c);
       if (i === 0 && food.grip > 0) {
         const hold = food.grip * (1 - 0.12 * food.work * (0.5 + 0.5 * sin14(t * 9 + sign3)));
         a.copy(food.target);
@@ -90523,9 +90557,9 @@ function walkingLegs(root2, detail3) {
         e.lerp(a, hold);
         e.y += 1.18 * sin14(PI13 * hold);
       }
-      a.set(8.43 - i * 2.06, -1.27, 2.98 * sign3).applyQuaternion(turn3);
-      b.set(8.9 - i * 2.4, -1.66, 4.78 * sign3).applyQuaternion(turn3);
-      c2.set(0.4 * e.x + 0.6 * b.x, 1.36 + 0.73 * sin14(1.62 * i) + lift * 0.86 + abs11(e.y + 6) * 0.06, sign3 * (8.41 + sin14(i * 1.4))).applyQuaternion(turn3);
+      a.set(8.43 - i * 2.06, -1.27, 2.98 * sign3).applyQuaternion(turn4);
+      b.set(8.9 - i * 2.4, -1.66, 4.78 * sign3).applyQuaternion(turn4);
+      c2.set(0.4 * e.x + 0.6 * b.x, 1.36 + 0.73 * sin14(1.62 * i) + lift * 0.86 + abs11(e.y + 6) * 0.06, sign3 * (8.41 + sin14(i * 1.4))).applyQuaternion(turn4);
       d.set(mix7(c2.x, e.x, 0.94), mix7(c2.y, e.y, 0.72), e.z + sign3 * 0.79);
       if (i === 0 && food.grip > 0) {
         c2.x += food.grip * 1.48;
@@ -90562,7 +90596,7 @@ function walkingLegs(root2, detail3) {
           const spread = i === 1 ? 1 : 5, sniff = sin14(f * 5.24 - u) * 0.78 + 0.35 * sin14(t * 11.2 + sign3);
           tip.set(11.03 + 16 * u, 1.17 + 3.66 * sin14(2.47 * u) - u * (1.6 + i * 0.5 + sniff), sign3 * (0.98 + u * spread + sniff * u));
         }
-        tip.applyQuaternion(turn3);
+        tip.applyQuaternion(turn4);
         if (i === 3 && food.grip > 0) {
           const sweep = food.work * sin14(23.2 * t + 1.3 * sign3);
           b.copy(food.target);
@@ -90600,9 +90634,9 @@ function contact(rocks2) {
   };
   mesh3.frustumCulled = false;
   rocks2.add(mesh3);
-  return (p2) => {
+  return (p3) => {
     for (let i = 0; i < v2.length; i++) {
-      const [x, z] = stride(p2, ...v2[i]);
+      const [x, z] = stride(p3, ...v2[i]);
       a.setXYZ(i, x, shelf(x, z) + 0.16, z);
     }
     a.needsUpdate = true;
@@ -90624,21 +90658,21 @@ function createCrayfish(scene, textureSize2 = 8192) {
   eye.position.set(11.6, 1.1, 2.4);
   body2.add(eye);
   function update(t) {
-    const clock2 = (t % 31 + 31) % 31, p2 = path2(t), h = shelf(p2.x, p2.z);
+    const clock2 = (t % 31 + 31) % 31, p3 = path2(t), h = shelf(p3.x, p3.z);
     const dip = smooth4((clock2 - 7.18) / 0.9) * (1 - smooth4((clock2 - 8.31) / 0.81));
     const chew = smooth4((clock2 - 8.95) / 0.23) * (1 - smooth4((clock2 - 11.34) / 0.17));
     const speed = min12(1, abs11(path2(t + 0.12).x - path2(t - 0.12).x) / 3.62);
     const lift = sin14(t * 2.1) * 0.12 + 0.27 * sin14(t * 24.84) * speed;
     const y = h + 6.9 + lift + 0.65 * speed - 0.35 * dip;
-    const pitch = Math.atan2(height(p2, 10, 0) - height(p2, -10, 0), 20);
-    const roll = Math.atan2(height(p2, 0, -7) - height(p2, 0, 7), 14);
-    root2.position.set(shoreX + p2.x * 0.01, y * 0.01, shoreZ + p2.z * 0.01);
-    root2.rotation.y = p2.yaw;
+    const pitch = Math.atan2(height(p3, 10, 0) - height(p3, -10, 0), 20);
+    const roll = Math.atan2(height(p3, 0, -7) - height(p3, 0, 7), 14);
+    root2.position.set(shoreX + p3.x * 0.01, y * 0.01, shoreZ + p3.z * 0.01);
+    root2.rotation.y = p3.yaw;
     body2.rotation.set(roll + 0.032 * sin14(12.42 * t) * speed, 0, pitch + 0.029 * sin14(1.7 * t) - 0.109 * dip + 0.014 * chew * sin14(t * 12.03));
     tail2.rotation.y = 0.065 * sin14(2.6 * t) * speed;
     tail2.rotation.z = 0.074 + 0.053 * sin14(3.14 * t) * speed + pitch * 0.13;
-    pose(t, p2, y, body2.quaternion, meal(clock2, p2, y, body2.quaternion));
-    shade2(p2);
+    pose(t, p3, y, body2.quaternion, meal(clock2, p3, y, body2.quaternion));
+    shade2(p3);
     ripples2(clock2);
   }
   update(0);
@@ -90699,7 +90733,7 @@ function spiralTongue(parent, { length: length2, base: base2, tip, turns = 3.3, 
   mesh3.name = "Proboscis";
   mesh3.castShadow = mesh3.receiveShadow = true;
   parent.add(mesh3);
-  const d = V10(), f = V10(), side2 = V10(), p2 = V10(), h = V10(), n = V10(), end2 = V10();
+  const d = V10(), f = V10(), side2 = V10(), p3 = V10(), h = V10(), n = V10(), end2 = V10();
   function pose(out, aim) {
     d.subVectors(aim, mouth);
     const y = d.dot(up5);
@@ -90711,23 +90745,23 @@ function spiralTongue(parent, { length: length2, base: base2, tip, turns = 3.3, 
     const L1 = length2 * knee, L2 = length2 - L1, D = min13(length2 * 0.995, max13(Math.abs(L1 - L2) * 1.05, hypot8(reach, y)));
     const lift = acos2(min13(1, max13(-1, (L1 * L1 + D * D - L2 * L2) / (2 * L1 * D)))), line2 = atan24(y, reach);
     const first = line2 + lift, second = line2 - acos2(min13(1, max13(-1, (L2 * L2 + D * D - L1 * L1) / (2 * L2 * D))));
-    p2.copy(mouth);
+    p3.copy(mouth);
     for (let i = 0; i <= N2; i++) {
       const u = i / N2, coil = -0.55 - tau12 * turns * u ** 1.55;
       const straight = mix8(first, second, ease6((u - knee + 0.055) / 0.11));
       const o = ease6(out * 1.7 - u * 0.7), a2 = mix8(coil, straight, o);
       h.copy(f).multiplyScalar(cos14(a2)).addScaledVector(up5, sin15(a2));
-      if (i) p2.addScaledVector(h, length2 / N2);
+      if (i) p3.addScaledVector(h, length2 / N2);
       n.copy(f).multiplyScalar(-sin15(a2)).addScaledVector(up5, cos14(a2));
       const r = mix8(base2, tip, u ** 0.8) * (1 + 0.05 * (i % 2)) * (1 + 0.35 * ease6((0.03 - u) * 40));
       for (let j = 0; j <= M; j++) {
         const t = tau12 * j / M, s2 = sin15(t), k = cos14(t), w = r * (1 + 0.24 * s2 * s2), q = i * (M + 1) + j;
         const dip = 1 - 0.22 * Math.abs(k) ** 8;
-        P.setXYZ(q, p2.x + n.x * k * r * dip + side2.x * s2 * w, p2.y + n.y * k * r * dip + side2.y * s2 * w, p2.z + n.z * k * r * dip + side2.z * s2 * w);
+        P.setXYZ(q, p3.x + n.x * k * r * dip + side2.x * s2 * w, p3.y + n.y * k * r * dip + side2.y * s2 * w, p3.z + n.z * k * r * dip + side2.z * s2 * w);
         Q.setXYZ(q, n.x * k + side2.x * s2, n.y * k + side2.y * s2, n.z * k + side2.z * s2);
       }
     }
-    end2.copy(p2);
+    end2.copy(p3);
     P.needsUpdate = Q.needsUpdate = true;
     return end2;
   }
@@ -90740,16 +90774,16 @@ function beeTongue(parent, scale3 = 1) {
   const horn2 = new MeshStandardMaterial({ color: 4858126, roughness: 0.24, side: DoubleSide }), palp = new MeshStandardMaterial({ color: 7027226, roughness: 0.4 });
   const sheath = 0.5 * scale3, reach = 0.86 * scale3;
   function loft2(name, L, rows, cols, at2, mat, parentNode) {
-    const p2 = [], q2 = [];
+    const p3 = [], q2 = [];
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
-      p2.push(...at2(i / rows, j / cols));
+      p3.push(...at2(i / rows, j / cols));
       if (i && j) {
         const n = i * (cols + 1) + j;
         q2.push(n - cols - 2, n - 1, n, n - cols - 2, n, n - cols - 1);
       }
     }
     const g2 = new BufferGeometry();
-    g2.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g2.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g2.setIndex(q2);
     g2.computeVertexNormals();
     const m = new Mesh(g2, mat);
@@ -90829,7 +90863,7 @@ var init_tongues = __esm({
     init_three_webgpu();
     ({ sin: sin15, cos: cos14, PI: PI14, min: min13, max: max13, acos: acos2, atan2: atan24, hypot: hypot8 } = Math);
     tau12 = 2 * PI14;
-    V10 = (...p2) => new Vector3(...p2);
+    V10 = (...p3) => new Vector3(...p3);
     C8 = (h) => new Color(h);
     ease6 = (x) => (x = min13(1, max13(0, x)), x * x * (3 - 2 * x));
     mix8 = (a, b, t) => a + (b - a) * t;
@@ -90891,11 +90925,11 @@ function sequence4(seed2) {
   return () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
 }
 function part() {
-  const p2 = [], c2 = [], q = [];
+  const p3 = [], c2 = [], q = [];
   const point = (v2, k) => {
-    p2.push(v2.x, v2.y, v2.z);
+    p3.push(v2.x, v2.y, v2.z);
     c2.push(k.r, k.g, k.b);
-    return p2.length / 3 - 1;
+    return p3.length / 3 - 1;
   };
   function loft2(rows, cols, at2) {
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
@@ -90916,7 +90950,7 @@ function part() {
   }
   function mesh3(parent, name, mat) {
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("color", new Float32BufferAttribute(c2, 3));
     g.setIndex(q);
     g.computeVertexNormals();
@@ -90931,7 +90965,7 @@ function part() {
 function wing(hind, fine) {
   scales ||= skinMap("hawkmoth");
   const [x0, x1, y0, y1, rx, ry] = hind ? [815, 1500, 325, 960, 828, 884] : [24, 955, 55, 950, 42, 926];
-  const unit2 = hind ? 0.0168 : 0.0178, turn3 = hind ? -1.25 : -0.7, c2 = cos15(turn3), d = sin16(turn3), N2 = fine ? 26 : 14, pos = [], tex = [], idx = [];
+  const unit2 = hind ? 0.0168 : 0.0178, turn4 = hind ? -1.25 : -0.7, c2 = cos15(turn4), d = sin16(turn4), N2 = fine ? 26 : 14, pos = [], tex = [], idx = [];
   for (let i = 0; i <= N2; i++) for (let j = 0; j <= N2; j++) {
     const px2 = x0 + (x1 - x0) * i / N2, py2 = y0 + (y1 - y0) * j / N2, a = (px2 - rx) * unit2, b = (ry - py2) * unit2, x = a * c2 - b * d, z = -(a * d + b * c2);
     pos.push(x, (hind ? -0.25 : 0.2) + 0.05 * x - 32e-4 * x * x + 0.12 * sin16(Math.atan2(z, max14(0.2, x)) * 20) * min14(1, x / 8), z + (hind ? 1.7 : -0.4));
@@ -90994,11 +91028,11 @@ function insect(fine) {
       const b = PI15 * (u - 0.5), n = V11(cos15(b) * sin16(a), sin16(b), cos15(b) * cos15(a)), spot = ease7((0.42 - hypot9(n.y - 0.05, n.z + 0.25)) * 6) * (n.x * s2 > 0 ? 1 : 0);
       return [V11(s2 * 2.75 + n.x * 1.75, 0.35 + n.y * 1.95, -9.5 + n.z * 1.75), C9(5920310).lerp(C9(2104852), ease7(n.y + 0.4)).lerp(black3, spot * 0.95 + 0.4 * ease7((sin16(9 * n.y) - 0.7) * 4))];
     });
-    let p2 = V11(s2 * 1.1, 1.9, -9.9);
+    let p3 = V11(s2 * 1.1, 1.9, -9.9);
     for (let i = 1; i <= 14; i++) {
       const t = i / 14, n = V11(s2 * (1.1 + 6.2 * t), 1.9 + 6.8 * t - 1.4 * t * t, -9.9 - 6.4 * t - 1.6 * t * t);
-      hard.rod(p2, n, 0.12 + 0.3 * ease7(t * 1.25) * (t > 0.93 ? 0.5 : 1), 0.13 + 0.3 * ease7((i + 1) / 14 * 1.25) * (t > 0.93 ? 0.25 : 1), i % 2 ? C9(3812386) : C9(5719866));
-      p2 = n;
+      hard.rod(p3, n, 0.12 + 0.3 * ease7(t * 1.25) * (t > 0.93 ? 0.5 : 1), 0.13 + 0.3 * ease7((i + 1) / 14 * 1.25) * (t > 0.93 ? 0.25 : 1), i % 2 ? C9(3812386) : C9(5719866));
+      p3 = n;
     }
     hard.loft(10, 8, (u, a) => [V11(s2 * (0.62 + 0.2 * sin16(u * PI15)) + 0.62 * sin16(a) * sin16(PI15 * min14(1, u + 0.1)), -1.6 + 2.1 * u + 0 * a, -11.2 - 0.75 * sin16(u * PI15 * 0.8) + 0.55 * cos15(a) * sin16(PI15 * min14(1, u + 0.08))), a > PI15 / 2 && a < 1.5 * PI15 ? white4 : ash]);
     for (let i = 0; i < 3; i++) {
@@ -91060,9 +91094,9 @@ function valerian(flowers, ground2, q) {
       const u = (i + 0.5) / n, a = i * 2.39996, y = 1 - 1.15 * u, s2 = sqrt9(max14(0, 1 - y * y)), d = V11(s2 * cos15(a), y * 0.62, s2 * sin16(a)).normalize(), e = c2.clone().addScaledVector(d, r * (0.9 + 0.2 * rnd())), o = c2.clone().addScaledVector(d, r * 0.35).add(V11(0, -r * 0.3, 0));
       const tone = pink.clone().lerp(pale2, rnd() * 0.6);
       b.rod(o, e, 35e-5, 7e-4, stem.clone().lerp(tone, 0.6), tone, 5);
-      const p2 = V11().crossVectors(d, V11(0.1, 1, 0.2)).normalize(), w = V11().crossVectors(d, p2);
+      const p3 = V11().crossVectors(d, V11(0.1, 1, 0.2)).normalize(), w = V11().crossVectors(d, p3);
       for (let k = 0; k < 5; k++) {
-        const g = k * tau13 / 5 + rnd() * 0.2, l = 34e-4 * (k === 0 ? 1.3 : 1), out = p2.clone().multiplyScalar(cos15(g)).addScaledVector(w, sin16(g)), sd = p2.clone().multiplyScalar(-sin16(g)).addScaledVector(w, cos15(g));
+        const g = k * tau13 / 5 + rnd() * 0.2, l = 34e-4 * (k === 0 ? 1.3 : 1), out = p3.clone().multiplyScalar(cos15(g)).addScaledVector(w, sin16(g)), sd = p3.clone().multiplyScalar(-sin16(g)).addScaledVector(w, cos15(g));
         b.loft(3, 2, (t, v2) => {
           const kx = v2 / tau13 * 2 - 1;
           return [e.clone().addScaledVector(out, l * t).addScaledVector(sd, 11e-4 * kx * sin16(PI15 * min14(1, 0.18 + t * 0.72))).addScaledVector(d, 8e-4 * t - 12e-4 * t * t + 2e-4), tone.clone().multiplyScalar(0.82 + 0.3 * t)];
@@ -91179,7 +91213,7 @@ var init_hawkmoth = __esm({
     init_wing_exposure();
     ({ sin: sin16, cos: cos15, PI: PI15, min: min14, max: max14, hypot: hypot9, floor: floor7, sqrt: sqrt9 } = Math);
     tau13 = 2 * PI15;
-    V11 = (...p2) => new Vector3(...p2);
+    V11 = (...p3) => new Vector3(...p3);
     C9 = (h) => new Color(h);
     ease7 = (x) => (x = min14(1, max14(0, x)), x * x * (3 - 2 * x));
     lerp5 = (a, b, t) => a + (b - a) * t;
@@ -91199,17 +91233,17 @@ function soil(scene) {
       if (inView(a[i])) bank2.push([pt(a[i]), pt(a[i + 1]), pt(a[i + 2])]);
     }
   }
-  const ray = new Ray(V12(), V12(0, -1, 0)), p2 = V12();
+  const ray = new Ray(V12(), V12(0, -1, 0)), p3 = V12();
   return (x, z) => {
     ray.origin.set(x, 3, z);
-    for (const [a, b, c2] of bank2) if (ray.intersectTriangle(a, b, c2, false, p2)) return p2.y;
+    for (const [a, b, c2] of bank2) if (ray.intersectTriangle(a, b, c2, false, p3)) return p3.y;
     return 0.62;
   };
 }
 function batch6() {
   const pos = [], col = [], uv2 = [], index = [];
-  function point(p2, c2, u = 0, v2 = 0) {
-    pos.push(p2.x, p2.y, p2.z);
+  function point(p3, c2, u = 0, v2 = 0) {
+    pos.push(p3.x, p3.y, p3.z);
     col.push(c2.r, c2.g, c2.b);
     uv2.push(u, v2);
   }
@@ -91317,22 +91351,22 @@ function tulip(b, ground2, x, y, z, hue2, size, hero, rnd, q) {
       const ripple = sin17(5 * PI16 * across + 0.8 * k) + 0.46 * cos16(9 * PI16 * across);
       const r = (2e-3 + 0.034 * (1 - (1 - t) ** 3.6) + (36e-4 * outer - 4e-3) * sin17(PI16 * t) - (0.012 - 5e-3 * flare) * t ** 3 + lip * t ** 7 + 48e-5 * ripple * t + 31e-5 * cos16(19 * across) * t - 35e-4 * across * across * t) * scale3;
       const h = (hi * t ** 1.17 - 8e-3 * abs12(across) ** 2.3 * t ** 2 + 58e-5 * ripple * t ** 5) * scale3;
-      const p2 = V12(pivot2.x + r * sin17(a) + lean * t, pivot2.y + h, pivot2.z + r * cos16(a) + nod * t);
-      if (k === 0 && s2 === 0.5 && t === 1) tip.copy(p2);
+      const p3 = V12(pivot2.x + r * sin17(a) + lean * t, pivot2.y + h, pivot2.z + r * cos16(a) + nod * t);
+      if (k === 0 && s2 === 0.5 && t === 1) tip.copy(p3);
       const ivory = ease8((t - 0.71 - 0.083 * sin17(30 * across) - 0.051 * cos16(55 * across)) / 0.31);
       const c2 = base2.clone().lerp(mid, 0.22 + 0.74 * ease8(t * 1.4)).lerp(edge, 0.66 * ivory + 0.19 * abs12(across) ** 6).multiplyScalar(variation * (0.78 + 0.24 * t + 0.1 * cos16(10 * across)));
-      b.point(p2, c2, s2, t);
+      b.point(p3, c2, s2, t);
     });
   }
   const pollen = C10(16759844);
   for (let i = 0; i < 6; i++) {
     const theta = i * tau14 / 6;
-    const p2 = pivot2.clone().add(V12(0.011 * cos16(theta), 0.046, 0.011 * sin17(theta)).multiplyScalar(scale3));
-    b.tube(pivot2, p2, 18e-4, 11e-4, stalk3, stalk3, 5);
-    b.ellipsoid(p2, 19e-4, 6e-3, 19e-4, ink3, 5, 3);
+    const p3 = pivot2.clone().add(V12(0.011 * cos16(theta), 0.046, 0.011 * sin17(theta)).multiplyScalar(scale3));
+    b.tube(pivot2, p3, 18e-4, 11e-4, stalk3, stalk3, 5);
+    b.ellipsoid(p3, 19e-4, 6e-3, 19e-4, ink3, 5, 3);
     if (hero && q >= 3) for (let j = 0; j < 14; j++) {
       const a = j * 2.4;
-      b.ellipsoid(p2.clone().add(V12(191e-5 * cos16(a), rnd(-5e-3, 5e-3), 191e-5 * sin17(a))), 32e-5, 32e-5, 32e-5, pollen, 3, 2);
+      b.ellipsoid(p3.clone().add(V12(191e-5 * cos16(a), rnd(-5e-3, 5e-3), 191e-5 * sin17(a))), 32e-5, 32e-5, 32e-5, pollen, 3, 2);
     }
   }
   const style = pivot2.clone().add(V12(0, 0.054 * scale3, 0));
@@ -91353,10 +91387,10 @@ function spikes(b, ground2, x, z, height2, hue2, rnd, q) {
     const y = h + height2 * f;
     for (let k = 0; k < 2; k++) {
       b.sheet(q === 4 ? 4 : 3, q === 4 ? 3 : 2, (u, v2) => {
-        const p2 = (2 * u - 1) * w * (0.25 + 0.62 * sin17(v2 * PI16)) * (k ? 0.64 : 1);
+        const p3 = (2 * u - 1) * w * (0.25 + 0.62 * sin17(v2 * PI16)) * (k ? 0.64 : 1);
         const r = w * (0.18 + v2 * (k ? 2.15 : 1.42) + 0.17 * sin17(PI16 * u));
         const up5 = w * ((k ? -0.11 : 0.23) * v2 + (k ? 0.31 : 1.07) * v2 * v2 - 0.12 * abs12(2 * u - 1));
-        b.point(V12(x + d * f + r * ox2 + p2 * oz2, y + up5, z + e * f + r * oz2 - p2 * ox2), c2.clone().lerp(light2, (k ? 0.22 : 0.46) * v2 + 0.29 * sin17(PI16 * u)), u, v2);
+        b.point(V12(x + d * f + r * ox2 + p3 * oz2, y + up5, z + e * f + r * oz2 - p3 * ox2), c2.clone().lerp(light2, (k ? 0.22 : 0.46) * v2 + 0.29 * sin17(PI16 * u)), u, v2);
       });
     }
   }
@@ -91376,8 +91410,8 @@ function bloom(b, ground2, x, z, height2, kind, rnd, q) {
       const along2 = width * reach * t * (1 - abs12(w) ** 3 * (kind === 2 ? 0.23 : 0.11));
       const side2 = width * (3.65 / n) * w * (0.13 + t * (kind === 0 ? 0.91 : 0.57) + 0.35 * sin17(t * PI16));
       const fold = width * t * (flare * t + 0.13 * w * w + (kind === 2 ? 0.17 : kind === 0 ? 0.087 : 0.04) * cos16(13 * s2 + 5 * i));
-      const p2 = V12(cu * along2 - su * side2, fold, su * along2 + cu * side2).applyEuler(rot2).add(top2);
-      b.point(p2, base2.clone().lerp(tip, ease8(1.49 * t)).multiplyScalar(shade2), s2, t);
+      const p3 = V12(cu * along2 - su * side2, fold, su * along2 + cu * side2).applyEuler(rot2).add(top2);
+      b.point(p3, base2.clone().lerp(tip, ease8(1.49 * t)).multiplyScalar(shade2), s2, t);
     });
   }
   const r = width * 0.24;
@@ -91455,7 +91489,7 @@ function plantGarden(flowers, ground2, q) {
 function wing2(hind, q) {
   scales2 ||= skinMap("peacock");
   const [x0, x1, y0, y1, rx, ry] = hind ? [770, 1510, 75, 955, 776, 884] : [18, 772, 75, 950, 24, 938];
-  const unit2 = hind ? 0.0298 : 0.0318, turn3 = hind ? -1.12 : -0.42, c2 = cos16(turn3), d = sin17(turn3), N2 = q === 4 ? 40 : 22;
+  const unit2 = hind ? 0.0298 : 0.0318, turn4 = hind ? -1.12 : -0.42, c2 = cos16(turn4), d = sin17(turn4), N2 = q === 4 ? 40 : 22;
   const pos = [], tex = [], idx = [];
   for (let i = 0; i <= N2; i++) for (let j = 0; j <= N2; j++) {
     const px2 = x0 + (x1 - x0) * i / N2, py2 = y0 + (y1 - y0) * j / N2, a = (px2 - rx) * unit2, b = (ry - py2) * unit2;
@@ -91506,8 +91540,8 @@ function peacock(q) {
   body2.ellipsoid(V12(0, 0.12, -4.35), 2.42, 2.16, 2.26, sable, 12, 8);
   for (let i = 0; i < q * 12; i++) {
     const a = fur(0, tau14), u = fur(-0.88, 0.88), rho = Math.sqrt(1 - u * u);
-    const p2 = V12(2.29 * cos16(a) * rho, 2.41 * sin17(a) * rho, u * 4.34);
-    body2.tube(p2, p2.clone().add(V12(0.49 * cos16(a), 0.49 * sin17(a), fur(0.52, 1.27))), 0.103, 0.016, black3, fur() < 0.19 ? ochre2 : sable, 3);
+    const p3 = V12(2.29 * cos16(a) * rho, 2.41 * sin17(a) * rho, u * 4.34);
+    body2.tube(p3, p3.clone().add(V12(0.49 * cos16(a), 0.49 * sin17(a), fur(0.52, 1.27))), 0.103, 0.016, black3, fur() < 0.19 ? ochre2 : sable, 3);
   }
   for (const side2 of [-1, 1]) {
     for (const dz of [-1.08, 1.26]) {
@@ -91515,15 +91549,15 @@ function peacock(q) {
       body2.ellipsoid(pad, 0.77, 0.85, 1.27, sable, 14, 10);
       body2.ellipsoid(pad.clone().add(V12(side2 * 0.24, 0.26, 0)), 0.48, 0.49, 0.87, black3, 12, 8);
       for (let j = 0; j < 9; j++) {
-        const a = j * 2.4, p2 = pad.clone().add(V12(0.43 * side2, 0.42 * cos16(a), 0.85 * sin17(a)));
-        body2.tube(p2, p2.clone().add(V12(side2 * 0.52, 0.18 * cos16(a), 0.42)), 0.083, 0.018, sable, j % 4 ? black3 : ochre2, 3);
+        const a = j * 2.4, p3 = pad.clone().add(V12(0.43 * side2, 0.42 * cos16(a), 0.85 * sin17(a)));
+        body2.tube(p3, p3.clone().add(V12(side2 * 0.52, 0.18 * cos16(a), 0.42)), 0.083, 0.018, sable, j % 4 ? black3 : ochre2, 3);
       }
     }
     body2.ellipsoid(V12(side2 * 1.82, 0.28, -4.76), 1.24, 1.6, 1.52, black3, 13, 9);
     body2.ellipsoid(V12(side2 * 2.62, 1.21, -5.33), 0.268, 0.286, 0.257, silver);
     for (let j = 0; j < 8; j++) {
-      const p2 = V12(side2 * (1.64 - 0.065 * j), -0.017, 3.91 + j * 1.28);
-      body2.ellipsoid(p2, 0.42, 0.28, 0.49, ochre2, 5, 3);
+      const p3 = V12(side2 * (1.64 - 0.065 * j), -0.017, 3.91 + j * 1.28);
+      body2.ellipsoid(p3, 0.42, 0.28, 0.49, ochre2, 5, 3);
     }
     const feeler = (t) => V12(side2 * (0.82 + 7.37 * t - 0.88 * sin17(PI16 * t)), 2.5 * t + 3.3 * t * t + 1.59, -5.45 - 13.3 * t);
     for (let i = 0; i < 8; i++) {
@@ -91543,8 +91577,8 @@ function peacock(q) {
     const joints = [V12(side2 * 0.55, -1.35, -5.9), V12(side2 * 0.72, -1.15, -6.9), V12(side2 * 0.66, 0.05, -7.35), V12(side2 * 0.52, 1.05, -7.45)];
     for (let i = 0; i < 3; i++) body2.tube(joints[i], joints[i + 1], [0.42, 0.5, 0.36][i], [0.5, 0.36, 0.08][i], sable, i === 2 ? ochre2 : black3, 8);
     for (let j = 0; j < q * 9; j++) {
-      const t = fur() * 2.98, k = Math.floor(t), p2 = joints[k].clone().lerp(joints[k + 1], t - k);
-      body2.tube(p2, p2.clone().add(V12(side2 * fur(0.1, 0.7), fur(-0.2, 0.7), -fur(0.15, 0.75))), 0.07, 0.012, j % 3 ? sable : ochre2, black3, 3);
+      const t = fur() * 2.98, k = Math.floor(t), p3 = joints[k].clone().lerp(joints[k + 1], t - k);
+      body2.tube(p3, p3.clone().add(V12(side2 * fur(0.1, 0.7), fur(-0.2, 0.7), -fur(0.15, 0.75))), 0.07, 0.012, j % 3 ? sable : ochre2, black3, 3);
     }
   }
   const mat = new MeshStandardMaterial({ vertexColors: true, roughness: 0.56, side: DoubleSide });
@@ -91678,8 +91712,8 @@ function pollenBeetle(corolla, quality2, { child: child2, batch: batch17, random
     for (let n = 0; n < (high ? 890 : 250); n++) {
       let a = rnd() * 0.91, b = rnd() * 1.86 - 0.93;
       if (a * a + b * b > 0.86) continue;
-      const p2 = surface4(side2 * a, b, 6e-4);
-      gloss2.oval(p2, 9e-3, 0.013, 5e-3, 6365207, 4);
+      const p3 = surface4(side2 * a, b, 6e-4);
+      gloss2.oval(p3, 9e-3, 0.013, 5e-3, 6365207, 4);
     }
   }
   dark2.tube(Array.from({ length: 40 }, (_, j) => surface4(0, sin40(PI37 * (j / 39 - 0.5)), 3e-3)), () => 0.017, () => C25(1969424));
@@ -91705,7 +91739,7 @@ function pollenBeetle(corolla, quality2, { child: child2, batch: batch17, random
     feelers.push(pivot2);
     const pts = Array.from({ length: 12 }, (_, j) => V27(s2 * (0.066 * j + 0.08 * sin40(0.42 * j)), 0.084 * j, 0.43 * sin40(0.235 * j)));
     shaft.tube(pts, (f) => 0.029 + 0.051 * f ** 5, () => C25(4991254));
-    pts.forEach((p2, j) => shaft.oval(p2, 0.033 + 0.04 * (j / 11) ** 5, 0.043, 0.04, 2430997, 7));
+    pts.forEach((p3, j) => shaft.oval(p3, 0.033 + 0.04 * (j / 11) ** 5, 0.043, 0.04, 2430997, 7));
     shaft.finish(pivot2, "Antennal club");
     for (let pair2 = 0; pair2 < 3; pair2++) {
       const joint = child2(root2, "Leg", s2 * 1.23, 1.56 - pair2 * 1.41, 0.13);
@@ -91765,8 +91799,8 @@ function random2(seed2) {
 }
 function batch7() {
   const positions = [], colours2 = [], triangles = [];
-  function vertex(p2, c2) {
-    positions.push(p2.x, p2.y, p2.z);
+  function vertex(p3, c2) {
+    positions.push(p3.x, p3.y, p3.z);
     colours2.push(c2.r, c2.g, c2.b);
   }
   function grid2(m, n, sample4) {
@@ -91843,9 +91877,9 @@ function perch(b, quality2, rnd) {
   };
   stalk(b, point(0.24, 0), V13(-12, 27, 1));
   b.grid(114, 64, (u, v2) => {
-    const p2 = point(u, 2 * v2 - 1), z = abs13(p2.z);
+    const p3 = point(u, 2 * v2 - 1), z = abs13(p3.z);
     const colour4 = C11(3233324).lerp(C11(10798916), 0.1 + 0.26 * u + 0.12 * rnd() + 0.07 * sin18(56 * u + z * 0.5));
-    b.vertex(p2, colour4);
+    b.vertex(p3, colour4);
   });
   const rib = (n) => C11(8297284).multiplyScalar(n);
   const line2 = Array.from({ length: 51 }, (_, k) => point(k / 50, 0));
@@ -91856,8 +91890,8 @@ function perch(b, quality2, rnd) {
     b.tube(row, (t) => 0.014 + 0.121 * (1 - t), (t) => rib(0.74 - 0.13 * t), 5);
   }
   for (let i = 0; i < quality2 * 890; i++) {
-    const u = rnd(), v2 = rnd() < 0.5 ? 1 : -1, p2 = point(u, v2);
-    b.hair(p2, p2.clone().add(V13(0.32, 0.18 + rnd() * 0.23, -v2 * 0.36)), 0.067, rib(0.65), C11(13490814), V13(1, 0, 0));
+    const u = rnd(), v2 = rnd() < 0.5 ? 1 : -1, p3 = point(u, v2);
+    b.hair(p3, p3.clone().add(V13(0.32, 0.18 + rnd() * 0.23, -v2 * 0.36)), 0.067, rib(0.65), C11(13490814), V13(1, 0, 0));
   }
   return (x, z) => height2(x, z) + sqrt10(max16(0, (0.03 + 0.47 * (0.5 - x / 66)) ** 2 - z * z));
 }
@@ -91906,10 +91940,10 @@ function spiderSubject(parent, quality2) {
   for (let i = 0; i < 1200 * quality2; i++) {
     const x = 1.52 * (rnd() - 0.5), brow = rnd() > 0.43;
     const y = (brow ? 0.48 : -0.27) + 0.18 * (rnd() - 0.5) - 0.18 * x * x;
-    const z = sqrt10(max16(1e-3, 1 - x * x - y * y)), p2 = V13(5.65 * x, 4.38 * y, 5.53 * z);
+    const z = sqrt10(max16(1e-3, 1 - x * x - y * y)), p3 = V13(5.65 * x, 4.38 * y, 5.53 * z);
     const fall = brow ? 0.23 + 0.48 * rnd() : -0.14 - 0.44 * rnd();
-    const tip = p2.clone().add(V13(0.52 * x + 0.23 * rnd() - 0.11, fall, 0.17 + 0.27 * rnd()));
-    mask.hair(p2, tip, 0.06, face(x, y, z), creamToRust(0.04 + 0.21 * rnd()), V13(1, rnd() - 0.5, 0.21));
+    const tip = p3.clone().add(V13(0.52 * x + 0.23 * rnd() - 0.11, fall, 0.17 + 0.27 * rnd()));
+    mask.hair(p3, tip, 0.06, face(x, y, z), creamToRust(0.04 + 0.21 * rnd()), V13(1, rnd() - 0.5, 0.21));
   }
   function marking(x, y, z) {
     const spots = abs13(z - sin18(x * 2) * 0.07);
@@ -91919,7 +91953,7 @@ function spiderSubject(parent, quality2) {
   }
   furry(abdomen, rnd, V13(), [5.3, 4.87, 7.05], marking, 3600 * quality2, 0.82, V13(0, 0.14, -0.4), null, 30);
   abdomen.finish(body2, "Chevron markings");
-  function lens(x, y, z, r, side2, main) {
+  function lens2(x, y, z, r, side2, main) {
     const centre4 = V13(x, y, z);
     mask.oval(
       centre4.clone().add(V13(0, 0, -0.19 * r)),
@@ -91941,8 +91975,8 @@ function spiderSubject(parent, quality2) {
     }, n);
     function panel2(u, v2, w, h2, angle2, col) {
       shine2.grid(12, 7, (i, j) => {
-        const p2 = w * (2 * i - 1) * (1 - 0.08 * (2 * j - 1) ** 4), q = h2 * (2 * j - 1) * (1 - 0.11 * (2 * i - 1) ** 4);
-        const a = u + p2 * cos17(angle2) - q * sin18(angle2), b = v2 + q * cos17(angle2) + p2 * sin18(angle2) - 0.51 * p2 * p2;
+        const p3 = w * (2 * i - 1) * (1 - 0.08 * (2 * j - 1) ** 4), q = h2 * (2 * j - 1) * (1 - 0.11 * (2 * i - 1) ** 4);
+        const a = u + p3 * cos17(angle2) - q * sin18(angle2), b = v2 + q * cos17(angle2) + p3 * sin18(angle2) - 0.51 * p3 * p3;
         shine2.vertex(
           centre4.clone().addScaledVector(V13(a, b, sqrt10(max16(1e-3, 1 - a * a - b * b))), r * 1.002),
           C11(col).multiplyScalar(0.71 + 0.32 * j + 0.07 * sin18(i * 3))
@@ -91966,10 +92000,10 @@ function spiderSubject(parent, quality2) {
       }
       for (let j = 0; j < 620 * quality2; j++) {
         const a = tau15 * rnd(), u = cos17(a), v2 = sin18(a), l = r * (1.056 + 0.17 * rnd());
-        const p2 = V13(x + u * l, y + v2 * l, z + 4e-3 * r);
-        const q = p2.clone().add(V13(0.16 * u + 0.056 * v2, 0.17 * v2 - 0.031 * u, 0.19 + 0.22 * rnd()));
+        const p3 = V13(x + u * l, y + v2 * l, z + 4e-3 * r);
+        const q = p3.clone().add(V13(0.16 * u + 0.056 * v2, 0.17 * v2 - 0.031 * u, 0.19 + 0.22 * rnd()));
         const c2 = v2 > 0.27 ? 14853975 : v2 < -0.55 ? 16439474 : 10048045;
-        edge.hair(p2, q, 0.011 + 0.017 * rnd(), C11(5056025), C11(c2), V13(-v2, u, 0.18));
+        edge.hair(p3, q, 0.011 + 0.017 * rnd(), C11(5056025), C11(c2), V13(-v2, u, 0.18));
       }
       edge.finish(head, "Layered cuticle and eye fringe", 0.52);
     }
@@ -91981,10 +92015,10 @@ function spiderSubject(parent, quality2) {
   }
   let eye, otherEye;
   for (const sign3 of [-1, 1]) {
-    eye = lens(1.79 * sign3, 1.03, 5.11, 1.57, sign3, true) || eye;
-    lens(4.12 * sign3, 1.21, 3.66, 0.855, sign3, false);
-    lens(5.3 * sign3, 1.21, 1.12, 0.34, sign3, false);
-    lens(4.83 * sign3, 1.73, -1.71, 0.613, sign3, false);
+    eye = lens2(1.79 * sign3, 1.03, 5.11, 1.57, sign3, true) || eye;
+    lens2(4.12 * sign3, 1.21, 3.66, 0.855, sign3, false);
+    lens2(5.3 * sign3, 1.21, 1.12, 0.34, sign3, false);
+    lens2(4.83 * sign3, 1.73, -1.71, 0.613, sign3, false);
     const q = new Quaternion().setFromAxisAngle(V13(0, 0, 1), 0.15 * sign3);
     fangs.oval(V13(0.99 * sign3, -2.45, 4.6), 1.04, 1.98, 1.08, (x, y, z) => C11(467763).lerp(C11(1408665), ease9(z * 1.35)).lerp(C11(3657388), ease9((y + 0.42 + 0.36 * x * sign3) * 1.15) * ease9(z * 1.23)).multiplyScalar(0.8 + 0.2 * sin18(y * 35 + x * 8)), 28, q);
     fangs.tube(
@@ -92109,8 +92143,8 @@ function spiderSubject(parent, quality2) {
     let n = 1;
     while (n + 1 < route3.length && route3[n + 1][0] <= t) n++;
     const [start2, span5, x1, z1, y1, steps] = route3[n], [, , x0, z0, y0] = route3[n - 1];
-    const u = clamp7((t - start2) / span5), p2 = steps ? ease9(u) : u;
-    const x = blend2(x0, x1, p2), z = blend2(z0, z1, p2), yaw2 = blend2(y0, y1, p2);
+    const u = clamp7((t - start2) / span5), p3 = steps ? ease9(u) : u;
+    const x = blend2(x0, x1, p3), z = blend2(z0, z1, p3), yaw2 = blend2(y0, y1, p3);
     const pulse4 = (a, b, c2, d) => ease9((t - a) / b) * ease9((d - t) / c2);
     let crouch = 0, land = 0;
     for (const jump of jumps) {
@@ -92155,7 +92189,7 @@ function spiderSubject(parent, quality2) {
       const stride2 = min16(steps - 1, Math.floor(steps * u));
       const window3 = (j + (side2 === 1 ? 1 : 0)) % 2 * 0.5 + (j === 1 || j === 2 ? 0.052 : 0);
       const swing = steps ? clamp7((u * steps - stride2 - window3) / 0.446) : u;
-      const k = steps ? ease9((stride2 + ease9(swing)) / steps) : p2;
+      const k = steps ? ease9((stride2 + ease9(swing)) / steps) : p3;
       const a = blend2(y0, y1, k), c2 = cos17(a), s2 = sin18(a), feel = leg.feel || 0;
       const reach = air * [2.15, 0.97, -0.56, -1.37][j] + 1.83 * feel;
       const xFoot = blend2(x0, x1, k) + tx * c2 + (tz + reach) * s2 - side2 * (1.29 * feel + 0.65 * air);
@@ -92253,15 +92287,15 @@ function flowerSubject(parent, quality2) {
         const lateral = (j - 3) * 0.235 + 0.031 * rnd(), start2 = 0.24 + 0.13 * rnd(), span5 = 0.57 + 0.04 * rnd();
         petals.grid(12, 1, (u, v2) => {
           const w = lateral + 0.017 * (v2 - 0.5) * sin18(u * PI17), t = start2 + span5 * u;
-          const p2 = petal(t, w);
-          p2.z += 0.019;
-          petals.vertex(p2, C11(base2).lerp(C11(lip), 0.32 + u * 0.63).multiplyScalar(0.64 + 0.17 * cos17(u * 7)));
+          const p3 = petal(t, w);
+          p3.z += 0.019;
+          petals.vertex(p3, C11(base2).lerp(C11(lip), 0.32 + u * 0.63).multiplyScalar(0.64 + 0.17 * cos17(u * 7)));
         });
       }
       if (row === 2 && i === 1 || row === 3 && i === 6 || row === 1 && i === 12) {
-        const p2 = petal(0.78, 0.06);
-        p2.z += 0.32;
-        drop(p2, 0.75);
+        const p3 = petal(0.78, 0.06);
+        p3.z += 0.32;
+        drop(p3, 0.75);
         drop(petal(0.89, -0.21).add(V13(0, 0, 0.22)), 0.35);
       }
     }
@@ -92277,7 +92311,7 @@ function flowerSubject(parent, quality2) {
     const stem2 = [V13(x * 0.93, y * 0.93, 3.1), V13(x * 0.94, y * 0.94, z - 0.54), V13(x, y, z - 0.081)];
     const ripe = ease9((f - 0.35) * 2.2), n = quality2 > 0.68 ? 12 : 8;
     disk.tube(stem2, (t) => 0.13 + 0.15 * t * t, (t) => C11(11031572).lerp(colour4, t), n);
-    disk.oval(V13(x, y, z - 0.06), 0.27, 0.26, 0.2, (p2, q, s2) => colour4.clone().multiplyScalar(0.7 + 0.31 * s2 + 0.1 * cos17(5 * Math.atan2(q, p2))), n);
+    disk.oval(V13(x, y, z - 0.06), 0.27, 0.26, 0.2, (p3, q, s2) => colour4.clone().multiplyScalar(0.7 + 0.31 * s2 + 0.1 * cos17(5 * Math.atan2(q, p3))), n);
     if (ripe > 0.1) {
       const spin = rnd() * tau15;
       for (let k = 0; k < 5; k++) {
@@ -92324,7 +92358,7 @@ var init_specimens = __esm({
     init_micro();
     ({ PI: PI17, sin: sin18, cos: cos17, abs: abs13, max: max16, min: min16, sqrt: sqrt10, hypot: hypot11 } = Math);
     tau15 = 2 * PI17;
-    V13 = (...p2) => new Vector3(...p2);
+    V13 = (...p3) => new Vector3(...p3);
     C11 = (hex) => new Color(hex);
     clamp7 = (t) => min16(1, max16(0, t));
     ease9 = (t) => clamp7(t) ** 2 * (3 - 2 * clamp7(t));
@@ -92334,7 +92368,7 @@ var init_specimens = __esm({
 
 // bundle/lab/equipment.js
 function equipStudio(scene, textureSize2) {
-  const rig2 = new Group(), V27 = (...p2) => new Vector3(...p2), up5 = V27(0, 1, 0);
+  const rig2 = new Group(), V27 = (...p3) => new Vector3(...p3), up5 = V27(0, 1, 0);
   rig2.scale.setScalar(1e-3);
   rig2.name = "Product lighting and macro rail";
   scene.add(rig2);
@@ -92358,7 +92392,7 @@ function equipStudio(scene, textureSize2) {
     for (let i = 0; i < (idx?.length ?? position.count); i++) acc.index.push(base2 + (idx ? idx[i] : i));
     g.dispose();
   }
-  function box(x, y, z, w, h, d, mat, q) {
+  function box2(x, y, z, w, h, d, mat, q) {
     batch17(new BoxGeometry(w, h, d), mat, [x, y, z], q);
   }
   function shaft(a, b, r, m, r2 = r, n = 16) {
@@ -92452,12 +92486,12 @@ function equipStudio(scene, textureSize2) {
       }
     }
     for (const x of [-268, 268]) {
-      box(x, 255, -329, 18, 510, 14, graphite);
+      box2(x, 255, -329, 18, 510, 14, graphite);
       for (const y of [183, 391, 481]) {
-        box(x, y, -325, 22, 29, 18, black3);
+        box2(x, y, -325, 22, 29, 18, black3);
         shaft([x, y, -316], [x, y, -311], 4, gold);
       }
-      box(x, 3, -303, 68, 6, 104, black3);
+      box2(x, 3, -303, 68, 6, 104, black3);
       shadow2(x, -287, 110, 157);
     }
   }
@@ -92468,7 +92502,7 @@ function equipStudio(scene, textureSize2) {
     const size = textureSize2 >= 8192 ? 768 : 384;
     return image(size, size, (c2, w, h) => {
       const g = c2.createRadialGradient(w * 0.48, h * 0.52, w * 0.02, w * 0.5, h * 0.5, w * 0.5);
-      for (const [p2, colour4] of [[0, "#fff"], [0.31, "#fefefe"], [0.69, "#eeeeec"], [0.9, "#e1dfde"], [0.96, "#d9d7d7"], [1, "#9d9895"]]) g.addColorStop(p2, colour4);
+      for (const [p3, colour4] of [[0, "#fff"], [0.31, "#fefefe"], [0.69, "#eeeeec"], [0.9, "#e1dfde"], [0.96, "#d9d7d7"], [1, "#9d9895"]]) g.addColorStop(p3, colour4);
       c2.fillStyle = g;
       c2.fillRect(0, 0, w, h);
       for (let i = 0; i < w; i += 3) {
@@ -92485,11 +92519,11 @@ function equipStudio(scene, textureSize2) {
         c2.lineWidth = 1.3;
         c2.stroke();
       }
-      for (const p2 of [0.479, 0.485, 0.488, 0.494]) {
+      for (const p3 of [0.479, 0.485, 0.488, 0.494]) {
         c2.beginPath();
-        c2.arc(w / 2, h / 2, w * p2, 0, twopi);
+        c2.arc(w / 2, h / 2, w * p3, 0, twopi);
         c2.lineWidth = w * 2e-3;
-        c2.strokeStyle = p2 === 0.485 ? "#fff9" : "#6056505c";
+        c2.strokeStyle = p3 === 0.485 ? "#fff9" : "#6056505c";
         c2.stroke();
       }
     });
@@ -92515,7 +92549,7 @@ function equipStudio(scene, textureSize2) {
     for (let j = 0; j < ribs; j++) {
       const a = j * twopi / ribs;
       const curve = Array.from({ length: 12 }, (_, i) => edge(a, radius4(112 * i / 11) + 0.4, 112 * i / 11));
-      batch17(new TubeGeometry(new CatmullRomCurve3(curve.map((p2) => V27(...p2))), 18, 1.17, 5, false), graphite, [0, 0, 0]);
+      batch17(new TubeGeometry(new CatmullRomCurve3(curve.map((p3) => V27(...p3))), 18, 1.17, 5, false), graphite, [0, 0, 0]);
       shaft(edge(a, r + 1, 106), edge(a, r + 1, 121), 2.16, black3, 2.16, 6);
       shaft(edge(a, 38, -5), edge(a, 38, 3), 2.29, graphite, 2.29, 6);
     }
@@ -92586,8 +92620,8 @@ function equipStudio(scene, textureSize2) {
   const warm = new MeshBasicMaterial({ color: 16764810 });
   function print(file, x, y, z, w, h, edge = 14) {
     const tex = studioPhoto(file), trim = edge * 0.72;
-    box(x, y, z - 5, w + 2 * edge, h + 2 * edge, 12, graphite);
-    box(x, y, z + 2, w + 2 * trim, h + 2 * trim, 3, ceramic);
+    box2(x, y, z - 5, w + 2 * edge, h + 2 * edge, 12, graphite);
+    box2(x, y, z + 2, w + 2 * trim, h + 2 * trim, 3, ceramic);
     const picture = plane(w, h, tex, x, y, z + 4);
     picture.material.transparent = false;
     picture.material.depthWrite = true;
@@ -92596,61 +92630,61 @@ function equipStudio(scene, textureSize2) {
   }
   for (let s2 of [-1, 1]) {
     const x = s2 * 715;
-    box(x, 355, -313, 718, 18, 100, oak2);
-    box(x, 345, -281, 694, 3, 5, warm);
+    box2(x, 355, -313, 718, 18, 100, oak2);
+    box2(x, 345, -281, 694, 3, 5, warm);
     for (const edge of [-243, 243]) {
-      box(x + edge, 285, -351, 11, 128, 11, black3);
+      box2(x + edge, 285, -351, 11, 128, 11, black3);
       shaft([x + edge, 248, -348], [x + edge, 346, -284], 5, black3);
     }
     print(s2 === 1 ? "scene0.webp" : "scene19.webp", x - s2 * 118, 484, -325, 288, 194, 23);
     print(s2 === 1 ? "scene13.webp" : "scene14.webp", x + s2 * 155, 451, -315, 186, 130, 19);
     for (let k = 0; k < 3; k++) {
       const X3 = x + s2 * (273 + k * 22);
-      box(X3, 412 + 6 * k, -320, 16, 96 + 12 * k, 65, [cloth, black3, linen][k]);
-      box(X3, 409, -286, 15, 6, 2, gold);
+      box2(X3, 412 + 6 * k, -320, 16, 96 + 12 * k, 65, [cloth, black3, linen][k]);
+      box2(X3, 409, -286, 15, 6, 2, gold);
     }
   }
   for (const s2 of [-1, 1]) {
     const X3 = s2 * 1008;
     shadow2(X3, -163, 589, 453);
-    box(X3, 134, -188, 405, 268, 333, black3);
+    box2(X3, 134, -188, 405, 268, 333, black3);
     for (let j = 0; j < 4; j++) {
       const y = 34 + j * 66;
-      box(X3, y, -16, 394, 62, 16, j % 2 ? oak2 : surface4(8409401));
-      box(X3, y, -6, 72, 21, 4, brass);
-      box(X3, y, -3, 59, 14, 2, linen);
+      box2(X3, y, -16, 394, 62, 16, j % 2 ? oak2 : surface4(8409401));
+      box2(X3, y, -6, 72, 21, 4, brass);
+      box2(X3, y, -3, 59, 14, 2, linen);
       for (const d of [-116, 116]) {
         shaft([X3 + d, y, -10], [X3 + d, y, 6], 4, black3);
         shaft([X3 + d, y, 6], [X3 + d, y, 11], 8, brass);
       }
     }
-    box(X3, 286, -185, 304, 36, 252, linen);
-    box(X3, 314, -185, 299, 21, 245, cloth);
+    box2(X3, 286, -185, 304, 36, 252, linen);
+    box2(X3, 314, -185, 299, 21, 245, cloth);
   }
   const webbing = surface4(6698018, 0.03, 0.87);
   for (let i = 0; i < 48; i++) {
     const a = i * Math.PI / 24, r = 58 + 7 * Math.sin(3 * a);
     const x = -118 + 1.12 * r * Math.cos(a), z = 199 + r * 0.53 * Math.sin(a);
-    box(x, 2.35, z, 17, 3.7, 13, webbing, new Quaternion().setFromAxisAngle(up5, -Math.atan2(0.53 * Math.cos(a), -1.12 * Math.sin(a))));
-    if (!(i % 2)) box(x, 4.35, z, 1.3, 0.39, 1.35, linen);
+    box2(x, 2.35, z, 17, 3.7, 13, webbing, new Quaternion().setFromAxisAngle(up5, -Math.atan2(0.53 * Math.cos(a), -1.12 * Math.sin(a))));
+    if (!(i % 2)) box2(x, 4.35, z, 1.3, 0.39, 1.35, linen);
   }
   shadow2(-118, 199, 192, 106);
-  box(-53, 6, 199, 19, 6, 21, brass);
-  box(-53, 9, 199, 12, 2, 15, webbing);
+  box2(-53, 6, 199, 19, 6, 21, brass);
+  box2(-53, 9, 199, 12, 2, 15, webbing);
   spare(-268, -89, 104);
   shadow2(243, 94, 139, 85);
-  box(243, 12, 94, 85, 24, 48, rubber);
-  box(243, 24, 94, 69, 4, 41, graphite);
-  box(263, 26, 94, 19, 2, 29, brass);
-  for (let row = 0; row < 4; row++) for (let j = 0; j < 3; j++) box(239 + 4 * j, 26.1, 83 + 7 * row, 2, 1.7, 4, row ? black3 : gold);
+  box2(243, 12, 94, 85, 24, 48, rubber);
+  box2(243, 24, 94, 69, 4, 41, graphite);
+  box2(263, 26, 94, 19, 2, 29, brass);
+  for (let row = 0; row < 4; row++) for (let j = 0; j < 3; j++) box2(239 + 4 * j, 26.1, 83 + 7 * row, 2, 1.7, 4, row ? black3 : gold);
   batch17(new SphereGeometry(14, 24, 12), ceramic, [214, 23, 94]);
   for (let i = 0; i < 54; i++) {
     const q = i / 53, theta = -0.7 + 1.2 * q;
     const pos = (r, y) => [171 + r * Math.sin(theta), y, 97 + r * Math.cos(theta)];
-    const turn3 = new Quaternion().setFromAxisAngle(up5, theta);
-    box(...pos(121, 1), 3.1, 0.9, 35, black3, turn3);
-    box(...pos(121, 1.52), 3.1, 0.2, 23, i % 12 === 0 ? rubber : surface4(4796452), turn3);
-    if (i % 2 === 0) for (const d of [-15, 15]) box(...pos(121 + d, 1.6), 2.2, 0.17, 1.95, linen, turn3);
+    const turn4 = new Quaternion().setFromAxisAngle(up5, theta);
+    box2(...pos(121, 1), 3.1, 0.9, 35, black3, turn4);
+    box2(...pos(121, 1.52), 3.1, 0.2, 23, i % 12 === 0 ? rubber : surface4(4796452), turn4);
+    if (i % 2 === 0) for (const d of [-15, 15]) box2(...pos(121 + d, 1.6), 2.2, 0.17, 1.95, linen, turn4);
   }
   spare(-223, 67, 84);
   for (const [x, z] of [[-173, 96], [-206, 136]]) {
@@ -92663,7 +92697,7 @@ function equipStudio(scene, textureSize2) {
   const X2 = 424, Z2 = 28;
   shadow2(X2, Z2, 304, 276);
   shadow2(X2, Z2, 200, 250);
-  const bar = (x, y, z, w, h, d, m) => box(X2 + x, y, Z2 + z, w, h, d, m);
+  const bar = (x, y, z, w, h, d, m) => box2(X2 + x, y, Z2 + z, w, h, d, m);
   bar(0, 4, 0, 173, 8, 215, black3);
   bar(0, 10, 0, 145, 4, 196, graphite);
   for (const s2 of [-1, 1]) {
@@ -92685,15 +92719,15 @@ function equipStudio(scene, textureSize2) {
   shaft([X2 + 9, 46, Z2], [X2 + 14, 46, Z2], 2.7, rubber);
   for (const s2 of [-1, 1]) {
     const x = X2 + s2 * 132;
-    box(x, 4, Z2, 54, 8, 76, graphite);
+    box2(x, 4, Z2, 54, 8, 76, graphite);
     shadow2(x, Z2, 99, 100);
     shaft([x, 7, Z2], [x, 26, Z2], 10, rubber);
     cable([[x, 19, Z2], [x + 17 * s2, 91, Z2 + 12], [x, 159, Z2 + 40], [X2 + 92 * s2, 163, Z2 + 41]], 4, black3);
     const tilt = new Quaternion();
     const loc2 = (d) => V27(0, 0, d).applyQuaternion(tilt).add(V27(X2 + 94 * s2, 147, Z2 + 41));
     tilt.setFromUnitVectors(V27(0, 0, 1), V27(-94 * s2, -61, -41).normalize());
-    box(...loc2(0).toArray(), 57, 74, 14, black3, tilt);
-    box(...loc2(8).toArray(), 51, 68, 3, panels[s2 > 0 ? 1 : 0], tilt);
+    box2(...loc2(0).toArray(), 57, 74, 14, black3, tilt);
+    box2(...loc2(8).toArray(), 51, 68, 3, panels[s2 > 0 ? 1 : 0], tilt);
   }
   for (const [mat, b] of batches) {
     const g = new BufferGeometry();
@@ -93016,8 +93050,8 @@ function createStudio(textureSize2 = 8192) {
   plane(W + 2, D + 2, ceiling, 0, top2 - 1, midZ, 0, pi2 / 2);
   const stock = [], unit2 = new BoxGeometry().toNonIndexed();
   const addStock = (x, y, z, w, h, d, col) => {
-    const p2 = unit2.attributes.position, n = unit2.attributes.normal, b = new Color(col);
-    for (let i = 0; i < p2.count; i++) stock.push(x + p2.getX(i) * w, y + p2.getY(i) * h, z + p2.getZ(i) * d, n.getX(i), n.getY(i), n.getZ(i), b.r, b.g, b.b);
+    const p3 = unit2.attributes.position, n = unit2.attributes.normal, b = new Color(col);
+    for (let i = 0; i < p3.count; i++) stock.push(x + p3.getX(i) * w, y + p3.getY(i) * h, z + p3.getZ(i) * d, n.getX(i), n.getY(i), n.getZ(i), b.r, b.g, b.b);
   };
   const walnut = 7553836, trim = 2369329;
   addStock(0, -24, (front + end2) * 0.5, W + 6, 47.8, depth3 + 1, walnut);
@@ -93159,7 +93193,7 @@ function createStudio(textureSize2 = 8192) {
     }
     for (const k of Object.keys(a)) a[k].push(g.attributes[k].array);
   }
-  const box = (x, y, z, w, h, d, m, rot2 = 0) => add3(new BoxGeometry(w, h, d), m, x, y, z, 0, rot2);
+  const box2 = (x, y, z, w, h, d, m, rot2 = 0) => add3(new BoxGeometry(w, h, d), m, x, y, z, 0, rot2);
   const drum = (x, y, z, r, h, m, axis2 = 0, n = 56) => add3(new CylinderGeometry(r, r, h, n), m, x, y, z, axis2);
   const ring = (x, y, z, r, t, m) => add3(new TorusGeometry(r, t, 7, 80), m, x, y, z);
   function slab(x, y, z, w, h, d, r, m, bevel = 0.42) {
@@ -93177,11 +93211,11 @@ function createStudio(textureSize2 = 8192) {
   slab(0, 79.4, 0, 140.5, 1, 40.5, 14, chrome2, 0.17);
   for (let x of [-55, 55]) drum(x, 0.5, 0, 6, 1, blacked);
   for (const [x, w] of [[46, 19], [23, 11], [-29, 12]]) {
-    box(x, 70, 21, w + 1, 12.5, 1.9, steel);
-    box(x, 70, 22, w, 11.3, 1.3, blacked);
-    box(x, 70, 22.74, w - 3, 8.7, 0.24, x === 23 ? light2 : glass);
-    box(x - 1, 72.5, 22.92, w - 5, 0.48, 0.14, x === 23 ? alloy : steel);
-    if (x === 23) for (let i = -3; i <= 3; i++) box(x + i, 70, 22.98, 0.25, 8.7, 0.2, chrome2);
+    box2(x, 70, 21, w + 1, 12.5, 1.9, steel);
+    box2(x, 70, 22, w, 11.3, 1.3, blacked);
+    box2(x, 70, 22.74, w - 3, 8.7, 0.24, x === 23 ? light2 : glass);
+    box2(x - 1, 72.5, 22.92, w - 5, 0.48, 0.14, x === 23 ? alloy : steel);
+    if (x === 23) for (let i = -3; i <= 3; i++) box2(x + i, 70, 22.98, 0.25, 8.7, 0.2, chrome2);
   }
   for (let x of [-68.8, 68.8]) {
     drum(x, 52, 6, 3.1, 8, steel, pi2 / 2);
@@ -93192,16 +93226,16 @@ function createStudio(textureSize2 = 8192) {
     drum(x, 81 + h / 2, z, r, h, alloy);
     for (let j = 0; j < 64; j++) {
       const a = j * TAU4 / 64;
-      box(x + r * Math.sin(a), 81 + h / 2, z + r * Math.cos(a), 0.44, h - 0.55, 0.42, chrome2, a);
+      box2(x + r * Math.sin(a), 81 + h / 2, z + r * Math.cos(a), 0.44, h - 0.55, 0.42, chrome2, a);
     }
     drum(x, 81 + h, z, r - 0.5, 0.42, chrome2);
     drum(x, 81.3 + h, z, r - 1.3, 0.38, alloy);
     for (let j = 0; j < 20; j++) {
       const a = j * TAU4 / 20;
-      box(x + (r - 3) * Math.sin(a), 81.52 + h, z + (r - 3) * Math.cos(a), 0.28, 0.12, 1.8, dark2, a);
+      box2(x + (r - 3) * Math.sin(a), 81.52 + h, z + (r - 3) * Math.cos(a), 0.28, 0.12, 1.8, dark2, a);
     }
     drum(x, 81.62 + h, z, 2, 0.42, steel);
-    box(x, 81.86 + h, z, 2.7, 0.1, 0.35, blacked);
+    box2(x, 81.86 + h, z, 2.7, 0.1, 0.35, blacked);
   }
   dial(52, 0, 12, 5);
   dial(-26, -1, 9.4, 6);
@@ -93209,9 +93243,9 @@ function createStudio(textureSize2 = 8192) {
   drum(-49, 83, 0, 7.3, 3, alloy);
   drum(-49, 85, 0, 5, 2.2, chrome2);
   drum(-49, 86.2, 0, 2.5, 0.63, dark2);
-  box(4, 81, -3, 20, 2.1, 18, steel);
-  box(4, 82, -3, 15, 1.3, 16, blacked);
-  for (let x of [-4, 12]) box(x, 83, -3, 3.9, 2.4, 18, alloy);
+  box2(4, 81, -3, 20, 2.1, 18, steel);
+  box2(4, 82, -3, 15, 1.3, 16, blacked);
+  for (let x of [-4, 12]) box2(x, 83, -3, 3.9, 2.4, 18, alloy);
   drum(-38, 40, 22, 4, 3, chrome2, pi2 / 2);
   drum(-38, 40, 24, 3.1, 2, steel, pi2 / 2);
   add3(new BoxGeometry(3, 16, 2), alloy, -42, 34, 25.7, 0, 0, -0.56);
@@ -93220,7 +93254,7 @@ function createStudio(textureSize2 = 8192) {
   drum(42, 42, 23.47, 2.65, 1.21, chrome2, pi2 / 2);
   for (let x of [-49, 57]) {
     drum(x, 64.4, 21, 1.3, 1.2, chrome2, pi2 / 2);
-    box(x, 64.5, 21.68, 1.4, 0.3, 0.24, dark2);
+    box2(x, 64.5, 21.68, 1.4, 0.3, 0.24, dark2);
   }
   const X2 = 5, Y = 37;
   for (const [z, h, r, m] of [[22, 2.8, 29, steel], [24, 2.6, 28.6, chrome2], [26, 2, 27, blacked], [28.7, 4, 26.7, alloy], [31.8, 2.4, 26.3, dark2], [33.4, 1.3, 26.8, chrome2], [39.3, 10.5, 26.8, dark2], [45, 1, 26.6, steel], [47, 3, 25, blacked], [50.3, 3.6, 25.6, alloy], [53.4, 2.5, 25, steel], [55.3, 1.3, 25.6, chrome2], [57.1, 2.5, 25.1, blacked], [59.5, 2.8, 25.6, dark2], [61.4, 1, 25.2, steel], [62.1, 0.5, 24.9, blacked]]) {
@@ -93321,7 +93355,7 @@ function createStudio(textureSize2 = 8192) {
     c2.font = "bold 38px sans-serif";
     c2.fillText("R  F     •     3  5", w * 0.5, 175);
   }, roomScale);
-  box(-46, 70, 20.88, 21, 7.5, 1.32, steel);
+  box2(-46, 70, 20.88, 21, 7.5, 1.32, steel);
   add3(new PlaneGeometry(19.8, 6.4), new MeshBasicMaterial({ map: badge }), -46, 70, 21.65);
   const finder = paint2(384, 192, (c2, w, h) => {
     const g = c2.createLinearGradient(w * 0.14, 0, w * 0.65, h);
@@ -93449,11 +93483,11 @@ function addLake(scene) {
   const seconds = uniform(0);
   const polariser = uniform(0);
   function surface4(point) {
-    const p2 = point.xz;
-    const swell = texture(map, p2.mul(0.112).add(seconds.mul(vec2(8e-3, 0.024)))).rg.sub(0.5);
-    const wind = texture(map, p2.mul(0.237).add(seconds.mul(vec2(-0.026, 0.051)))).rg.sub(0.5);
-    const fine = texture(map, p2.mul(0.54).add(seconds.mul(vec2(0.017, -0.072)))).rg.sub(0.5);
-    const micro2 = texture(map, p2.yx.mul(1.31).add(seconds.mul(vec2(0.061, -0.083)))).gr.sub(0.5);
+    const p3 = point.xz;
+    const swell = texture(map, p3.mul(0.112).add(seconds.mul(vec2(8e-3, 0.024)))).rg.sub(0.5);
+    const wind = texture(map, p3.mul(0.237).add(seconds.mul(vec2(-0.026, 0.051)))).rg.sub(0.5);
+    const fine = texture(map, p3.mul(0.54).add(seconds.mul(vec2(0.017, -0.072)))).rg.sub(0.5);
+    const micro2 = texture(map, p3.yx.mul(1.31).add(seconds.mul(vec2(0.061, -0.083)))).gr.sub(0.5);
     const slope = swell.mul(0.86).add(wind.mul(0.65)).add(fine.mul(0.45)).add(micro2.mul(smoothstep2(26, 5, cameraPosition.sub(point).length())).mul(0.36));
     const eye = cameraPosition.sub(point);
     const ray = eye.normalize();
@@ -93483,14 +93517,14 @@ function addLake(scene) {
   const size = new Vector2();
   let stamp = -Infinity;
   let needsFrame = true;
-  function update(renderer, source, now, changed, quality2 = 1) {
+  function update(renderer, source, now, changed, quality2 = 1, turn4 = true) {
     seconds.value = now;
     source.getWorldDirection(view3);
     if (!mesh3.visible || view3.y > Math.sin(source.getEffectiveFOV() * Math.PI / 360) + 0.01) {
       needsFrame = true;
       return;
     }
-    if (!needsFrame && !changed && now >= stamp && now - stamp < [0.135, 0.09, 0.057, 0.035][quality2]) return;
+    if (!needsFrame && !changed && now >= stamp && (now - stamp < [0.135, 0.09, 0.057, 0.03][quality2] || !turn4 && now - stamp < 0.2)) return;
     renderer.getDrawingBufferSize(size);
     const scale3 = Math.min([0.44, 0.66, 0.86, 1][quality2], [612, 1080, 1600, 2304][quality2] / Math.max(size.x, size.y));
     const w = Math.max(2, Math.round(size.x * scale3));
@@ -93559,8 +93593,8 @@ var init_loch = __esm({
 });
 
 // bundle/lab/lakefish.js
-function skin(s2, fine) {
-  const W = fine ? 1024 : 512, H = W >> 2, bytes = new Uint8Array(W * H * 4), trout3 = s2.id === "trout";
+function skin(s2, fine, W = 512) {
+  const H = W >> 2, bytes = new Uint8Array(W * H * 4), trout3 = s2.id === "trout";
   const dorsal = C12(s2.back), side2 = C12(s2.side), belly = C12(s2.belly), tone = C12(0);
   const spot = C12(3352341), red = C12(12332057), halo = C12(16771006);
   let seed2 = 9137;
@@ -93653,11 +93687,11 @@ function fishModel(s2, fine, water) {
   });
   const fin = C12(s2.fin), deep2 = C12(carp ? 4729621 : trout3 ? 3552033 : 9778970);
   function fan2(a, b, outline, lit = 1) {
-    const edge2 = new CatmullRomCurve3(outline.map((p4) => V14(...p4)));
-    const bottom = V14(...a), top2 = V14(...b), p3 = V14(), v2 = V14(), c2 = C12(0);
+    const edge2 = new CatmullRomCurve3(outline.map((p5) => V14(...p5)));
+    const bottom = V14(...a), top2 = V14(...b), p4 = V14(), v2 = V14(), c2 = C12(0);
     grid2(fine ? 38 : 24, 4, (f, r, j) => {
-      edge2.getPoint(f, p3);
-      v2.lerpVectors(bottom, top2, f).lerp(p3, r);
+      edge2.getPoint(f, p4);
+      v2.lerpVectors(bottom, top2, f).lerp(p4, r);
       v2.z += sin19(PI18 * r) * 8e-3 * sin19(PI18 * f);
       c2.copy(deep2).lerp(fin, 0.22 + r * 0.78).multiplyScalar(lit * (j % 2 ? 0.63 : 1.12));
       return point(v2.x, v2.y, v2.z, c2);
@@ -93717,9 +93751,9 @@ function fishModel(s2, fine, water) {
     else root2.otherEye = eye;
   }
   const geo = new BufferGeometry();
-  const p2 = new Float32BufferAttribute(pos, 3).setUsage(DynamicDrawUsage);
+  const p3 = new Float32BufferAttribute(pos, 3).setUsage(DynamicDrawUsage);
   geo.setIndex(index);
-  geo.setAttribute("position", p2);
+  geo.setAttribute("position", p3);
   geo.setAttribute("uv", new Float32BufferAttribute(uv2, 2));
   geo.setAttribute("color", new Float32BufferAttribute(col, 3));
   geo.computeVertexNormals();
@@ -93752,11 +93786,11 @@ function fishModel(s2, fine, water) {
   root2.scale.setScalar(L);
   const normal2 = geo.attributes.normal, rest = normal2.array.slice(), weights = [];
   normal2.setUsage(DynamicDrawUsage);
-  for (let i = 0; i < p2.count; i++) {
+  for (let i = 0; i < p3.count; i++) {
     const x = pos[3 * i];
     if (x >= 0.235) continue;
     const f = (0.235 - x) / 0.75, f2 = f * f, c2 = cos18(5 * f), s3 = sin19(5 * f);
-    p2.setX(i, x + f2 * f * 0.02);
+    p3.setX(i, x + f2 * f * 0.02);
     weights.push(
       i,
       f2 * c2,
@@ -93769,22 +93803,22 @@ function fishModel(s2, fine, water) {
     );
   }
   const bend = new Float32Array(weights);
-  function flex2(t, gape, kick, turn3) {
+  function flex2(t, gape, kick, turn4) {
     const ang = 8.2 * t + sin19(2.8 * t) + s2.phase;
-    const amp = 0.088 + 0.067 * kick, u = amp * sin19(ang), v2 = amp * cos18(ang), w4 = 0.095 * turn3;
+    const amp = 0.088 + 0.067 * kick, u = amp * sin19(ang), v2 = amp * cos18(ang), w4 = 0.095 * turn4;
     for (let k = 0; k < bend.length; k += 8) {
       const i = bend[k], j = i * 3;
-      p2.array[j + 2] = pos[j + 2] + bend[k + 1] * u + bend[k + 2] * v2 + bend[k + 3] * w4;
+      p3.array[j + 2] = pos[j + 2] + bend[k + 1] * u + bend[k + 2] * v2 + bend[k + 3] * w4;
       const slope2 = bend[k + 4] * u + bend[k + 5] * v2 + bend[k + 6] * w4;
       normal2.array[j] = (rest[j] + slope2 * rest[j + 2]) * bend[k + 7];
     }
     for (let i = mouthStart; i < mouthEnd; i++) {
       const x = pos[i * 3], y = pos[i * 3 + 1], z2 = pos[i * 3 + 2];
-      p2.setXYZ(i, x + 0.017 * gape * ease10((x - 0.461) / 0.028), 3e-3 + (y - 3e-3) * (0.55 + 0.55 * gape), z2 * (0.89 + 0.11 * gape));
+      p3.setXYZ(i, x + 0.017 * gape * ease10((x - 0.461) / 0.028), 3e-3 + (y - 3e-3) * (0.55 + 0.55 * gape), z2 * (0.89 + 0.11 * gape));
     }
-    p2.needsUpdate = normal2.needsUpdate = true;
+    p3.needsUpdate = normal2.needsUpdate = true;
   }
-  return { root: root2, eye: root2.eye, otherEye: root2.otherEye, flex: flex2 };
+  return { root: root2, eye: root2.eye, otherEye: root2.otherEye, flex: flex2, mat };
 }
 function mayfly(group5) {
   const root2 = new Group();
@@ -93815,15 +93849,15 @@ function mayfly(group5) {
   } };
 }
 function rings2(group5, s2, fine) {
-  const n = fine ? 84 : 48, N2 = 9, idx = [], p2 = new BufferAttribute(new Float32Array((n + 1) * N2 * 9), 3).setUsage(DynamicDrawUsage);
-  const c2 = new BufferAttribute(new Float32Array(p2.count * 4), 4).setUsage(DynamicDrawUsage);
+  const n = fine ? 84 : 48, N2 = 9, idx = [], p3 = new BufferAttribute(new Float32Array((n + 1) * N2 * 9), 3).setUsage(DynamicDrawUsage);
+  const c2 = new BufferAttribute(new Float32Array(p3.count * 4), 4).setUsage(DynamicDrawUsage);
   for (let k2 = 0; k2 < N2; k2++) for (let i = 0; i < n; i++) {
     const a = 3 * (k2 * (n + 1) + i);
     for (let j = a; j < a + 2; j++) idx.push(j, j + 1, j + 3, j + 3, j + 1, j + 4);
   }
   const geo = new BufferGeometry();
   geo.setIndex(idx);
-  geo.setAttribute("position", p2);
+  geo.setAttribute("position", p3);
   geo.setAttribute("color", c2);
   geo.boundingSphere = new Sphere(V14(), 3);
   const mesh3 = new Mesh(geo, new MeshBasicMaterial({ vertexColors: true, depthWrite: false, transparent: true, side: DoubleSide }));
@@ -93854,7 +93888,7 @@ function rings2(group5, s2, fine) {
       const R = r * (1 + 0.036 * sin19(7 * a + 4 * r) + 0.019 * sin19(a * 16 + 7 * t) + 9e-3 * sin19(a * 31));
       for (let j = 0; j < 3; j++, k++) {
         const radius4 = R + j * width;
-        p2.setXYZ(k, centre4.x - s2.x + dx * radius4, 2e-4 * sin19(9 * a + t), centre4.z - s2.z + dz * radius4 * kick);
+        p3.setXYZ(k, centre4.x - s2.x + dx * radius4, 2e-4 * sin19(9 * a + t), centre4.z - s2.z + dz * radius4 * kick);
         if (j === 1) c2.setXYZW(k, 0.64, 0.86, 0.89, A);
         else c2.setXYZW(k, 8e-3, 0.058, 0.061, j === 2 ? A * 0.63 : 0.02 * A);
       }
@@ -93877,7 +93911,7 @@ function rings2(group5, s2, fine) {
       const push = ease10((delta + 1.12) / 0.99) * (1 - ease10((delta - 0.12) / 0.47));
       ring(wake, (0.12 + age * 0.39) * s2.L, 4e-3 + age * 3e-3, (0.068 + 0.34 * push) * (1 - ease10(age / 1.28)) * ease10(age / 0.14), t, 0.8);
     }
-    p2.needsUpdate = c2.needsUpdate = true;
+    p3.needsUpdate = c2.needsUpdate = true;
     drops.visible = dt < 0.54;
     drops.position.copy(contact2);
     if (!drops.visible) return;
@@ -93897,17 +93931,17 @@ function feed(s2, animal, effects2, fine) {
   const { root: root2, flex: flex2 } = animal, L = s2.L, trout3 = s2.id === "trout";
   const fly = mayfly(effects2), waves2 = rings2(effects2, s2, fine);
   const contact2 = V14(), start2 = V14(), path3 = V14();
-  function sample4(t, p2) {
+  function sample4(t, p3) {
     const u = PI18 * (t + s2.phase) / s2.cycle, a = u - 0.18 * sin19(2 * u);
-    p2.set(s2.x + s2.rx * sin19(a), 0, s2.z + s2.rz * cos18(a));
+    p3.set(s2.x + s2.rx * sin19(a), 0, s2.z + s2.rz * cos18(a));
     return atan25(s2.rz * sin19(a), s2.rx * cos18(a));
   }
   const peak = trout3 ? 0.56 : s2.id === "carp" ? 0.522 : 0.515;
   const depth3 = 1.52 * s2.h + 0.076;
-  function lip(time2, p2) {
-    const yaw2 = sample4(time2, p2), x = (0.506 * cos18(peak) - 4e-3 * sin19(peak)) * L;
-    p2.x += x * cos18(yaw2);
-    p2.z -= x * sin19(yaw2);
+  function lip(time2, p3) {
+    const yaw2 = sample4(time2, p3), x = (0.506 * cos18(peak) - 4e-3 * sin19(peak)) * L;
+    p3.x += x * cos18(yaw2);
+    p3.z -= x * sin19(yaw2);
   }
   return (t) => {
     const elapsed = t + s2.phase, dt = (elapsed % s2.cycle + s2.cycle) % s2.cycle;
@@ -93952,6 +93986,15 @@ function createLakeFish(scene, textureSize2 = 8192, water) {
   scene.add(effects2);
   const actions = species.map((s2) => {
     const animal = fishModel(s2, fine, water);
+    let fineSkin = false;
+    animal.refine = () => {
+      if (fine && !fineSkin) {
+        fineSkin = true;
+        const old = animal.mat.map;
+        animal.mat.map = skin(s2, fine, 1024);
+        old.dispose();
+      }
+    };
     scene.add(animal.root);
     fish[s2.id] = animal;
     return feed(s2, animal, effects2, fine);
@@ -93990,8 +94033,8 @@ var init_lakefish = __esm({
 // bundle/lab/bee.js
 function batch8() {
   const pos = [], colors = [], indices = [], normals = [], weights = [];
-  function point(p2, n, c2, alpha = 1) {
-    pos.push(p2.x, p2.y, p2.z);
+  function point(p3, n, c2, alpha = 1) {
+    pos.push(p3.x, p3.y, p3.z);
     normals.push(n.x, n.y, n.z);
     colors.push(c2.r, c2.g, c2.b, alpha);
     return pos.length / 3 - 1;
@@ -94005,16 +94048,16 @@ function batch8() {
   function oval(centre4, r, c2, a = 8, b = 12) {
     grid2(a, b, (u, v2) => {
       const k = Math.sin(Math.PI * u), n = V15(k * cos19(tau17 * v2), Math.cos(Math.PI * u), k * sin20(tau17 * v2));
-      const p2 = n.clone().multiply(r).add(centre4);
-      return point(p2, n.divide(r).normalize(), c2);
+      const p3 = n.clone().multiply(r).add(centre4);
+      return point(p3, n.divide(r).normalize(), c2);
     });
   }
   function tube(points, radii2, c2, sides = 8, step5 = 3) {
     const curve = new CatmullRomCurve3(points, false, "catmullrom"), N2 = points.length - 1;
-    let base2, side2, r, p2, shade2;
+    let base2, side2, r, p3, shade2;
     grid2(N2 * step5, sides, (u, v2, i, j) => {
       if (!j) {
-        p2 = curve.getPoint(u);
+        p3 = curve.getPoint(u);
         const tangent = curve.getTangent(u);
         base2 = V15().crossVectors(tangent, Math.abs(tangent.z) > 0.96 ? up3 : axis).normalize();
         side2 = V15().crossVectors(tangent, base2);
@@ -94023,7 +94066,7 @@ function batch8() {
         shade2 = c2.clone().multiplyScalar(0.88 + 0.15 * cos19(u * N2 * tau17));
       }
       const n = base2.clone().multiplyScalar(cos19(tau17 * v2)).addScaledVector(side2, sin20(tau17 * v2));
-      return point(p2.clone().addScaledVector(n, r), n, shade2);
+      return point(p3.clone().addScaledVector(n, r), n, shade2);
     });
   }
   function finish2(alpha = false) {
@@ -94097,9 +94140,9 @@ function createBee(plant, profile4 = 8192) {
       const groove = abd ? 1 - 0.036 * Math.pow(0.5 + 0.5 * cos19(21 * x + 0.34 * a), 6) : 1;
       const taper = abd ? 1 - 0.19 * x : face ? 1 + 0.085 * a : 1 + 0.08 * x;
       const side2 = face ? 0.444 : thorax ? 0.61 : 0.582, height2 = face ? 0.476 : thorax ? 0.61 : 0.575;
-      const p2 = V15(mid + radius4 * x + (face ? 0.054 * a : 0), R * a * height2 * groove * taper + (face ? -0.14 : thorax ? 5e-3 : 0.032 - 0.056 * x * x), R * d * side2 * groove * taper).sub(pivot2);
+      const p3 = V15(mid + radius4 * x + (face ? 0.054 * a : 0), R * a * height2 * groove * taper + (face ? -0.14 : thorax ? 5e-3 : 0.032 - 0.056 * x * x), R * d * side2 * groove * taper).sub(pivot2);
       const n = V15(x / radius4, R * a / height2, R * d / side2).normalize();
-      return { p: p2, n };
+      return { p: p3, n };
     }
     function colour4(x, t) {
       const y = cos19(t);
@@ -94110,20 +94153,20 @@ function createBee(plant, profile4 = 8192) {
       return y < -0.22 ? dark2 : black3;
     }
     b.grid(fine ? 58 : 34, fine ? 52 : 32, (i, j) => {
-      const x = -cos19(i * Math.PI), t = tau17 * j, { p: p2, n } = sample4(x, t);
-      return b.point(p2, n, colour4(x, t).clone().multiplyScalar(0.8 + 0.2 * noise()));
+      const x = -cos19(i * Math.PI), t = tau17 * j, { p: p3, n } = sample4(x, t);
+      return b.point(p3, n, colour4(x, t).clone().multiplyScalar(0.8 + 0.2 * noise()));
     });
     const N2 = (fine ? 1500 : medium ? 900 : 500) * (face ? 0.42 : 1);
     for (let j = 0; j < N2; j++) {
-      const x = 2 * noise() - 1, t = noise() * tau17, { p: p2, n } = sample4(x, t), a = cos19(t), d = sin20(t);
+      const x = 2 * noise() - 1, t = noise() * tau17, { p: p3, n } = sample4(x, t), a = cos19(t), d = sin20(t);
       if (face && Math.abs(d) > 0.68 && x < 0.38 && x > -0.88 && a > -0.7 && a < 0.72) continue;
       const w = V15(0.2 * sin20(9 * t + 4 * x), -d, a).multiplyScalar((24e-4 + 47e-4 * noise()) * (fine ? 1 : 1.38));
       const wave = 0.23 * sin20(11 * t + 18 * x) + 0.35 * (noise() - 0.5);
       const rake = (face ? -0.35 : abd ? 0.93 : 0.47) + 0.22 * sin20(21 * x + t);
       const length2 = (face ? 0.061 : thorax ? 0.151 : 0.104) * (0.45 + 0.72 * noise() + 0.33 * noise() ** 8);
       const bend = V15(rake, 0.18 * noise() - d * wave, a * wave);
-      const root2 = p2.clone().addScaledVector(n, -8e-3), m = p2.clone().addScaledVector(n, 0.51 * length2).addScaledVector(bend, 0.27 * length2);
-      const tip2 = p2.clone().addScaledVector(n, length2 * 0.85).addScaledVector(bend, length2);
+      const root2 = p3.clone().addScaledVector(n, -8e-3), m = p3.clone().addScaledVector(n, 0.51 * length2).addScaledVector(bend, 0.27 * length2);
+      const tip2 = p3.clone().addScaledVector(n, length2 * 0.85).addScaledVector(bend, length2);
       const c2 = colour4(x + 0.07 * (noise() - 0.5), t).clone().multiplyScalar(0.57 + 0.69 * noise());
       const edge = c2.clone().lerp(buff, 0.025 + 0.076 * noise());
       const k = b.point(root2.clone().sub(w), n, c2.clone().multiplyScalar(0.41));
@@ -94150,12 +94193,12 @@ function createBee(plant, profile4 = 8192) {
       const n = V15(a / 0.235, h / 0.312, z / 0.143).normalize();
       const facet = (i % 2 - 0.5) * 0.034;
       n.add(V15(facet, 0.021 * sin20(3.08 * j), 0.017 * cos19(3.1 * j))).normalize();
-      const p2 = V15(-0.45 + a * 0.235 + 0.035 * h, 0.035 + 0.312 * h, s2 * (0.38 - 0.036 * a) + 0.143 * z);
+      const p3 = V15(-0.45 + a * 0.235 + 0.035 * h, 0.035 + 0.312 * h, s2 * (0.38 - 0.036 * a) + 0.143 * z);
       const gleam = smooth5((h + 0.14 + 0.065 * sin20(10 * a)) / 0.64);
       const tint = C13(986131).lerp(C13(5136498), gleam * 0.62);
       tint.lerp(C13(13164525), 0.49 * Math.exp(-((a + 0.35) ** 2 + (h - 0.5) ** 2) * 34));
       tint.multiplyScalar(0.79 + 0.33 * noise());
-      return eyes.point(p2, n, tint);
+      return eyes.point(p3, n, tint);
     });
     jaw.tube([V15(-0.606, -0.125, s2 * 0.128), V15(-0.733, -0.206, s2 * 0.113), V15(-0.706, -0.321, s2 * 0.049), V15(-0.644, -0.34, s2 * 0.02)], [0.072, 0.066, 0.031, 5e-3], C13(3678490));
   }
@@ -94199,17 +94242,17 @@ function createBee(plant, profile4 = 8192) {
       const span5 = ankle.clone().sub(knee), len = span5.lengthSq();
       limbs.tube([knee, knee.clone().lerp(ankle, 0.57), ankle], [0.05, j === 2 ? 0.104 : 0.063, 0.045], colour4, 10);
       for (let k = 0; k < (fine ? 68 : 26); k++) {
-        const f = noise(), p2 = knee.clone().lerp(ankle, f), t = noise() * tau17;
+        const f = noise(), p3 = knee.clone().lerp(ankle, f), t = noise() * tau17;
         const n = V15(cos19(t), 0.22, sin20(t)).normalize(), r = V15(-0.025, -0.037, s2 * 0.014);
-        const i = limbs.point(p2.clone().addScaledVector(r, 0.3), n, black3);
-        limbs.point(p2, n, dark2);
-        limbs.point(p2.addScaledVector(n, (0.08 + 0.07 * noise()) * (j === 2 ? 1.28 : 1)).add(r), n, colour4);
+        const i = limbs.point(p3.clone().addScaledVector(r, 0.3), n, black3);
+        limbs.point(p3, n, dark2);
+        limbs.point(p3.addScaledVector(n, (0.08 + 0.07 * noise()) * (j === 2 ? 1.28 : 1)).add(r), n, colour4);
         limbs.indices.push(i, i + 1, i + 2);
       }
       pin((i) => MathUtils.clamp(V15().fromArray(limbs.pos, 3 * i).sub(knee).dot(span5) / len, 0, 1));
       if (j === 2) {
-        const p2 = knee.clone().lerp(ankle, 0.55);
-        p2.z += s2 * 0.083;
+        const p3 = knee.clone().lerp(ankle, 0.55);
+        p3.z += s2 * 0.083;
         const r = V15(0.132, 0.192, 0.096);
         const pollen = batch8();
         pollen.oval(V15(), r, C13(13529620), 12, 16);
@@ -94219,7 +94262,7 @@ function createBee(plant, profile4 = 8192) {
           pollen.oval(q, V15(h, h * 0.94, h * 0.87), C13(12937488).lerp(C13(16765778), noise()), 3, 4);
         }
         const g2 = pollen.finish();
-        g2.rotateZ(-0.58).translate(...p2.toArray());
+        g2.rotateZ(-0.58).translate(...p3.toArray());
         const idx = limbs.pos.length / 3;
         for (let k = 0; k < g2.attributes.position.count; k++) limbs.point(V15().fromBufferAttribute(g2.attributes.position, k), V15().fromBufferAttribute(g2.attributes.normal, k), new Color().fromBufferAttribute(g2.attributes.color, k));
         for (const k of g2.index.array) limbs.indices.push(idx + k);
@@ -94251,8 +94294,8 @@ function createBee(plant, profile4 = 8192) {
           const N2 = Math.max(2, Math.ceil(27 * (c2 - a)));
           const width = V15().crossVectors(locate(c2, d).sub(locate(a, b)), normal2).normalize().multiplyScalar(r);
           sheet.grid(N2, 1, (u, v2) => {
-            const p2 = locate(a + u * (c2 - a), b + u * (d - b)).addScaledVector(width, v2 ? 1 : -1);
-            return sheet.point(p2, normal2, C13(5518891), 1);
+            const p3 = locate(a + u * (c2 - a), b + u * (d - b)).addScaledVector(width, v2 ? 1 : -1);
+            return sheet.point(p3, normal2, C13(5518891), 1);
           });
         }
       };
@@ -94314,9 +94357,9 @@ function createBee(plant, profile4 = 8192) {
       m.rotation.z = 0.16 * sin20(t * 17 + j * 2) + 0.07 * sin20(t * 33.1 + 0.7 * j);
     });
     for (const { points, original: original2, weights, anchors, footY, s: s2 } of legs) {
-      const gait = anchors.map((p2, j) => {
+      const gait = anchors.map((p3, j) => {
         const step5 = sin20(t * 11.2 + 2.1 * j + s2 * 1.6);
-        const landing3 = (footY[j] - p2.y - y) * rest;
+        const landing3 = (footY[j] - p3.y - y) * rest;
         return [fly * (0.41 + 0.12 * step5) - x * rest, landing3 + fly * (0.15 + 0.105 * step5), -s2 * fly * 0.095 - z * rest];
       });
       for (let i = 0; i < points.count; i++) {
@@ -94368,8 +94411,8 @@ var init_bee = __esm({
 // bundle/lab/odonata.js
 function batch9() {
   const pts = [], colors = [], index = [];
-  function vertex(p2, c2, k = 1) {
-    pts.push(p2.x, p2.y, p2.z);
+  function vertex(p3, c2, k = 1) {
+    pts.push(p3.x, p3.y, p3.z);
     colors.push(c2.r * k, c2.g * k, c2.b * k);
     return pts.length / 3 - 1;
   }
@@ -94386,9 +94429,9 @@ function batch9() {
   function oval(x, y, z, rx, ry, rz, pigment2, n = 12, angle2 = 0) {
     grid2(n, n / 2, (u, v2, i, j) => {
       const th = tau18 * u, lat = PI19 * (v2 - 0.5), a = cos20(th) * cos20(lat), b = sin21(lat), c2 = -sin21(th) * cos20(lat);
-      const p2 = V16(x + a * rx * cos20(angle2) - b * ry * sin21(angle2), y + b * ry * cos20(angle2) + a * rx * sin21(angle2), z + c2 * rz);
+      const p3 = V16(x + a * rx * cos20(angle2) - b * ry * sin21(angle2), y + b * ry * cos20(angle2) + a * rx * sin21(angle2), z + c2 * rz);
       const color2 = typeof pigment2 === "function" ? pigment2(a, b, c2, i, j) : pigment2;
-      vertex(p2, color2, 0.93 + 0.07 * b);
+      vertex(p3, color2, 0.93 + 0.07 * b);
     });
   }
   function tube(a, b, r, s2, color2, n = 6, end2 = color2) {
@@ -94439,11 +94482,11 @@ function anatomy(rig2, dam, mat, fine, rnd) {
   const limits = dam ? [0, 1.26, 3.8, 7.58, 11.6, 15.45, 19.2, 22.8, 25.3, 27, 27.65] : [0, 2.1, 5.03, 8.94, 12.8, 16.62, 20.11, 23.42, 26.38, 28.47, 29.33];
   const radii2 = dam ? [0.74, 0.92, 0.69, 0.61, 0.58, 0.55, 0.56, 0.56, 0.63, 0.61, 0.43] : [1.23, 1.45, 1.23, 1.01, 0.98, 1, 1.08, 1.27, 1.44, 1.23, 1.03];
   for (let j = 0; j < 10; j++) {
-    const p2 = limits[j], q = limits[j + 1], l = q - p2;
+    const p3 = limits[j], q = limits[j + 1], l = q - p3;
     armor.grid(fine ? 24 : 16, fine ? 14 : 9, (u, v2) => {
       const th = u * tau18, y = cos20(th), z = sin21(th);
       const r = lerp8(radii2[j], radii2[j + 1], v2) * (0.91 + 0.12 * pow12(max18(0, sin21(v2 * PI19)), 0.35));
-      const d = p2 + l * v2;
+      const d = p3 + l * v2;
       const band = v2 < 0.055 || v2 > 0.94;
       const pattern2 = dam ? band || j === 9 || y < -0.51 || j === 1 && y > 0.12 && (v2 > 0.68 && v2 < 0.8 || abs15(z) > 0.68 && v2 > 0.21 && v2 < 0.78) || j >= 2 && j < 7 && v2 > 0.9 - 0.057 * (j - 1) - 0.13 * max18(0, y) : band || y < -0.38 || j > 6 && v2 > 0.54 && y > 0.79;
       const dye = pattern2 ? ink3 : dam ? color2 : color2.clone().lerp(pale2, 0.18 - 0.16 * y);
@@ -94501,8 +94544,8 @@ function anatomy(rig2, dam, mat, fine, rnd) {
     joints.tube(foot, claw, 0.082, 0.041, black3);
     joints.tube(claw, claw.clone().add(V16(-0.071, 0.08, -sign3 * 0.3)), 0.05, 0.014, black3);
     if (fine) for (let i = 0; i < 5; i++) {
-      const p2 = knee.clone().lerp(foot, 0.16 + i * 0.14);
-      joints.tube(p2, p2.clone().add(V16(0.127, -0.235, -sign3 * 0.12)), 0.023, 4e-3, black3, 3);
+      const p3 = knee.clone().lerp(foot, 0.16 + i * 0.14);
+      joints.tube(p3, p3.clone().add(V16(0.127, -0.235, -sign3 * 0.12)), 0.023, 4e-3, black3, 3);
     }
   }
   const chest2 = thorax.finish(rig2, "Thoracic plates", mat.coat);
@@ -94583,13 +94626,13 @@ function reed(plants, home, drop, yaw2, dam, rnd) {
       b.vertex(pos, col, u === 0.5 ? 1.16 : 0.83);
     }, false);
     if (i % 3 === 2) {
-      const p2 = g.clone().add(V16(0.09 * cos20(a), lift, 0.048 * sin21(a)));
-      b.tube(g, p2, 24e-4, 18e-4, dark2, 8, bright);
+      const p3 = g.clone().add(V16(0.09 * cos20(a), lift, 0.048 * sin21(a)));
+      b.tube(g, p3, 24e-4, 18e-4, dark2, 8, bright);
       if (i % 2 === 0) {
         const seed2 = C14(dam ? 11631162 : 9528630);
         for (let j = 0; j < 16; j++) {
           const k = tau18 * j * 0.3819;
-          const q = p2.clone().add(V16(29e-4 * cos20(k), 266e-5 * j, 29e-4 * sin21(k)));
+          const q = p3.clone().add(V16(29e-4 * cos20(k), 266e-5 * j, 29e-4 * sin21(k)));
           b.oval(q.x, q.y, q.z, 24e-4, 41e-4, 24e-4, seed2, 6, 0.39 * cos20(k));
         }
       }
@@ -94652,9 +94695,9 @@ function createOdonata(scene, textureSize2 = 8192) {
         home.y + lift,
         plant.position.z + airborne * (0.016 * cos20(4 * t) + 0.031 * reverse - 0.035 * shift)
       );
-      const turn3 = fade(0.81, 1.02) - fade(1.86, 2.02) - (fade(3.04, 3.25) - fade(4.39, 4.52));
+      const turn4 = fade(0.81, 1.02) - fade(1.86, 2.02) - (fade(3.04, 3.25) - fade(4.39, 4.52));
       root2.rotation.set(-0.22 * (shift - reverse), yaw2 + airborne * (0.21 * sin21(t * 3) + 0.48 * reverse - 0.43 * shift), 0.06 * airborne * cos20(t * 6), "YXZ");
-      head.rotation.set(0.08 * turn3, 0.26 * turn3 + 0.068 * sin21(u * 11), 0.038 * cos20(8 * u));
+      head.rotation.set(0.08 * turn4, 0.26 * turn4 + 0.068 * sin21(u * 11), 0.038 * cos20(8 * u));
       tail2.rotation.z = -(dam ? 0.088 : 0.21) - 0.031 * sin21(4 * u) + airborne * 0.11 - flick * 0.09;
       legs.rotation.x = 0.13 * airborne;
       legs.rotation.z = 0.71 * airborne;
@@ -94706,10 +94749,10 @@ var init_odonata = __esm({
     C14 = (h) => new Color(h);
     smooth6 = (x) => (x = min18(1, max18(0, x)), x * x * (3 - 2 * x));
     lerp8 = (a, b, t) => a + (b - a) * t;
-    add2 = (p2, x = 0, y = 0, z = 0) => {
+    add2 = (p3, x = 0, y = 0, z = 0) => {
       const q = new Group();
       q.position.set(x, y, z);
-      p2.add(q);
+      p3.add(q);
       return q;
     };
     loc = {
@@ -94722,8 +94765,8 @@ var init_odonata = __esm({
 // bundle/lab/caterpillars.js
 function batch10() {
   const positions = [], colours2 = [], tex = [], index = [];
-  function add3(p2, c2, u = 0, v2 = 0) {
-    positions.push(p2.x, p2.y, p2.z);
+  function add3(p3, c2, u = 0, v2 = 0) {
+    positions.push(p3.x, p3.y, p3.z);
     colours2.push(c2.r, c2.g, c2.b);
     tex.push(u, v2);
   }
@@ -94734,10 +94777,10 @@ function batch10() {
       if (i && j) index.push(k - n - 2, k - n - 1, k - 1, k - n - 1, k, k - 1);
     }
   }
-  function ball(p2, x, y, z, col, n = 8, paint2 = null) {
+  function ball2(p3, x, y, z, col, n = 8, paint2 = null) {
     grid2(n, Math.ceil(n * 0.7), (u, v2) => {
       const a = u * tau19, b = (v2 - 0.5) * PI20, h = sin22(b), w = cos21(b) * sin22(a), f = cos21(b) * cos21(a);
-      add3(V17(p2.x + x * f, p2.y + y * h, p2.z + z * w), paint2 ? paint2(f, h, w) : col);
+      add3(V17(p3.x + x * f, p3.y + y * h, p3.z + z * w), paint2 ? paint2(f, h, w) : col);
     });
   }
   function tube(a, b, r0, r1, col, n = 7, end2 = col) {
@@ -94762,7 +94805,7 @@ function batch10() {
     parent.add(m);
     return m;
   }
-  return { grid: grid2, add: add3, ball, tube, mesh: mesh3 };
+  return { grid: grid2, add: add3, ball: ball2, tube, mesh: mesh3 };
 }
 function velvet(young) {
   hide ||= skinMap("caterpillar");
@@ -94859,8 +94902,8 @@ function swallowtail(scene, young, high) {
   const mandibles = jaws.mesh("Mandibles", head, coat3);
   const spine = new Float32Array((rings3 + 1) * 4);
   function deform(mesh3, isBody = false, isLeg = false) {
-    const g = mesh3.geometry, p2 = g.attributes.position, rest = p2.array.slice();
-    p2.setUsage(DynamicDrawUsage);
+    const g = mesh3.geometry, p3 = g.attributes.position, rest = p3.array.slice();
+    p3.setUsage(DynamicDrawUsage);
     g.boundingSphere = new Sphere(V17(), 35);
     if (isBody) {
       const normal3 = g.attributes.normal, v2 = V17(), w = V17();
@@ -94871,19 +94914,19 @@ function swallowtail(scene, young, high) {
         normal3.setXYZ(j + n, v2.x, v2.y, v2.z);
       }
     }
-    const joint = new Uint16Array(p2.count);
+    const joint = new Uint16Array(p3.count);
     const normal2 = g.attributes.normal, restNormals = normal2.array.slice();
     if (isBody) normal2.setUsage(DynamicDrawUsage);
-    for (let j = 0; j < p2.count; j++) {
+    for (let j = 0; j < p3.count; j++) {
       const u = (rest[j * 3] + 20) / 40;
       joint[j] = 4 * Math.round(sat2(isLeg ? (Math.floor(12 * u) + 0.5) / 12 : u) * rings3);
     }
     return () => {
-      for (let j = 0, k = 0; j < p2.count; j++, k += 3) {
+      for (let j = 0, k = 0; j < p3.count; j++, k += 3) {
         const m = joint[j];
-        p2.setXYZ(j, rest[k] + spine[m], rest[k + 1] + spine[m + (isLeg ? 2 : 1)], rest[k + 2] + spine[m + 3]);
+        p3.setXYZ(j, rest[k] + spine[m], rest[k + 1] + spine[m + (isLeg ? 2 : 1)], rest[k + 2] + spine[m + 3]);
       }
-      p2.needsUpdate = true;
+      p3.needsUpdate = true;
       if (isBody) {
         const normals = normal2.array, delta = 40 / rings3;
         for (let i = 0; i <= rings3; i++) {
@@ -94963,11 +95006,11 @@ function parsley(b, start2, end2, width, tint, rnd, hero = false) {
 }
 function stalk2(b, knots, radii2, rnd, wide = false) {
   const curve = new CatmullRomCurve3(knots), count = (knots.length - 1) * (wide ? 9 : 5), sides = wide ? 26 : 9;
-  let p2, tangent, side2, up5, r, bark3;
+  let p3, tangent, side2, up5, r, bark3;
   b.grid(count, sides, (u, v2) => {
     if (v2 === 0) {
       const k = (knots.length - 1) * u, j = min19(knots.length - 2, Math.floor(k)), f = k - j;
-      p2 = curve.getPoint(u);
+      p3 = curve.getPoint(u);
       tangent = curve.getTangent(u).normalize();
       if (!side2) side2 = abs16(tangent.z) < 0.8 ? V17(0, 0, 1) : V17(0, 1, 0);
       side2.addScaledVector(tangent, -tangent.dot(side2)).normalize();
@@ -94976,7 +95019,7 @@ function stalk2(b, knots, radii2, rnd, wide = false) {
       bark3 = C15(wide ? 4485422 : 6720299).lerp(C15(12704334), smooth7((u - 0.18) / 0.93));
     }
     const theta = tau19 * v2, flute = cos21(9 * theta + 0.51 * sin22(5 * u)), groove = 1 + 0.043 * flute;
-    const q = p2.clone().addScaledVector(up5, r * groove * cos21(theta)).addScaledVector(side2, r * groove * sin22(theta));
+    const q = p3.clone().addScaledVector(up5, r * groove * cos21(theta)).addScaledVector(side2, r * groove * sin22(theta));
     const tone = bark3.clone().multiplyScalar((0.91 + 0.23 * rnd()) * (1 + 0.19 * flute));
     b.add(q, tone, u, v2);
   });
@@ -94991,7 +95034,7 @@ function frond(plants, insect2, young, material, high) {
   branch2.scale.setScalar(dist2);
   branch2.quaternion.copy(frame3);
   const b = batch10(), rnd = seed(young ? 889 : 276);
-  const local = (p2) => p2.clone().sub(origin2).applyQuaternion(frame3.clone().invert()).multiplyScalar(1 / dist2);
+  const local = (p3) => p3.clone().sub(origin2).applyQuaternion(frame3.clone().invert()).multiplyScalar(1 / dist2);
   const sign3 = young ? 1 : -1;
   const baseX = young ? 62 : -96;
   const knots = [
@@ -95113,7 +95156,7 @@ var init_caterpillars = __esm({
     init_photos();
     ({ sin: sin22, cos: cos21, PI: PI20, max: max19, min: min19, abs: abs16, sqrt: sqrt11, exp: exp4 } = Math);
     tau19 = PI20 * 2;
-    V17 = (...p2) => new Vector3(...p2);
+    V17 = (...p3) => new Vector3(...p3);
     C15 = (h) => new Color(h);
     sat2 = (x) => min19(1, max19(0, x));
     smooth7 = (x) => sat2(x) ** 2 * (3 - 2 * sat2(x));
@@ -95153,14 +95196,14 @@ function createFlightPicker(camera, canvas2, animals, occluders = []) {
         if (!mesh3.isMesh || mesh3.material.visible === false || !camera.layers.test(mesh3.layers)) return;
         localView.multiplyMatrices(camera.matrixWorldInverse, mesh3.matrixWorld);
         projection.multiplyMatrices(camera.projectionMatrix, localView);
-        const p2 = mesh3.geometry.attributes.position;
-        for (let i = 0; i < p2.count; i++) {
-          v2.fromBufferAttribute(p2, i).applyMatrix4(projection);
+        const p3 = mesh3.geometry.attributes.position;
+        for (let i = 0; i < p3.count; i++) {
+          v2.fromBufferAttribute(p3, i).applyMatrix4(projection);
           if (Math.abs(v2.x) > 1 || Math.abs(v2.y) > 1) continue;
           const d = ((v2.x - x) * halfW) ** 2 + ((v2.y - y) * halfH) ** 2;
           if (d > best) continue;
           const sx = v2.x, sy = v2.y;
-          const z2 = -v2.fromBufferAttribute(p2, i).applyMatrix4(localView).z;
+          const z2 = -v2.fromBufferAttribute(p3, i).applyMatrix4(localView).z;
           if (!(z2 > camera.near && z2 < camera.far && z2 < depthLimit) || d === best && z2 >= depth3) continue;
           best = d;
           px2 = sx;
@@ -95196,11 +95239,11 @@ function crowns(size) {
   const W = w * 4, H = h * 4, pixels2 = new Uint8Array(W * H * 4);
   for (let n = 0; n < 16; n++) {
     const wide = n > 11, key2 = wide ? "birch" : n % 2 ? "spruce2" : "spruce1";
-    const cw = w - 6, ch = h - 6 - n * 7 % 23, p2 = neutral(key2, { size: cw, height: ch, level: 0.17, contrast: 1.35, alphaGain: 1.3 }), X2 = n % 4 * w + 3, Y = (n >> 2) * h + 2;
+    const cw = w - 6, ch = h - 6 - n * 7 % 23, p3 = neutral(key2, { size: cw, height: ch, level: 0.17, contrast: 1.35, alphaGain: 1.3 }), X2 = n % 4 * w + 3, Y = (n >> 2) * h + 2;
     for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
       const i = 4 * (x + cw * y), k = 4 * (X2 + (n & 2 ? cw - 1 - x : x) + W * (Y + y));
-      if (p2.data[i + 3] < 120) continue;
-      for (let c2 = 0; c2 < 3; c2++) pixels2[k + c2] = p2.data[i + c2];
+      if (p3.data[i + 3] < 120) continue;
+      for (let c2 = 0; c2 < 3; c2++) pixels2[k + c2] = p3.data[i + c2];
       pixels2[k + 3] = 255;
     }
   }
@@ -95270,22 +95313,22 @@ var init_loch_woods = __esm({
 function castleMaterials(size) {
   const n = size >= 4096 ? 1024 : 512;
   const wall = photoMap("masonry", { size: n, contrast: 1.05 }), tiles = photoMap("slate", { size: n }), rock = photoMap("granite", { size: n }), grass = photoMap("turf", { size: n });
-  const p2 = positionLocal, make = () => new MeshStandardNodeMaterial({ vertexColors: true, side: DoubleSide });
+  const p3 = positionLocal, make = () => new MeshStandardNodeMaterial({ vertexColors: true, side: DoubleSide });
   const trim = make();
   trim.roughness = 0.86;
-  const grit = project(wall, p2.mul(0.31)).rgb;
+  const grit = project(wall, p3.mul(0.31)).rgb;
   trim.colorNode = grit.g.mul(1.1).add(0.42);
   const stone = make(), face = texture(wall, uv$1().mul(2)).rgb, broad = texture(wall, uv$1().mul(0.29)).rgb;
   const streak = texture(wall, vec2(uv$1().x.mul(3.1), uv$1().y.mul(0.11))).g;
-  const damp2 = smoothstep2(8.5, 2.2, p2.y), stain = smoothstep2(0.36, 0.62, streak).mul(0.24);
+  const damp2 = smoothstep2(8.5, 2.2, p3.y), stain = smoothstep2(0.36, 0.62, streak).mul(0.24);
   const course3 = face.mul(broad.g.mul(0.8).add(0.66)).mul(1.42);
   stone.colorNode = course3.mul(float(1).sub(stain)).mul(mix(vec3(1), vec3(0.62, 0.7, 0.56), damp2.mul(0.8)));
   stone.roughnessNode = float(0.95).sub(damp2.mul(0.16));
   stone.normalNode = relief(face.g.mul(0.085).add(broad.g.mul(0.05)));
-  const crag = make(), near = project(rock, p2.mul(0.62)).rgb, far = project(rock, p2.mul(0.13)).rgb;
-  const sward = texture(grass, p2.xz.mul(0.55)).rgb;
-  const shelf2 = smoothstep2(0.52, 0.86, normalLocal.y.add(far.g.sub(0.42).mul(0.7))).mul(smoothstep2(0.35, 1.5, p2.y));
-  const wet = smoothstep2(0.75, 0.05, p2.y);
+  const crag = make(), near = project(rock, p3.mul(0.62)).rgb, far = project(rock, p3.mul(0.13)).rgb;
+  const sward = texture(grass, p3.xz.mul(0.55)).rgb;
+  const shelf2 = smoothstep2(0.52, 0.86, normalLocal.y.add(far.g.sub(0.42).mul(0.7))).mul(smoothstep2(0.35, 1.5, p3.y));
+  const wet = smoothstep2(0.75, 0.05, p3.y);
   const bare = near.mul(far.mul(0.9).add(0.2)).mul(3);
   crag.colorNode = mix(bare, sward.mul(vec3(0.62, 0.8, 0.36)).mul(1.5), shelf2).mul(float(1).sub(wet.mul(0.55)));
   crag.roughnessNode = float(0.95).sub(wet.mul(0.45));
@@ -95309,14 +95352,14 @@ function buildCastle(scene, textureSize2) {
   function add3(geo, x, y, z, paint2, stone2 = false, angle2 = 0) {
     geo.rotateY(angle2);
     geo.translate(x, y, z);
-    const { position: p2, normal: n, uv: uv2 } = geo.attributes;
+    const { position: p3, normal: n, uv: uv2 } = geo.attributes;
     const type = Number(stone2), dest = lists[type];
-    const count = geo.index?.count || p2.count;
+    const count = geo.index?.count || p3.count;
     const cylinder = geo.type === "CylinderGeometry";
     const cylRepeat = cylinder ? Math.max(1, Math.round(tau20 * geo.parameters.radiusBottom / (type === 3 ? 4.8 : 7.5))) : 0;
     for (let i = 0; i < count; i++) {
       const j = geo.index ? geo.index.getX(i) : i;
-      const a = p2.getX(j), b = p2.getY(j), c2 = p2.getZ(j);
+      const a = p3.getX(j), b = p3.getY(j), c2 = p3.getZ(j);
       norm.fromBufferAttribute(n, j);
       const l = norm.y;
       col.setHex(paint2).multiplyScalar(Math.min(1, 0.7 + 0.05 * Math.max(0, b)));
@@ -95346,7 +95389,7 @@ function buildCastle(scene, textureSize2) {
     }
     geo.dispose();
   }
-  const box = (x, y, z, w, h, d, paint2, st = false, angle2 = 0) => add3(new BoxGeometry(w, h, d), x, y, z, paint2, st, angle2);
+  const box2 = (x, y, z, w, h, d, paint2, st = false, angle2 = 0) => add3(new BoxGeometry(w, h, d), x, y, z, paint2, st, angle2);
   const drum = (x, y, z, base2, top2, h, col2, st = false) => add3(new CylinderGeometry(top2, base2, h, 20), x, y, z, col2, st);
   const stone = 12892332, coping = 14141616, slate3 = 5858930, slit = 1778213;
   const lamps = new Group();
@@ -95400,20 +95443,20 @@ function buildCastle(scene, textureSize2) {
   };
   lamps.visible = false;
   function front(x, y, z, w = 0.63, h = 1.22) {
-    box(x, y, z, w + 0.31, h + 0.29, 0.18, 7760213);
-    box(x, y, z + 0.084, w, h, 0.1, slit);
-    box(x, y + h * 0.5 + 0.107, z + 0.02, w + 0.51, 0.25, 0.33, coping);
-    box(x, y - h * 0.5 - 0.108, z + 0.05, w + 0.39, 0.16, 0.36, 12233363);
+    box2(x, y, z, w + 0.31, h + 0.29, 0.18, 7760213);
+    box2(x, y, z + 0.084, w, h, 0.1, slit);
+    box2(x, y + h * 0.5 + 0.107, z + 0.02, w + 0.51, 0.25, 0.33, coping);
+    box2(x, y - h * 0.5 - 0.108, z + 0.05, w + 0.39, 0.16, 0.36, 12233363);
     if (w > 0.46) {
-      box(x, y, z + 0.17, 0.059, h, 0.063, 9535595);
-      box(x, y + 0.15, z + 0.17, w, 0.06, 0.06, 9535595);
+      box2(x, y, z + 0.17, 0.059, h, 0.063, 9535595);
+      box2(x, y + 0.15, z + 0.17, w, 0.06, 0.06, 9535595);
     }
   }
   function house(x, z, y, w, d, h, roof) {
     const top2 = y + h;
-    box(x, y + h * 0.5, z, w, h, d, stone, true);
-    box(x, y + 0.4, z, w + 0.43, 0.87, d + 0.43, 9996663, true);
-    box(x, top2 - 0.21, z, w + 0.4, 0.48, d + 0.4, coping, true);
+    box2(x, y + h * 0.5, z, w, h, d, stone, true);
+    box2(x, y + 0.4, z, w + 0.43, 0.87, d + 0.43, 9996663, true);
+    box2(x, top2 - 0.21, z, w + 0.4, 0.48, d + 0.4, coping, true);
     const len = Math.hypot(d * 0.5 + 0.28, roof);
     for (const side2 of [-1, 1]) {
       const pitch = Math.atan2(roof, d * 0.5 + 0.28) * side2;
@@ -95422,12 +95465,12 @@ function buildCastle(scene, textureSize2) {
       add3(g, x, top2 + roof * 0.5, z + side2 * (d * 0.25 + 0.14), slate3, 3);
       for (let i = 0; i < 7; i++) {
         const width = d * (1 - i / 7);
-        box(x + side2 * (w * 0.5 - 0.14), top2 + roof * (i + 0.5) / 7, z, 0.52, roof / 7 + 0.036, width + 0.25, 12233361, true);
+        box2(x + side2 * (w * 0.5 - 0.14), top2 + roof * (i + 0.5) / 7, z, 0.52, roof / 7 + 0.036, width + 0.25, 12233361, true);
       }
-      box(x + side2 * (w * 0.5 - 0.24), top2 + roof + 0.5, z, 0.73, 2.1, 1.32, stone, true);
-      box(x + side2 * (w * 0.5 - 0.24), top2 + roof + 1.5, z, 0.97, 0.24, 1.53, coping);
+      box2(x + side2 * (w * 0.5 - 0.24), top2 + roof + 0.5, z, 0.73, 2.1, 1.32, stone, true);
+      box2(x + side2 * (w * 0.5 - 0.24), top2 + roof + 1.5, z, 0.97, 0.24, 1.53, coping);
     }
-    box(x, top2 + roof, z, w, 0.2, 0.34, 6119775);
+    box2(x, top2 + roof, z, w, 0.2, 0.34, 6119775);
     const floors = Math.floor(h / 3.1);
     for (let j = 0; j < floors; j++) {
       const v2 = top2 - 1.76 - j * 3.13;
@@ -95438,8 +95481,8 @@ function buildCastle(scene, textureSize2) {
           windowLight(u, v2, z + d / 2, 0.65, 1.24);
       }
       for (const i of [-1, 1]) {
-        box(x + w * 0.5 + 0.03, v2, z + i * d * 0.265, 0.085, 1.27, 0.59, slit);
-        box(x + w * 0.5 + 0.11, v2 + 0.72, z + i * d * 0.265, 0.29, 0.24, 0.88, coping);
+        box2(x + w * 0.5 + 0.03, v2, z + i * d * 0.265, 0.085, 1.27, 0.59, slit);
+        box2(x + w * 0.5 + 0.11, v2 + 0.72, z + i * d * 0.265, 0.29, 0.24, 0.88, coping);
       }
     }
   }
@@ -95454,9 +95497,9 @@ function buildCastle(scene, textureSize2) {
     drum(x, cap2 + roof + 1.22, z, 0.068, 0.036, 0.98, 3683634);
     for (let i = 0; i < 12; i++) {
       const a = i * tau20 / 12;
-      box(x + r * 1.113 * sin23(a), cap2 - 1.24, z + r * 1.113 * cos22(a), r * 0.29, 0.75, r * 0.31, 10259575, true, a);
+      box2(x + r * 1.113 * sin23(a), cap2 - 1.24, z + r * 1.113 * cos22(a), r * 0.29, 0.75, r * 0.31, 10259575, true, a);
       if (i % 3 === 0) for (let j = 0; j < h - 2; j += 3.35)
-        box(x + r * sin23(a), cap2 - 2.24 - j, z + r * cos22(a), 0.24, 0.976, 0.245, slit, false, a);
+        box2(x + r * sin23(a), cap2 - 2.24 - j, z + r * cos22(a), 0.24, 0.976, 0.245, slit, false, a);
     }
   }
   const centre4 = -0.8;
@@ -95484,17 +95527,17 @@ function buildCastle(scene, textureSize2) {
     if (z > 7.5 && Math.abs(x - centre4) < 1.41 + radius4 * 1.53) continue;
     if (Math.abs(x) < 10.5 && z < 8.1 && z > -8.3) continue;
     const g = new IcosahedronGeometry(1, i < 122 ? 1 : 0);
-    const p2 = g.attributes.position;
-    for (let j = 0; j < p2.count; j++) {
-      const u = p2.getX(j), v2 = p2.getY(j), w = p2.getZ(j);
+    const p3 = g.attributes.position;
+    for (let j = 0; j < p3.count; j++) {
+      const u = p3.getX(j), v2 = p3.getY(j), w = p3.getZ(j);
       const warp = 1 + 0.087 * sin23(7 * u + 5 * v2 + x) + 0.135 * cos22(w * 6 - 3 * u + z);
-      p2.setXYZ(j, u * warp + 0.11 * w, Math.min(0.68, v2 * warp) + u * 0.21, w * warp);
+      p3.setXYZ(j, u * warp + 0.11 * w, Math.min(0.68, v2 * warp) + u * 0.21, w * warp);
     }
     g.scale(radius4 * (1.14 + 0.36 * rand2()), radius4 * (0.44 + 0.39 * rand2()), radius4 * 0.88);
     g.rotateY(0.32 + rand2() * 0.69);
     g.computeVertexNormals();
-    for (let j = 0, m = g.attributes.normal; j < p2.count; j++) {
-      norm.set(p2.getX(j), p2.getY(j) * 1.6, p2.getZ(j)).normalize().multiplyScalar(1.1);
+    for (let j = 0, m = g.attributes.normal; j < p3.count; j++) {
+      norm.set(p3.getX(j), p3.getY(j) * 1.6, p3.getZ(j)).normalize().multiplyScalar(1.1);
       m.setXYZ(j, m.getX(j) + norm.x, m.getY(j) + norm.y, m.getZ(j) + norm.z);
     }
     g.normalizeNormals();
@@ -95506,37 +95549,37 @@ function buildCastle(scene, textureSize2) {
   turret(3.51, 3.13, 4.32, 1.68, 14.23, 4.42);
   turret(-6.67, 3.14, 12.63, 1.08, 4.63, 3.18);
   drum(-6.67, 12.27, 3.14, 0.19, 1.15, 1, 10391677, true);
-  box(0, 5.12, 7.86, 20.6, 4.22, 1.1, 10457212, true);
-  for (let i = -9; i <= 9; i += 1.3) box(i, 7.51, 7.84, 0.67, 0.7, 1.13, coping, true);
+  box2(0, 5.12, 7.86, 20.6, 4.22, 1.1, 10457212, true);
+  for (let i = -9; i <= 9; i += 1.3) box2(i, 7.51, 7.84, 0.67, 0.7, 1.13, coping, true);
   for (const sign3 of [-1, 1]) {
     const x = sign3 * 10;
-    box(x, 5.02, 1.3, 1.16, 4.4, 13.2, 10062713, true);
+    box2(x, 5.02, 1.3, 1.16, 4.4, 13.2, 10062713, true);
     drum(x, 5.68, 7.58, 1.54, 1.32, 5.61, stone, true);
     drum(x, 8.39, 7.58, 1.57, 1.57, 0.54, coping, true);
-    for (let i = 0; i < 8; i++) box(x + 1.31 * sin23(i * tau20 / 8), 8.84, 7.58 + 1.31 * cos22(i * tau20 / 8), 0.64, 0.51, 0.52, stone, true, i * tau20 / 8);
+    for (let i = 0; i < 8; i++) box2(x + 1.31 * sin23(i * tau20 / 8), 8.84, 7.58 + 1.31 * cos22(i * tau20 / 8), 0.64, 0.51, 0.52, stone, true, i * tau20 / 8);
     front(x, 6.58, 8.99, 0.26, 0.73);
   }
-  box(-0.8, 6.16, 8.18, 4.53, 5.34, 2.03, stone, true);
-  box(-0.8, 8.81, 8.18, 4.71, 0.33, 2.34, coping);
-  box(-0.8, 5.1, 9.25, 1.97, 2.58, 0.13, 3681313);
+  box2(-0.8, 6.16, 8.18, 4.53, 5.34, 2.03, stone, true);
+  box2(-0.8, 8.81, 8.18, 4.71, 0.33, 2.34, coping);
+  box2(-0.8, 5.1, 9.25, 1.97, 2.58, 0.13, 3681313);
   add3(new CylinderGeometry(0.99, 0.99, 0.14, 20).rotateX(Math.PI / 2), -0.8, 6.36, 9.25, 3681313);
   for (let j = 0; j < 16; j++) {
     const h = 3.89 - j * 0.233, z = 9.56 + j * 0.447;
-    box(-0.8, h * 0.5 - 0.27, z, 2.96, h + 0.54, 0.473, j % 2 ? 11643805 : 12233097, true);
-    box(-0.8, h + 0.035, z, 3.04, 0.105, 0.484, j < 12 ? 12761252 : 10393997, true);
+    box2(-0.8, h * 0.5 - 0.27, z, 2.96, h + 0.54, 0.473, j % 2 ? 11643805 : 12233097, true);
+    box2(-0.8, h + 0.035, z, 3.04, 0.105, 0.484, j < 12 ? 12761252 : 10393997, true);
     for (let k = 0; k < 2; k++) {
       const x = -0.8 + (k ? 1 : -1) * 1.58;
-      box(x, h * 0.5 - 0.17, z, 0.327, h + 0.74, 0.463, 10851717, true);
+      box2(x, h * 0.5 - 0.17, z, 0.327, h + 0.74, 0.463, 10851717, true);
     }
   }
-  box(-0.8, 0.026, 17.21, 4.35, 0.506, 2.13, 8946039, true);
+  box2(-0.8, 0.026, 17.21, 4.35, 0.506, 2.13, 8946039, true);
   for (const s2 of [-1, 1]) {
     drum(-0.8 + s2 * 1.91, 0.19, 17.84, 0.123, 0.116, 1.52, 5260091);
     drum(-0.8 + s2 * 1.91, 0.77, 17.84, 0.136, 0.137, 0.093, 3354156);
   }
   for (let j = -5; j <= 5; j++) {
     const a = j * 0.171, h = 2.58 + Math.sqrt(0.97 - a * a);
-    box(-0.8 + a, 3.81 + h * 0.5, 9.329, 0.158, h, 0.06, j % 2 ? 5587246 : 6375478);
+    box2(-0.8 + a, 3.81 + h * 0.5, 9.329, 0.158, h, 0.06, j % 2 ? 5587246 : 6375478);
   }
   for (let j = 0; j < 15; j++) {
     const a = (j + 0.5) * Math.PI / 15;
@@ -95550,20 +95593,20 @@ function buildCastle(scene, textureSize2) {
     );
   }
   for (let s2 of [-1, 1]) {
-    for (let j = 0; j < 7; j++) box(-0.8 + 1.18 * s2, 4.073 + j * 0.343, 9.33, 0.37, 0.325, 0.194, 12298121, true);
-    for (let j = 0; j < 3; j++) box(-0.8 + 0.62 * s2, 4.23 + j * 0.92, 9.369, 0.686, 0.077, 0.06, 2696737);
+    for (let j = 0; j < 7; j++) box2(-0.8 + 1.18 * s2, 4.073 + j * 0.343, 9.33, 0.37, 0.325, 0.194, 12298121, true);
+    for (let j = 0; j < 3; j++) box2(-0.8 + 0.62 * s2, 4.23 + j * 0.92, 9.369, 0.686, 0.077, 0.06, 2696737);
   }
   for (const [x, y, z, height2] of [[-7.05, 4.3, 3.4, 12.6], [9.055, 4.1, 1.7, 7.9]]) {
     const sign3 = x > 0 ? 1 : -1;
     for (let j = 0; j < Math.floor((height2 - 0.62) / 0.48); j++) {
       const width = j % 2 ? 0.46 : 0.79;
-      box(x - sign3 * (width * 0.5 - 0.05), y + 0.25 + j * 0.48, z + 0.025, width, 0.451, 0.109, j % 3 ? 13418666 : 11378313, true);
-      box(x + 0.021 * sign3, y + 0.25 + j * 0.48, z - 0.68 + width * 0.5, 0.112, 0.454, 1.38 - width, 13218454, true);
+      box2(x - sign3 * (width * 0.5 - 0.05), y + 0.25 + j * 0.48, z + 0.025, width, 0.451, 0.109, j % 3 ? 13418666 : 11378313, true);
+      box2(x + 0.021 * sign3, y + 0.25 + j * 0.48, z - 0.68 + width * 0.5, 0.112, 0.454, 1.38 - width, 13218454, true);
     }
   }
   for (const [x, z, h, w] of [[-1.65, 3.4, 16.31, 10.8], [5.71, 1.7, 11.41, 6.69]]) {
-    box(x, h, z + 0.014, w + 0.08, 0.25, 0.076, 7498848, true);
-    for (let i = 0; i < Math.floor(w / 0.7); i++) box(x - w * 0.5 + (i + 0.5) * 0.7, h, z + 0.079, 0.24, 0.32, 0.21, 11444105, true);
+    box2(x, h, z + 0.014, w + 0.08, 0.25, 0.076, 7498848, true);
+    for (let i = 0; i < Math.floor(w / 0.7); i++) box2(x - w * 0.5 + (i + 0.5) * 0.7, h, z + 0.079, 0.24, 0.32, 0.21, 11444105, true);
   }
   const grove2 = woodland(textureSize2);
   for (let j = 0; j < 72; j++) {
@@ -95621,9 +95664,9 @@ var init_castle = __esm({
 });
 
 // bundle/lab/people-heads.js
-function mesh(parent, name, mat, p2, q, extra = {}) {
+function mesh(parent, name, mat, p3, q, extra = {}) {
   const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+  g.setAttribute("position", new Float32BufferAttribute(p3, 3));
   for (const [k, [a, n]] of Object.entries(extra)) g.setAttribute(k, new Float32BufferAttribute(a, n));
   g.setIndex(q);
   g.computeVertexNormals();
@@ -95643,14 +95686,14 @@ function portrait(chin, { woman, high, slice, shape, hairTone, skinTone }) {
     return lerp9(r[i - 1][b], r[i][b], u);
   };
   const uvOf = (x, y) => [0.5 + x / plate.unit, 1 - (plate.eyes + (0.081 - y) / plate.unit)];
-  const N2 = high ? 92 : 52, M = high ? 120 : 64, p2 = [], t = [], w = [], soft = [], q = [];
+  const N2 = high ? 92 : 52, M = high ? 120 : 64, p3 = [], t = [], w = [], soft = [], q = [];
   const point = (v2, a) => {
     const y = lerp9(-0.0359, 0.2199, v2), [, W, D, B2] = slice(y), x = W * sin24(a), z = shape(x, y, B2 + D * cos23(a));
     return [x, warp(y, 1, 0), z];
   };
   for (let i = 0; i <= N2; i++) for (let j = 0; j <= M; j++) {
     const a = (j / M * 2 - 1) * PI21, v2 = i / N2, [x, y, z] = point(v2, a);
-    p2.push(x, y, z);
+    p3.push(x, y, z);
     const W0 = slice(warp(y, 0, 1))[1], hi = min20(0.0615, W0 * 0.8), a1 = Math.asin(min20(1, hi / W0));
     if (abs17(a) < a1) t.push(...uvOf(x, y));
     else {
@@ -95667,7 +95710,7 @@ function portrait(chin, { woman, high, slice, shape, hairTone, skinTone }) {
   skin2.roughnessNode = mix(float(0.64).sub(l.mul(0.22)), float(0.9), back);
   skin2.emissiveNode = s2.mul(vec3(0.055, 0.022, 0.014)).mul(back.oneMinus());
   skin2.normalNode = relief(l.mul(11e-4));
-  const face = mesh(chin, "Portrait", skin2, p2, q, { uv: [t, 2], nape: [w, 1], soft: [soft, 1] });
+  const face = mesh(chin, "Portrait", skin2, p3, q, { uv: [t, 2], nape: [w, 1], soft: [soft, 1] });
   {
     const n = face.geometry.attributes.normal, a = V18(), b = V18();
     for (let i = 0; i <= N2; i++) {
@@ -95684,11 +95727,11 @@ function portrait(chin, { woman, high, slice, shape, hairTone, skinTone }) {
   const ear = new MeshStandardNodeMaterial({ side: DoubleSide, roughness: 0.6, alphaTest: 0.5 });
   ear.colorNode = texture(map, uv$1()).rgb;
   ear.opacityNode = texture(map, uv$1()).a;
-  const box = woman ? [0.0705, 0.0905, 0.027, 0.092] : [0.07, 0.091, 0.028, 0.095];
+  const box2 = woman ? [0.0705, 0.0905, 0.027, 0.092] : [0.07, 0.091, 0.028, 0.095];
   for (const e of [-1, 1]) {
     const P = [], T2 = [], Q = [];
     for (let i = 0; i <= 16; i++) for (let j = 0; j <= 10; j++) {
-      const u = j / 10, v2 = i / 16, x = lerp9(box[0], box[1], u), y = lerp9(box[2], box[3], v2), rim = sin24(PI21 * v2) ** 0.5;
+      const u = j / 10, v2 = i / 16, x = lerp9(box2[0], box2[1], u), y = lerp9(box2[2], box2[3], v2), rim = sin24(PI21 * v2) ** 0.5;
       P.push(e * (lerp9(0.078, 0.0925, u) - 4e-3 * sin24(PI21 * u) * rim), y, 0.012 - 0.03 * u * u + 6e-3 * sin24(PI21 * u) + (v2 - 0.5) * -0.01);
       T2.push(...uvOf(e * x, y));
       if (i && j) quad(Q, i * 11 + j, 10);
@@ -95740,35 +95783,35 @@ function portrait(chin, { woman, high, slice, shape, hairTone, skinTone }) {
   return { eyes, blink, front };
 }
 function beanie(chin, tone, high) {
-  const M = high ? 96 : 48, p2 = [], t = [], q = [], c2 = [], col = C17(tone);
+  const M = high ? 96 : 48, p3 = [], t = [], q = [], c2 = [], col = C17(tone);
   const rows = [[0, 1.03, 0], [4e-3, 1.105, 0.02], [0.018, 1.125, 0.1], [0.036, 1.12, 0.21], [0.047, 1.085, 0.28], [0.049, 1.045, 0.3], [0.045, 1.03, 0.32], [0.055, 1.045, 0.4], [0.074, 1.035, 0.54], [0.094, 0.965, 0.7], [0.112, 0.83, 0.86], [0.126, 0.62, 1.02], [0.134, 0.36, 1.18], [0.137, 0.12, 1.3], [0.1375, 5e-3, 1.36]];
   const n = rows.length;
   for (let i = 0; i < n; i++) for (let j = 0; j <= M; j++) {
     const a = tau21 * j / M, [h, r, v2] = rows[i], k = i / (n - 1), fold = 1 + 0.014 * sin24(a * 3 + 1) * ease11((k - 0.4) * 3) + 0.01 * sin24(a * 7 + 2) * ease11((k - 0.4) * 3);
     const base2 = lerp9(0.12, 0.066, 0.5 - 0.5 * cos23(a));
     const R = r * (1 + 0.05 * ease11((k - 0.35) * 2)), y = base2 + (0.25 - base2) * (h / 0.1375) - 6e-3 * ease11((k - 0.6) * 3) * (1 + cos23(a));
-    p2.push(R * fold * 0.092 * sin24(a), y, 3e-3 + R * fold * 0.105 * cos23(a) - 0.01 * ease11((k - 0.55) * 2.2));
+    p3.push(R * fold * 0.092 * sin24(a), y, 3e-3 + R * fold * 0.105 * cos23(a) - 0.01 * ease11((k - 0.55) * 2.2));
     t.push(a / tau21 * 9, v2 * 1.45);
     const d = col.clone().multiplyScalar((i === 5 || i === 6 ? 0.55 : 1) * (0.95 + 0.05 * sin24(a * 5)));
     c2.push(d.r, d.g, d.b);
     if (i && j) quad(q, i * (M + 1) + j, M);
   }
-  return knitted(chin, "Ribbed beanie", p2, q, t, c2);
+  return knitted(chin, "Ribbed beanie", p3, q, t, c2);
 }
-function knitted(parent, name, p2, q, t, c2, depth3 = 16e-4) {
+function knitted(parent, name, p3, q, t, c2, depth3 = 16e-4) {
   const m = new MeshStandardNodeMaterial({ side: DoubleSide, roughness: 0.95 }), k = texture(photoMap("knit", { size: 512 }), uv$1()).rgb;
   m.colorNode = vertexColor().rgb.mul(k.mul(1.75).add(0.24));
   m.normalNode = relief(k.g.mul(depth3));
-  return mesh(parent, name, m, p2, q, { uv: [t, 2], color: [c2, 3] });
+  return mesh(parent, name, m, p3, q, { uv: [t, 2], color: [c2, 3] });
 }
 function looseHair(chin, slice, high, seed2 = 771) {
   const rnd = () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
-  const p2 = [], c2 = [], w = [], t = [], q = [], S = high ? 16 : 9, count = high ? 2700 : 600, tones = [6959385, 7616540, 8339488, 8931365, 6171158, 9654313].map(C17);
+  const p3 = [], c2 = [], w = [], t = [], q = [], S = high ? 16 : 9, count = high ? 2700 : 600, tones = [6959385, 7616540, 8339488, 8931365, 6171158, 9654313].map(C17);
   for (let i = 0; i < count; i++) {
     const layer = rnd(), a0 = lerp9(0.16, 2 * PI21 - 0.16, (i + rnd()) / count), side2 = a0 < PI21 ? 1 : -1, s0 = side2 > 0 ? a0 : 2 * PI21 - a0;
     const lift = 4e-3 + 0.017 * layer, len = lerp9(0.215, 0.275, rnd()) * (1 - 0.06 * (1 - ease11((s0 - 0.6) / 0.9))), wave = rnd() * tau21, wd = (high ? 23e-4 : 65e-4) * (0.6 + 0.8 * rnd()), zr = lerp9(0.074, -0.062, s0 / PI21) + 6e-3 * (rnd() - 0.5), yr = 0.2205 - 3.4 * zr * zr;
     const tone = tones[floor9(rnd() * 6)].clone().multiplyScalar(0.82 + 0.3 * layer), face = 1 - ease11((s0 - 0.72) / 0.5);
-    const o = p2.length / 3;
+    const o = p3.length / 3;
     for (let k2 = 0; k2 <= S; k2++) {
       const u = k2 / S, d = u * len;
       let x, y, z, nx, nz;
@@ -95800,7 +95843,7 @@ function looseHair(chin, slice, high, seed2 = 771) {
       z += 9e-3 * cos23(wave + u * 6) * u - 0.012 * curl * nz;
       const taper = wd * (u < 0.08 ? 0.6 + u * 5 : 1) * (1 - 0.75 * ease11((u - 0.8) * 5)), tx = h < 1 ? lerp9(0, side2 * cos23(s2), h) : side2 * cos23(s2), tz = h < 1 ? lerp9(1, -sin24(s2), h) : -sin24(s2);
       for (const e2 of [-1, 1]) {
-        p2.push(x + tx * e2 * taper, y, z + tz * e2 * taper);
+        p3.push(x + tx * e2 * taper, y, z + tz * e2 * taper);
         const m3 = 0.74 + 0.36 * sin24(PI21 * min20(1, u * 1.05)) + 0.05 * e2;
         c2.push(tone.r * m3, tone.g * m3, tone.b * m3);
         w.push(ease11((u - 0.38) * 1.7), wave);
@@ -95818,7 +95861,7 @@ function looseHair(chin, slice, high, seed2 = 771) {
   m.roughnessNode = float(0.38).add(f.r.mul(0.3));
   const gust = sin(breeze2.mul(1.7).add(sway.y.mul(0.35))).mul(0.55).add(sin(breeze2.mul(3.9).add(sway.y)).mul(0.3)).add(0.35);
   m.positionNode = positionLocal.add(vec3(gust.mul(0.022), gust.abs().mul(6e-3), gust.mul(-0.014)).mul(sway.x).mul(sway.x));
-  const hair = mesh(chin, "Loose auburn hair", m, p2, q, { color: [c2, 3], sway: [w, 2], uv: [t, 2] });
+  const hair = mesh(chin, "Loose auburn hair", m, p3, q, { color: [c2, 3], sway: [w, 2], uv: [t, 2] });
   const P = [], Q = [], T2 = [], col = C17(6959385), k = [];
   for (let i = 0; i <= 22; i++) for (let j = 0; j <= 30; j++) {
     const y = lerp9(-0.095, 0.2195, i / 22), g0 = lerp9(0.86, 0, ease11((y - 0.158) / 0.022)), g = lerp9(g0, 2 * PI21 - g0, j / 30), [, W, D, B2] = slice(max20(-0.01, y)), e = y < 0.05 ? 1 : 0, r = (y > 0.155 ? 1.045 - 0.055 * ease11((y - 0.165) / 0.03) : 1.035) + (y < 0.02 ? (0.02 - y) * 0.9 : 0);
@@ -95852,7 +95895,7 @@ var init_people_heads = __esm({
     init_detail();
     ({ sin: sin24, cos: cos23, PI: PI21, min: min20, max: max20, abs: abs17, sqrt: sqrt12, floor: floor9 } = Math);
     tau21 = 2 * PI21;
-    V18 = (...p2) => new Vector3(...p2);
+    V18 = (...p3) => new Vector3(...p3);
     C17 = (h) => new Color(h);
     ease11 = (x) => (x = min20(1, max20(0, x)), x * x * (3 - 2 * x));
     lerp9 = (a, b, t) => a + (b - a) * t;
@@ -95873,15 +95916,15 @@ function group4(parent, name, x = 0, y = 0, z = 0) {
   return g;
 }
 function parts(parent, name, material, high) {
-  const p2 = [], col = [], n = [], ix = [], uv2 = [];
+  const p3 = [], col = [], n = [], ix = [], uv2 = [];
   function add3(g, c2, at2, q) {
-    const offset2 = p2.length / 3;
+    const offset2 = p3.length / 3;
     if (q) g.applyQuaternion(q);
     g.translate(at2.x, at2.y, at2.z);
     const { normal: normal2, position } = g.attributes;
     const gradient = typeof c2 === "function";
     for (let i = 0; i < position.count; i++) {
-      p2.push(position.getX(i), position.getY(i), position.getZ(i));
+      p3.push(position.getX(i), position.getY(i), position.getZ(i));
       n.push(normal2.getX(i), normal2.getY(i), normal2.getZ(i));
       const r = 0.913 + 0.094 * normal2.getY(i) + 0.034 * normal2.getZ(i);
       const colour4 = gradient ? c2(position.getX(i), position.getY(i), position.getZ(i)) : C18(c2);
@@ -95899,7 +95942,7 @@ function parts(parent, name, material, high) {
   function egg(x, y, z, a, b, d, c2, rot2 = 0, m = high ? 16 : 10) {
     add3(new SphereGeometry(1, m, Math.ceil(m * 0.67)).scale(a, b, d).rotateZ(rot2), c2, V19(x, y, z));
   }
-  function box(x, y, z, a, b, d, c2) {
+  function box2(x, y, z, a, b, d, c2) {
     add3(new BoxGeometry(a, b, d), c2, V19(x, y, z));
   }
   function rod(a, b, r, c2, s2 = r, segments = high ? 9 : 6) {
@@ -95907,18 +95950,18 @@ function parts(parent, name, material, high) {
     add3(new CylinderGeometry(s2, r, dir.length(), segments), c2, a.clone().lerp(b, 0.5), new Quaternion().setFromUnitVectors(up4, dir.normalize()));
   }
   function line2(points, r, c2) {
-    const path3 = new CatmullRomCurve3(points.map((p3) => V19(...p3)));
+    const path3 = new CatmullRomCurve3(points.map((p4) => V19(...p4)));
     add3(new TubeGeometry(path3, points.length * 2, r, high ? 6 : 4, false), c2, V19());
   }
   function fibre(a, b, d, r, c2) {
-    const base2 = p2.length / 3, tint = C18(c2), w = V19().subVectors(d, a).normalize();
+    const base2 = p3.length / 3, tint = C18(c2), w = V19().subVectors(d, a).normalize();
     const u = V19().crossVectors(w, abs18(w.z) < 0.91 ? V19(0, 0, 1) : up4).normalize(), v2 = V19().crossVectors(w, u);
     for (let k = 0; k < 3; k++) {
       const q = [a, b, d][k], radius4 = r * [1, 0.7, 0.09][k];
       for (let i = 0; i < 3; i++) {
         const phi2 = i * tau22 / 3, dx = cos24(phi2), dy = sin25(phi2);
         const normal2 = u.clone().multiplyScalar(dx).addScaledVector(v2, dy);
-        p2.push(q.x + radius4 * normal2.x, q.y + radius4 * normal2.y, q.z + radius4 * normal2.z);
+        p3.push(q.x + radius4 * normal2.x, q.y + radius4 * normal2.y, q.z + radius4 * normal2.z);
         n.push(normal2.x, normal2.y, normal2.z);
         const g = 0.64 + 0.21 * k;
         col.push(tint.r * g, tint.g * g, tint.b * g);
@@ -95951,10 +95994,10 @@ function parts(parent, name, material, high) {
     add3(g, c2, V19());
   }
   function patch(cols, rows, f) {
-    const o = p2.length / 3;
+    const o = p3.length / 3;
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
       const [x, y, z, c2] = f(i / cols, j / rows);
-      p2.push(x, y, z);
+      p3.push(x, y, z);
       const tint = C18(c2);
       col.push(tint.r, tint.g, tint.b);
       n.push(0, 0, 0);
@@ -95963,14 +96006,14 @@ function parts(parent, name, material, high) {
     }
     for (let j = 0; j <= rows; j++) for (let i = 0; i <= cols; i++) {
       const k = o + j * (cols + 1) + i;
-      const dx = V19().fromArray(p2, 3 * (k + (i < cols))).sub(V19().fromArray(p2, 3 * (k - (i > 0))));
-      const dy = V19().fromArray(p2, 3 * (k + (j < rows) * (cols + 1))).sub(V19().fromArray(p2, 3 * (k - (j > 0) * (cols + 1))));
+      const dx = V19().fromArray(p3, 3 * (k + (i < cols))).sub(V19().fromArray(p3, 3 * (k - (i > 0))));
+      const dy = V19().fromArray(p3, 3 * (k + (j < rows) * (cols + 1))).sub(V19().fromArray(p3, 3 * (k - (j > 0) * (cols + 1))));
       dx.cross(dy).normalize().toArray(n, k * 3);
     }
   }
   function finish2() {
     const g = new BufferGeometry();
-    for (const [key2, data] of [["position", p2], ["normal", n], ["color", col]]) g.setAttribute(key2, new Float32BufferAttribute(data, 3));
+    for (const [key2, data] of [["position", p3], ["normal", n], ["color", col]]) g.setAttribute(key2, new Float32BufferAttribute(data, 3));
     if (uv2.length) g.setAttribute("uv", new Float32BufferAttribute(uv2, 2));
     g.setIndex(ix);
     const m = new Mesh(g, material);
@@ -95979,7 +96022,7 @@ function parts(parent, name, material, high) {
     parent.add(m);
     return m;
   }
-  return { box, egg, rod, line: line2, shape, fibre, finish: finish2, patch };
+  return { box: box2, egg, rod, line: line2, shape, fibre, finish: finish2, patch };
 }
 function tailoredLimb(parent, material, high, coat3, seam, leg = false, woman = false) {
   const rings3 = leg ? [
@@ -96104,9 +96147,9 @@ function tailoredLimb(parent, material, high, coat3, seam, leg = false, woman = 
   };
 }
 function scarf(body2, high) {
-  const p2 = [], q = [], t = [], c2 = [], wool = C18(14866111), M = high ? 64 : 32, K = high ? 14 : 9;
+  const p3 = [], q = [], t = [], c2 = [], wool = C18(14866111), M = high ? 64 : 32, K = high ? 14 : 9;
   function wrap(path3, n, wide, thick, rep) {
-    const o = p2.length / 3, a = V19(), b = V19(), u = V19(), w = V19();
+    const o = p3.length / 3, a = V19(), b = V19(), u = V19(), w = V19();
     for (let i = 0; i <= n; i++) {
       const f = i / n, at2 = path3(f);
       a.copy(path3(min21(1, f + 0.01))).sub(path3(max21(0, f - 0.01))).normalize();
@@ -96115,7 +96158,7 @@ function scarf(body2, high) {
       w.crossVectors(u, a).normalize();
       for (let j = 0; j <= K; j++) {
         const g = tau22 * j / K, r = 1 + 0.1 * sin25(f * 31 + g * 2) + 0.06 * sin25(f * 17 - g * 3), e = 0.35 + 0.65 * sin25(PI22 * min21(1, min21(f, 1 - f) * 9 + 0.02) * 0.5), v2 = at2.clone().addScaledVector(u, wide * e * cos24(g) * r).addScaledVector(w, thick * e * sin25(g) * r);
-        p2.push(v2.x, v2.y, v2.z);
+        p3.push(v2.x, v2.y, v2.z);
         t.push(j / K * 1.3, f * rep);
         const d = wool.clone().multiplyScalar(0.8 + 0.2 * max21(0, sin25(g)));
         c2.push(d.r, d.g, d.b);
@@ -96131,7 +96174,7 @@ function scarf(body2, high) {
     return V19((0.098 - 8e-3 * sin25(f * 9)) * sin25(g), 0.492 + 0.044 * f + 9e-3 * sin25(g * 1 + 1), 0.012 + (0.098 - 6e-3 * f) * cos24(g));
   }, M * 2, 0.027, 0.019, 9);
   wrap((f) => V19(-0.05 - 0.05 * f + 0.01 * sin25(f * 5), 0.545 - 0.235 * f, 0.112 + 0.05 * sin25(f * 2.2) - 6e-3 * f), M >> 1, 0.034, 0.012, 3.2);
-  knitted(body2, "Knitted scarf", p2, q, t, c2, 2e-3);
+  knitted(body2, "Knitted scarf", p3, q, t, c2, 2e-3);
 }
 function actor(parent, woman, high) {
   const root2 = group4(parent, woman ? "Mill keeper" : "Loch photographer"), scale3 = woman ? 0.942 : 1;
@@ -96206,8 +96249,8 @@ function actor(parent, woman, high) {
   if (high) {
     for (const s2 of [-1, 1]) {
       for (let j = 0; j < 18; j++) {
-        const x = 0.051 + j * 51e-4, p2 = 0.148 - (x - 0.04) ** 2 * 5;
-        jacket.rod(V19(s2 * x, 0.353, p2), V19(s2 * (x + 3e-3), 0.353, p2 - 1e-3), 99e-5, hood, 1e-3, 4);
+        const x = 0.051 + j * 51e-4, p3 = 0.148 - (x - 0.04) ** 2 * 5;
+        jacket.rod(V19(s2 * x, 0.353, p3), V19(s2 * (x + 3e-3), 0.353, p3 - 1e-3), 99e-5, hood, 1e-3, 4);
       }
       for (let k = 0; k < 19; k++) {
         const u = k / 19;
@@ -96260,9 +96303,9 @@ function actor(parent, woman, high) {
   const slice = (y) => {
     let i = 1;
     while (i < profile4.length - 1 && y > profile4[i][0]) i++;
-    const a = profile4[i - 1], b = profile4[i], p2 = profile4[max21(0, i - 2)], q = profile4[min21(profile4.length - 1, i + 1)];
+    const a = profile4[i - 1], b = profile4[i], p3 = profile4[max21(0, i - 2)], q = profile4[min21(profile4.length - 1, i + 1)];
     const d = b[0] - a[0], u = clamp8((y - a[0]) / d);
-    return a.map((v2, k) => lerp10(v2, b[k], u * u * (3 - 2 * u)) + d * u * (1 - u) * ((1 - u) * (b[k] - p2[k]) / (b[0] - p2[0]) - u * (q[k] - a[k]) / (q[0] - a[0])));
+    return a.map((v2, k) => lerp10(v2, b[k], u * u * (3 - 2 * u)) + d * u * (1 - u) * ((1 - u) * (b[k] - p3[k]) / (b[0] - p3[0]) - u * (q[k] - a[k]) / (q[0] - a[0])));
   };
   const relief2 = (x, y, z) => {
     const u = abs18(x);
@@ -96438,7 +96481,7 @@ function actor(parent, woman, high) {
     body2.updateMatrix();
     chin.updateMatrix();
     root2.updateMatrix();
-    const inHead = (p2) => p2.applyMatrix4(chin.matrix), inBody = (p2) => p2.applyMatrix4(body2.matrix);
+    const inHead = (p3) => p3.applyMatrix4(chin.matrix), inBody = (p3) => p3.applyMatrix4(body2.matrix);
     if (!woman) {
       const a = 0.019 * sin25(4 * t) + 0.04 * walk * sin25(gait);
       const stow = span4(t, 5.64, 6.61, 117.87, 118.89), braced = span4(t, 6.2, 6.67, 117.24, 118.04);
@@ -96565,8 +96608,8 @@ function footpath(woman) {
     point.y = ground2(point.x, point.z) + (0.911 + 0.019 * cos24(2 * gait) * walk) * (woman ? 0.942 : 1);
     point.x += 0.018 * walk * cos24(gait) * direction.z;
     point.z -= 0.018 * walk * cos24(gait) * direction.x;
-    const turn3 = step3(back - 0.84, back + 0.21, t);
-    const yaw2 = Math.atan2(direction.x, direction.z) + PI22 * (turn3 - (returning ? 1 : 0));
+    const turn4 = step3(back - 0.84, back + 0.21, t);
+    const yaw2 = Math.atan2(direction.x, direction.z) + PI22 * (turn4 - (returning ? 1 : 0));
     return { point, yaw: yaw2, walk, gait, slope };
   };
 }
@@ -96587,8 +96630,8 @@ function doorway(root2, fine) {
   }
   door.egg(0.839, 0, 0.024, 0.036, 0.04, 0.013, 11696441);
   for (let k = 0; k < 14; k++) {
-    const p2 = (i) => V19(0.839 + 0.048 * cos24(tau22 * i / 14), -0.059 + 0.049 * sin25(tau22 * i / 14), 0.058);
-    door.rod(p2(k), p2(k + 1), 6e-3, 11897674);
+    const p3 = (i) => V19(0.839 + 0.048 * cos24(tau22 * i / 14), -0.059 + 0.049 * sin25(tau22 * i / 14), 0.058);
+    door.rod(p3(k), p3(k + 1), 6e-3, 11897674);
   }
   door.finish();
   return (t) => {
@@ -96655,7 +96698,7 @@ function createOuting(root2, craft, fine, sweeps2, adjust, ripple) {
       const shoot2 = span4(t, 42.84, 44.32, 51.64, 53.07) + span4(t, 77.86, 79.38, 85.84, 87.21);
       const knot = span4(t, 6.49, 7.11, 7.84, 8.34) + span4(t, 115.84, 116.5, 117.43, 118.09);
       const salute = span4(t, 10.37, 10.87, 11.66, 12.32);
-      const u = transfer, turn3 = step3(0.078, 0.56, u), brace = span4(u, 0.028, 0.26, 0.744, 1);
+      const u = transfer, turn4 = step3(0.078, 0.56, u), brace = span4(u, 0.028, 0.26, 0.744, 1);
       const edge = span4(t, 5.86, 6.49, 117.57, 118.33);
       const dock = his.point.clone().lerp(V19(2.577, 1.31, -22.277), edge);
       const seat = V19(0.46, 0.382, 0).applyMatrix4(craft.matrix);
@@ -96663,20 +96706,20 @@ function createOuting(root2, craft, fine, sweeps2, adjust, ripple) {
       place.y = dock.y - 0.219 * knot + (0.38 - dock.y) * (0.45 * step3(6e-3, 0.349, u) + 0.074 * step3(0.349, 0.573, u) + 0.476 * chair);
       place.y += aboard * (seat.y - 0.38);
       const bankYaw = his.yaw + 0.55 * span4(t, 5.95, 6.53, 7.76, 8.2) + 0.55 * span4(t, 115.91, 116.46, 117.47, 117.98);
-      const facing = lerp10(bankYaw, yaw2 + (t > 60 ? tau22 : 0) - PI22 / 2 - 0.086 * salute, turn3);
-      const toLocal = (p2) => p2.sub(place).applyAxisAngle(up4, -facing);
+      const facing = lerp10(bankYaw, yaw2 + (t > 60 ? tau22 : 0) - PI22 / 2 - 0.086 * salute, turn4);
+      const toLocal = (p3) => p3.sub(place).applyAxisAngle(up4, -facing);
       let feet = null;
       if (t >= 6.49 && t <= 117.57) {
         const planted = (s2) => V19(0.094 * s2, 0.489, 0).applyAxisAngle(up4, bankYaw).add(V19(dock.x, 0, dock.z));
-        const inside = (x, y, z) => V19(x, y, z).applyMatrix4(craft.matrix);
+        const inside2 = (x, y, z) => V19(x, y, z).applyMatrix4(craft.matrix);
         const stride2 = (a, b, from, to, h) => {
           const f = step3(from, to, u);
-          const p2 = a.lerp(b, f);
-          p2.y += h * sin25(PI22 * f);
-          return p2;
+          const p3 = a.lerp(b, f);
+          p3.y += h * sin25(PI22 * f);
+          return p3;
         };
-        const lead = inside(0.46, 0.358, -0.197);
-        const aft = inside(-0.296, 0.161, -0.139), fore = inside(-0.296, 0.161, 0.139);
+        const lead = inside2(0.46, 0.358, -0.197);
+        const aft = inside2(-0.296, 0.161, -0.139), fore = inside2(-0.296, 0.161, 0.139);
         const left2 = stride2(planted(-1), aft, 0.333, 0.779, 0.33);
         left2.addScaledVector(V19(1, 0, 0).applyQuaternion(craft.quaternion), 0.235 * sin25(PI22 * step3(0.333, 0.779, u)));
         left2.y += 0.15 * span4(u, 0.409, 0.593, 0.652, 0.763);
@@ -96831,14 +96874,14 @@ function grain2(high) {
   return t;
 }
 function batch11() {
-  const p2 = [], c2 = [], uv2 = [], idx = [];
+  const p3 = [], c2 = [], uv2 = [], idx = [];
   function put(point, tint, u, v2) {
-    p2.push(point.x, point.y, point.z);
+    p3.push(point.x, point.y, point.z);
     c2.push(tint.r, tint.g, tint.b);
     uv2.push(u, v2);
   }
   function sheet(n, m, fn) {
-    const start2 = p2.length / 3;
+    const start2 = p3.length / 3;
     for (let i = 0; i <= n; i++) for (let j = 0; j <= m; j++) {
       fn(i / n, j / m, i, j);
       if (i && j) {
@@ -96862,7 +96905,7 @@ function batch11() {
       put(center.clone().add(V20(x * cos25(a) * cos25(b), y * sin26(b), z * sin26(a) * cos25(b))), tint, s2, t);
     });
   }
-  function box(center, x, y, z, tint) {
+  function box2(center, x, y, z, tint) {
     const axes = [V20(x * 0.5), V20(0, y * 0.5), V20(0, 0, z * 0.5)];
     for (let k = 0; k < 3; k++) for (const sign3 of [-1, 1]) {
       const u = axes[(k + 1) % 3], v2 = axes[(k + 2) % 3];
@@ -96876,7 +96919,7 @@ function batch11() {
   }
   function make(parent, name, mat) {
     const geo = new BufferGeometry();
-    for (const [key2, data, size] of [["position", p2, 3], ["color", c2, 3], ["uv", uv2, 2]])
+    for (const [key2, data, size] of [["position", p3, 3], ["color", c2, 3], ["uv", uv2, 2]])
       geo.setAttribute(key2, new Float32BufferAttribute(data, size));
     geo.setIndex(idx);
     geo.computeVertexNormals();
@@ -96886,14 +96929,14 @@ function batch11() {
     parent.add(mesh3);
     return mesh3;
   }
-  return { sheet, put, rod, oval, box, make };
+  return { sheet, put, rod, oval, box: box2, make };
 }
 function cross2(u, v2, side2, thick = 0) {
-  const turn3 = 0.18 + 0.82 * sin26(1.33 * v2);
+  const turn4 = 0.18 + 0.82 * sin26(1.33 * v2);
   return V20(
     xAt(u) - 0.272 * pow13(u, 5) * (1 - v2) + 0.039 * (1 - u) * (1 - v2),
     mix9(-0.225 + 0.098 * (1 - u) ** 4 + 0.154 * pow13(u, 4), sheer(u), v2),
-    side2 * (beam(u) * turn3 + thick)
+    side2 * (beam(u) * turn4 + thick)
   );
 }
 function hull(parent, wood, metal, fine) {
@@ -96902,17 +96945,17 @@ function hull(parent, wood, metal, fine) {
   for (const side2 of [-1, 1]) {
     let rail = function(v2, h, z, d, color2) {
       b.sheet(N2, 4, (u, t, i, j) => {
-        const p2 = cross2(u, v2, side2, z + ([0, 1, 1, 0, 0][j] - 0.5) * d);
-        p2.y += h * ([0, 0, 1, 1, 0][j] - 0.5);
-        b.put(p2, color2.clone().multiplyScalar([0.72, 0.94, 1.07, 1, 0.78][j]), u * 3, t * 0.26);
+        const p3 = cross2(u, v2, side2, z + ([0, 1, 1, 0, 0][j] - 0.5) * d);
+        p3.y += h * ([0, 0, 1, 1, 0][j] - 0.5);
+        b.put(p3, color2.clone().multiplyScalar([0.72, 0.94, 1.07, 1, 0.78][j]), u * 3, t * 0.26);
       });
     };
     for (let j = 0; j < 8; j++) {
       const shade2 = paint2[j];
       b.sheet(N2, 3, (u, v2, i, k) => {
         const h = (j + [0, 0.026, 0.24, 1][k]) / 8;
-        const p2 = cross2(u, h, side2, [1e-3, 0.016, 0.014, 3e-3][k]);
-        b.put(p2, shade2.clone().multiplyScalar([0.46, 1.26, 1.07, 0.91][k]), u * 2.8, (j + v2 * 0.75) * 0.17);
+        const p3 = cross2(u, h, side2, [1e-3, 0.016, 0.014, 3e-3][k]);
+        b.put(p3, shade2.clone().multiplyScalar([0.46, 1.26, 1.07, 0.91][k]), u * 2.8, (j + v2 * 0.75) * 0.17);
       });
     }
     b.sheet(N2, 10, (u, v2) => b.put(
@@ -96935,8 +96978,8 @@ function hull(parent, wood, metal, fine) {
         s2 * 0.11
       ));
       for (const level of [0.6, 0.735, 0.961]) {
-        const p2 = cross2(u, level, side2, level > 0.9 ? 0.038 : 0.011);
-        brass.oval(p2, 6e-3, 6e-3, 5e-3, bronze, 6);
+        const p3 = cross2(u, level, side2, level > 0.9 ? 0.038 : 0.011);
+        brass.oval(p3, 6e-3, 6e-3, 5e-3, bronze, 6);
       }
     }
     const lock = cross2(0.448, 1, side2);
@@ -96960,16 +97003,16 @@ function hull(parent, wood, metal, fine) {
   b.rod(cross2(1, 0, 0), stem, 0.022, 0.038, oak);
   brass.oval(stem, 0.04, 0.032, 0.04, bronze);
   b.sheet(19, 1, (u, v2) => {
-    const t = 0.82 + 0.18 * u, p2 = cross2(t, 1, v2 * 2 - 1, -0.019);
-    p2.y -= 0.01;
-    b.put(p2, honey.clone().multiplyScalar(0.91 + 0.06 * cos25(tau23 * u * 7)), u, v2);
+    const t = 0.82 + 0.18 * u, p3 = cross2(t, 1, v2 * 2 - 1, -0.019);
+    p3.y -= 0.01;
+    b.put(p3, honey.clone().multiplyScalar(0.91 + 0.06 * cos25(tau23 * u * 7)), u, v2);
   });
   b.sheet(N2, 1, (u, v2) => b.put(cross2(u, 0.49, v2 * 2 - 1, -2e-3), deep, u, v2));
   for (let j = -3; j <= 3; j++) {
     b.sheet(24, 1, (u, v2) => {
-      const t = 0.012 + 0.816 * u, p2 = cross2(t, 0.5, (j + v2 - 0.5) / 3.54, -0.028);
-      p2.y = 0.057 + 0.051 * (1 - t) ** 6 + 0.101 * t ** 4;
-      b.put(p2, oak.clone().lerp(honey, 0.22 + 0.12 * cos25(j * 6.12)), u * 2, (j + v2) * 0.28);
+      const t = 0.012 + 0.816 * u, p3 = cross2(t, 0.5, (j + v2 - 0.5) / 3.54, -0.028);
+      p3.y = 0.057 + 0.051 * (1 - t) ** 6 + 0.101 * t ** 4;
+      b.put(p3, oak.clone().lerp(honey, 0.22 + 0.12 * cos25(j * 6.12)), u * 2, (j + v2) * 0.28);
     });
   }
   for (const [u, len] of [[0.089, 0.258], [0.338, 0.203], [0.592, 0.21], [0.761, 0.16]]) {
@@ -97030,14 +97073,14 @@ function sweeps(craft, wood) {
     for (const z of [-0.118, 0.105]) b.rod(at2(z), at2(z + 0.021), 0.029, 0.029, bronze);
     b.sheet(18, 10, (t, s2) => {
       const r = 0.023 + 0.063 * sin26(PI23 * 0.7 * t) ** 1.4;
-      const p2 = at2(1.263 + 0.851 * t - 0.043 * t ** 6 * abs19(sin26(tau23 * s2)));
-      p2.y += (0.023 - 0.014 * t) * cos25(tau23 * s2);
-      p2.x += r * sin26(tau23 * s2);
-      b.put(p2, t > 0.916 ? navy : t > 0.82 ? cream4 : honey, t, s2 * 0.5);
+      const p3 = at2(1.263 + 0.851 * t - 0.043 * t ** 6 * abs19(sin26(tau23 * s2)));
+      p3.y += (0.023 - 0.014 * t) * cos25(tau23 * s2);
+      p3.x += r * sin26(tau23 * s2);
+      b.put(p3, t > 0.916 ? navy : t > 0.82 ? cream4 : honey, t, s2 * 0.5);
     });
     return { side: side2, lock, mesh: b.make(craft, "Ash oar", wood), grip: V20() };
   });
-  const normal2 = V20(0, 0, 1), axis2 = V20(), turn3 = new Quaternion();
+  const normal2 = V20(0, 0, 1), axis2 = V20(), turn4 = new Quaternion();
   const cradles = batch11();
   for (const side2 of [-1, 1]) for (const [x, base2] of [[-0.49, 0.251], [0.47, 0.268]]) {
     const z = 0.388 * side2;
@@ -97065,7 +97108,7 @@ function sweeps(craft, wood) {
       mesh3.position.y += 0.079 * raised;
       mesh3.quaternion.setFromUnitVectors(normal2, axis2);
       const feather = side2 * (0.45 * raised + row * (0.5 - 0.5 * Math.tanh(3 * cos25(phase))) * 1.24);
-      mesh3.quaternion.multiply(turn3.setFromAxisAngle(normal2, feather));
+      mesh3.quaternion.multiply(turn4.setFromAxisAngle(normal2, feather));
       grip.copy(mesh3.position).addScaledVector(axis2, -0.07 - 0.443 * MathUtils.smoothstep(deploy, 0.19, 0.73));
     }
     return grips2;
@@ -97084,8 +97127,8 @@ function mooring(root2, craft, bow, wood) {
   const line2 = batch11(), N2 = 37, R = 7;
   line2.sheet(N2, R, (u, v2) => line2.put(V20(), rope.clone().multiplyScalar(0.83 + 0.22 * cos25(31 * tau23 * u + v2 * tau23 * 3)), u * 2, v2));
   const cord = line2.make(root2, "Braided painter", wood), g = cord.geometry;
-  const p2 = g.attributes.position;
-  p2.setUsage(DynamicDrawUsage);
+  const p3 = g.attributes.position;
+  p3.setUsage(DynamicDrawUsage);
   cord.frustumCulled = false;
   const head = V20(), tail2 = V20(), tied = peg.clone().add(V20(0, -0.219, 0.064));
   const diff = V20(), right2 = V20(), up5 = V20(), tangent = V20(), sky2 = V20(0, 1);
@@ -97105,7 +97148,7 @@ function mooring(root2, craft, bow, wood) {
       up5.crossVectors(tangent, right2).normalize();
       for (let j = 0; j <= R; j++) {
         const a = tau23 * j / R, dx = 0.0125 * cos25(a) + 0.012 * (1 - release2) * sin26(t * 1.39) * sin26(PI23 * s2), dy = 0.0125 * sin26(a);
-        p2.setXYZ(
+        p3.setXYZ(
           i * (R + 1) + j,
           head.x + diff.x * s2 + right2.x * dx + up5.x * dy,
           head.y + diff.y * s2 - 4 * s2 * (1 - s2) * sag + up5.y * dy,
@@ -97113,7 +97156,7 @@ function mooring(root2, craft, bow, wood) {
         );
       }
     }
-    p2.needsUpdate = true;
+    p3.needsUpdate = true;
     g.computeVertexNormals();
   };
 }
@@ -97208,15 +97251,15 @@ var init_rowboat = __esm({
 
 // bundle/lab/songbirds.js
 function batch12() {
-  const p2 = [], colors = [], faces = [];
+  const p3 = [], colors = [], faces = [];
   function vertex(v2, color2, l = 1) {
-    const i = p2.length / 3;
-    p2.push(v2.x, v2.y, v2.z);
+    const i = p3.length / 3;
+    p3.push(v2.x, v2.y, v2.z);
     colors.push(color2.r * l, color2.g * l, color2.b * l);
     return i;
   }
   function sheet(cols, rows, f, wrap = true) {
-    const base2 = p2.length / 3;
+    const base2 = p3.length / 3;
     for (let j = 0; j <= rows; j++) for (let i = 0; i < cols; i++) {
       f(i / (wrap ? cols : cols - 1), j / rows);
       if (j && (i || wrap)) {
@@ -97252,7 +97295,7 @@ function batch12() {
   }
   function finish2(parent, name, mat = plumage3) {
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("color", new Float32BufferAttribute(colors, 3));
     g.setIndex(faces);
     g.computeVertexNormals();
@@ -97343,9 +97386,9 @@ function perch2(b, key2, random3, high) {
     const dir = branch2.getTangent(t), binormal = V21().crossVectors(dir, V21(0, 1, 0)).normalize();
     const normal2 = V21().crossVectors(binormal, dir);
     const grain3 = 0.086 * sin27(5 * a + t * 14) + 0.039 * sin27(3 * a - t * 19) + 0.03 * random3();
-    const p2 = branch2.getPoint(t).addScaledVector(normal2, cos26(a) * r * (1 + grain3)).addScaledVector(binormal, sin27(a) * r * (1 + grain3));
-    const light2 = 0.69 + 0.34 * (p2.y - branch2.getPoint(t).y) / r + 0.32 * random3();
-    b.vertex(p2, timber, light2 + grain3 * 2);
+    const p3 = branch2.getPoint(t).addScaledVector(normal2, cos26(a) * r * (1 + grain3)).addScaledVector(binormal, sin27(a) * r * (1 + grain3));
+    const light2 = 0.69 + 0.34 * (p3.y - branch2.getPoint(t).y) / r + 0.32 * random3();
+    b.vertex(p3, timber, light2 + grain3 * 2);
   });
   function needles(start2, dir, len) {
     dir.normalize();
@@ -97395,13 +97438,13 @@ function perch2(b, key2, random3, high) {
     const a = branch2.getPoint(0.672);
     const cone = C20(7421989), edge = C20(12025158);
     b.twig(a, a.clone().add(V21(9e-3, -0.027, 3e-3)), 23e-4, 2e-3, cone);
-    const p2 = a.clone().add(V21(0.012, -0.053, 3e-3));
-    b.oval(p2.x, p2.y, p2.z, 0.013, 0.035, 0.013, cone, 14, 0.145);
+    const p3 = a.clone().add(V21(0.012, -0.053, 3e-3));
+    b.oval(p3.x, p3.y, p3.z, 0.013, 0.035, 0.013, cone, 14, 0.145);
     const count = high ? 84 : 46;
     for (let j = 0; j < count; j++) {
       const k = (j + 0.5) / count, theta = j * 2.39996, w = 0.012 * pow14(sin27(PI24 * k), 0.53);
       const r = V21(cos26(theta), 0, sin27(theta));
-      const q = p2.clone().add(V21((k - 0.5) * 0.01, 0.069 * (0.5 - k), 0)).addScaledVector(r, w);
+      const q = p3.clone().add(V21((k - 0.5) * 0.01, 0.069 * (0.5 - k), 0)).addScaledVector(r, w);
       const tip = q.clone().addScaledVector(r, 3e-3).add(V21(1e-3, -9e-3, 0));
       const wide = V21(-r.z, 0, r.x).multiplyScalar(47e-4);
       const i = b.vertex(q, cone, 0.9);
@@ -97414,12 +97457,12 @@ function perch2(b, key2, random3, high) {
   }
   const lichen = C20(10595457);
   for (let j = 0; j < (high ? 85 : 34); j++) {
-    const t = 0.273 + 0.596 * random3(), p2 = branch2.getPoint(t), r = radius4(t);
+    const t = 0.273 + 0.596 * random3(), p3 = branch2.getPoint(t), r = radius4(t);
     const theta = 0.23 + 2.42 * random3();
-    p2.y += sin27(theta) * r * 0.94;
-    p2.z += cos26(theta) * r * 0.94;
+    p3.y += sin27(theta) * r * 0.94;
+    p3.z += cos26(theta) * r * 0.94;
     const size = 45e-5 + 16e-4 * random3();
-    b.oval(p2.x, p2.y, p2.z, size * 1.94, size * 0.55, size, lichen.clone().multiplyScalar(0.64 + 0.72 * random3()), 6);
+    b.oval(p3.x, p3.y, p3.z, size * 1.94, size * 0.55, size, lichen.clone().multiplyScalar(0.64 + 0.72 * random3()), 6);
   }
 }
 function bill(upper, lower, cross3) {
@@ -97563,8 +97606,8 @@ function makeBird(scene, key2, size, random3) {
     feet.oval(ankle.x, ankle.y, ankle.z, 1.86, 1.7, 1.73, feetTint, 10);
     feet.twig(ankle, heel, 1.46, 1.12, feetTint);
     for (let j = 0; j < 5; j++) {
-      const p3 = heel.clone().lerp(ankle, 0.16 + j * 0.125);
-      feet.oval(p3.x, p3.y, p3.z, 1.31, 0.96, 1.27, feetTint.clone().multiplyScalar(1.19), 8);
+      const p4 = heel.clone().lerp(ankle, 0.16 + j * 0.125);
+      feet.oval(p4.x, p4.y, p4.z, 1.31, 0.96, 1.27, feetTint.clone().multiplyScalar(1.19), 8);
     }
     for (const i of [-1, 0, 1, 2]) {
       const dir = i === 2 ? -1 : 1, s2 = i === 2 ? -0.47 : i;
@@ -97601,7 +97644,7 @@ function makeBird(scene, key2, size, random3) {
   const mantle2 = b.finish(body2, "Contour plumage"), { position: pos, normal: nrm } = mantle2.geometry.attributes;
   const rest = pos.clone(), normal2 = nrm.clone(), weights = new Float32Array(rest.count);
   for (let j = 0; j < rest.count; j++) weights[j] = smooth8((rest.getY(j) - 5) / 21);
-  const p2 = V21(), q = V21(), last2 = new Quaternion(0, 0, 0, 0);
+  const p3 = V21(), q = V21(), last2 = new Quaternion(0, 0, 0, 0);
   function turnNeck() {
     if (last2.equals(head.quaternion)) return;
     last2.copy(head.quaternion);
@@ -97609,12 +97652,12 @@ function makeBird(scene, key2, size, random3) {
       const f = weights[j];
       if (!f) continue;
       q.fromBufferAttribute(rest, j);
-      p2.copy(q).sub(head.position).applyQuaternion(head.quaternion).add(head.position);
-      q.lerp(p2, f);
+      p3.copy(q).sub(head.position).applyQuaternion(head.quaternion).add(head.position);
+      q.lerp(p3, f);
       pos.setXYZ(j, q.x, q.y, q.z);
       q.fromBufferAttribute(normal2, j);
-      p2.copy(q).applyQuaternion(head.quaternion);
-      q.lerp(p2, f).normalize();
+      p3.copy(q).applyQuaternion(head.quaternion);
+      q.lerp(p3, f).normalize();
       nrm.setXYZ(j, q.x, q.y, q.z);
     }
     pos.needsUpdate = nrm.needsUpdate = true;
@@ -97811,10 +97854,10 @@ function makeTrees(scene, ground2, textureSize2) {
   let seed2 = 8451;
   const rnd = (lo, hi) => lo + (hi - lo) * (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
   const clock2 = uniform(0), bend = uniform(new Vector2());
-  const small = textureSize2 <= 2048, desktop = textureSize2 >= 8192;
-  const maps2 = barkMaps(rnd, small ? 256 : 512);
+  const small2 = textureSize2 <= 2048, desktop = textureSize2 >= 8192;
+  const maps2 = barkMaps(rnd, small2 ? 256 : 512);
   hazelLeaf(rnd);
-  const leafMap = photoMap("hazel", { size: small ? 256 : 512, height: small ? 384 : 768, wrap: false, level: 0.44, alphaGain: 1.3 });
+  const leafMap = photoMap("hazel", { size: small2 ? 256 : 512, height: small2 ? 384 : 768, wrap: false, level: 0.44, alphaGain: 1.3 });
   if (desktop) {
     const saved = seed2;
     Object.assign(maps2, barkMaps(rnd, 1024));
@@ -97823,11 +97866,11 @@ function makeTrees(scene, ground2, textureSize2) {
   let perchSide = 0;
   function batch17() {
     const pos = [], uvs = [], col = [], motion = [], index = [];
-    function point(p2, color2, lum, u = 0, v2 = 0, flutter2 = 0) {
-      pos.push(p2.x, p2.y, p2.z);
+    function point(p3, color2, lum, u = 0, v2 = 0, flutter2 = 0) {
+      pos.push(p3.x, p3.y, p3.z);
       col.push(color2.r * lum, color2.g * lum, color2.b * lum);
       uvs.push(u, v2);
-      const d = perchSide ? flex(abs20(p2.x - (perchSide === 1 ? left : right))) : 0;
+      const d = perchSide ? flex(abs20(p3.x - (perchSide === 1 ? left : right))) : 0;
       motion.push(perchSide === 1 ? d : 0, perchSide === 2 ? d : 0, flutter2);
       return pos.length / 3 - 1;
     }
@@ -97839,12 +97882,12 @@ function makeTrees(scene, ground2, textureSize2) {
       geo.computeVertexNormals();
       geo.computeBoundingSphere();
       geo.boundingSphere.radius += 0.12;
-      const m = attribute("groveFlex", "vec3"), p2 = positionLocal;
-      const force = p2.x.mul(1.63).add(p2.z.mul(0.91)).sub(clock2.mul(1.88)).sin();
-      const x = force.mul(0.048).add(clock2.mul(1.09).add(p2.y).sin().mul(0.026));
-      const flicker = clock2.mul(5.91).add(p2.x.mul(13)).add(p2.z.mul(15)).sin().mul(m.z);
-      const wind = p2.y.sub(2.67).mul(0.36).clamp(0, 1);
-      material.positionNode = p2.add(vec3(
+      const m = attribute("groveFlex", "vec3"), p3 = positionLocal;
+      const force = p3.x.mul(1.63).add(p3.z.mul(0.91)).sub(clock2.mul(1.88)).sin();
+      const x = force.mul(0.048).add(clock2.mul(1.09).add(p3.y).sin().mul(0.026));
+      const flicker = clock2.mul(5.91).add(p3.x.mul(13)).add(p3.z.mul(15)).sin().mul(m.z);
+      const wind = p3.y.sub(2.67).mul(0.36).clamp(0, 1);
+      material.positionNode = p3.add(vec3(
         x.mul(wind).add(flicker.mul(7e-3)),
         m.xy.dot(bend).add(flicker.mul(0.013)),
         wind.mul(x).mul(-0.6).add(flicker.mul(6e-3))
@@ -97871,9 +97914,9 @@ function makeTrees(scene, ground2, textureSize2) {
       for (let j = 0; j <= sides; j++) {
         const a = TAU2 * j / sides, grain3 = sin28(5 * a + v2 * 1.7 + phase) + 0.53 * cos27(9 * a - v2 * 3);
         const r = radii2[k] * (1 + 0.034 * grain3);
-        const p2 = centre4.clone().addScaledVector(axis2, cos27(a) * r).addScaledVector(side2, sin28(a) * r);
-        const light2 = tint * (1 + 0.13 * grain3 + 0.17 * (p2.y - centre4.y) / r) * (0.52 + 0.48 * smooth9((p2.y - 0.65) * 2));
-        const i = wood.point(p2, bark3, light2, j / sides, v2);
+        const p3 = centre4.clone().addScaledVector(axis2, cos27(a) * r).addScaledVector(side2, sin28(a) * r);
+        const light2 = tint * (1 + 0.13 * grain3 + 0.17 * (p3.y - centre4.y) / r) * (0.52 + 0.48 * smooth9((p3.y - 0.65) * 2));
+        const i = wood.point(p3, bark3, light2, j / sides, v2);
         if (k && j) wood.index.push(i - sides - 2, i - sides - 1, i, i - sides - 2, i, i - 1);
       }
     }
@@ -97889,10 +97932,10 @@ function makeTrees(scene, ground2, textureSize2) {
     const curl = rnd(0.09, 0.28), fold = rnd(0.05, 0.125);
     const rows = perchSide ? desktop ? 6 : 4 : desktop ? 3 : 2;
     for (let k = 0; k <= rows; k++) for (let j = -1; j <= 1; j++) {
-      const f = k / rows, p2 = base2.clone().addScaledVector(dir, len * f).addScaledVector(cross3, j * width);
-      p2.y += len * (f * (0.24 - f * curl) - abs20(j) * fold + 0.047 * j * sin28(PI25 * f + 2 * a) * f);
-      if (j && desktop) p2.addScaledVector(cross3, j * width * 0.06 * sin28(4 * PI25 * f + a));
-      const i = leaves2.point(p2, green, light2 * (0.76 + 0.52 * f - 0.07 * j), (j + 1) * 0.5, f, f * (0.8 + 0.2 * j));
+      const f = k / rows, p3 = base2.clone().addScaledVector(dir, len * f).addScaledVector(cross3, j * width);
+      p3.y += len * (f * (0.24 - f * curl) - abs20(j) * fold + 0.047 * j * sin28(PI25 * f + 2 * a) * f);
+      if (j && desktop) p3.addScaledVector(cross3, j * width * 0.06 * sin28(4 * PI25 * f + a));
+      const i = leaves2.point(p3, green, light2 * (0.76 + 0.52 * f - 0.07 * j), (j + 1) * 0.5, f, f * (0.8 + 0.2 * j));
       if (k && j > -1) leaves2.index.push(i - 4, i - 3, i, i - 4, i, i - 1);
     }
   }
@@ -97905,16 +97948,16 @@ function makeTrees(scene, ground2, textureSize2) {
     for (const [side2, scale3, dim] of [[flat, 1, 1], [rise2, 0.9, 0.84]]) {
       const first = [];
       for (let k = 0; k < 3; k++) for (let j = 0; j < 2; j++) {
-        const f = k / 2, p2 = at2.clone().addScaledVector(dir, shoot2 * scale3 * f).addScaledVector(side2, (j - 0.5) * wide * scale3);
-        p2.y -= shoot2 * 0.16 * f * f + abs20(j - 0.5) * wide * 0.12;
-        first.push(leaves.point(p2, shade2, dim * (0.72 + 0.5 * f), j, f, f * 0.8));
+        const f = k / 2, p3 = at2.clone().addScaledVector(dir, shoot2 * scale3 * f).addScaledVector(side2, (j - 0.5) * wide * scale3);
+        p3.y -= shoot2 * 0.16 * f * f + abs20(j - 0.5) * wide * 0.12;
+        first.push(leaves.point(p3, shade2, dim * (0.72 + 0.5 * f), j, f, f * 0.8));
       }
       for (const i of [0, 2]) leaves.index.push(first[i], first[i + 1], first[i + 3], first[i], first[i + 3], first[i + 2]);
     }
-    const n = perchSide ? 8 : small ? 6 : desktop ? 11 : 9;
+    const n = perchSide ? 8 : small2 ? 6 : desktop ? 11 : 9;
     for (let i = 0; i < n; i++) {
       const f = i / n, a = theta + i * 2.4;
-      const size = rnd(0.093, 0.164) * (1.14 - 0.38 * f) * (small ? 1.2 : 1);
+      const size = rnd(0.093, 0.164) * (1.14 - 0.38 * f) * (small2 ? 1.2 : 1);
       const color2 = tones[floor10(rnd(0, tones.length))];
       leaf(at2.clone().lerp(tip, f), a, size, rnd(-1.12, 0.46), color2, rnd(0.73, 1.36) * (0.79 + 0.41 * f));
     }
@@ -97924,8 +97967,8 @@ function makeTrees(scene, ground2, textureSize2) {
       const centre4 = at2.clone().add(V22(0.011 * side2, -0.025, 5e-3 * side2));
       for (let j = 0; j <= 8; j++) for (let k = 0; k < 10; k++) {
         const a = k * TAU2 / 10, lat = PI25 * (j / 8 - 0.5), r = 0.013 * cos27(lat) * (1 + 0.21 * sin28(lat));
-        const p2 = centre4.clone().add(V22(r * cos27(a), 0.017 * sin28(lat), r * sin28(a)));
-        const i = detail3.point(p2, gold, 1.06 + 0.22 * cos27(10 * a + lat) - 0.21 * sin28(lat));
+        const p3 = centre4.clone().add(V22(r * cos27(a), 0.017 * sin28(lat), r * sin28(a)));
+        const i = detail3.point(p3, gold, 1.06 + 0.22 * cos27(10 * a + lat) - 0.21 * sin28(lat));
         if (j) {
           const next = k === 9 ? i - 9 : i + 1;
           detail3.index.push(i - 10, i, next, next, next - 10, i - 10);
@@ -97944,14 +97987,14 @@ function makeTrees(scene, ground2, textureSize2) {
     for (let j = 0; j < 24; j++) {
       const along2 = rnd(0.09, 0.94), angle2 = rnd(0.31, 1.18) * (j % 3 ? 1 : -1);
       const tint = tones[floor10(rnd(0, 4))];
-      for (let i = 0; i < (small ? 13 : 29); i++) {
+      for (let i = 0; i < (small2 ? 13 : 29); i++) {
         const d = along2 + rnd(-0.05, 0.05), a = angle2 + rnd(-0.25, 0.25), r = 0.077 - 0.047 * d;
-        const dir = V22(0, cos27(a), sin28(a)), p2 = perch3(d).addScaledVector(dir, r - 3e-3);
-        const width = rnd(25e-4, 53e-4), tip = p2.clone().addScaledVector(dir, rnd(6e-3, 0.016));
+        const dir = V22(0, cos27(a), sin28(a)), p3 = perch3(d).addScaledVector(dir, r - 3e-3);
+        const width = rnd(25e-4, 53e-4), tip = p3.clone().addScaledVector(dir, rnd(6e-3, 0.016));
         tip.x += rnd(-4e-3, 4e-3);
-        const k = detail3.point(p2, tint, 0.4);
-        p2.x += width;
-        detail3.point(p2, tint, 0.63);
+        const k = detail3.point(p3, tint, 0.4);
+        p3.x += width;
+        detail3.point(p3, tint, 0.63);
         detail3.point(tip, tint, rnd(0.94, 1.72));
         detail3.index.push(k, k + 1, k + 2);
       }
@@ -97971,10 +98014,10 @@ function makeTrees(scene, ground2, textureSize2) {
     for (let j = 0; j < 8; j++) {
       const angle2 = j * TAU2 / 8 + rnd(-0.24, 0.24), rad2 = rnd(0.29, 0.58);
       const x = tree + cos27(angle2) * rad2, z = zTree + sin28(angle2) * rad2;
-      const p2 = V22(x, ground2(x, z) - 0.035, z);
-      const elbow = V22(tree, g + 0.02, zTree).lerp(p2, 0.52);
+      const p3 = V22(x, ground2(x, z) - 0.035, z);
+      const elbow = V22(tree, g + 0.02, zTree).lerp(p3, 0.52);
       elbow.y += 0.025;
-      stem([V22(tree, g + 0.27, zTree), V22(tree, g + 0.05, zTree).lerp(elbow, 0.64), elbow, p2], [0.078, 0.071, 0.04, 6e-3], 10);
+      stem([V22(tree, g + 0.27, zTree), V22(tree, g + 0.05, zTree).lerp(elbow, 0.64), elbow, p3], [0.078, 0.071, 0.04, 6e-3], 10);
     }
     perchSide = tree === left ? 1 : 2;
     const perch3 = (d) => V22(tree + inward * d, branchY(tree, d) - (0.077 - d * 0.047), branchZ(d));
@@ -97989,10 +98032,10 @@ function makeTrees(scene, ground2, textureSize2) {
       nuts(elbow);
       for (let i = 0; i < 3; i++) {
         const angle2 = (sign3 * inward > 0 ? 0 : PI25) + rnd(-0.9, 0.9);
-        const p2 = tip.clone().add(V22(cos27(angle2) * 0.13, -0.035, sin28(angle2) * 0.13));
-        stem([tip, p2], [4e-3, 16e-4], 4);
+        const p3 = tip.clone().add(V22(cos27(angle2) * 0.13, -0.035, sin28(angle2) * 0.13));
+        stem([tip, p3], [4e-3, 16e-4], 4);
         for (let k = 0; k < 4; k++) leaf(
-          tip.clone().lerp(p2, k / 4),
+          tip.clone().lerp(p3, k / 4),
           angle2 + (k % 2 ? 0.89 : -0.9),
           rnd(0.08, 0.142),
           rnd(-0.87, 0.06),
@@ -98026,25 +98069,25 @@ function makeTrees(scene, ground2, textureSize2) {
       mid.x -= 0.069 * inward;
       stem([V22(tree, g - 0.034, zTree), knee, mid, tip], [0.085, 0.061, 0.041, 9e-3], 10);
       for (let i = 0; i < 6; i++) {
-        const p2 = mid.clone().lerp(tip, i / 6), theta = a + (i % 2 ? -1 : 1) * 1.15;
-        const end3 = p2.clone().add(V22(cos27(theta) * 0.32, 0.12, sin28(theta) * 0.32));
-        stem([p2, end3], [0.012, 2e-3], 5);
+        const p3 = mid.clone().lerp(tip, i / 6), theta = a + (i % 2 ? -1 : 1) * 1.15;
+        const end3 = p3.clone().add(V22(cos27(theta) * 0.32, 0.12, sin28(theta) * 0.32));
+        stem([p3, end3], [0.012, 2e-3], 5);
         spray2(end3, theta, 0.33);
         spray2(end3, theta + 0.88, 0.23);
       }
     }
     const backSeed = seed2;
     for (let k = 0; k < 3; k++) {
-      const p2 = V22(tree, 1.73 + 0.41 * k, zTree);
-      const end3 = p2.clone().add(V22(-inward * (0.45 + 0.29 * k), 1.41, -0.5 - 0.32 * k));
-      const elbow = p2.clone().lerp(end3, 0.53).add(V22(-inward * 0.21, -0.14, 0.065));
-      stem([p2, elbow, end3], [0.062, 0.037, 0.011], 9);
+      const p3 = V22(tree, 1.73 + 0.41 * k, zTree);
+      const end3 = p3.clone().add(V22(-inward * (0.45 + 0.29 * k), 1.41, -0.5 - 0.32 * k));
+      const elbow = p3.clone().lerp(end3, 0.53).add(V22(-inward * 0.21, -0.14, 0.065));
+      stem([p3, elbow, end3], [0.062, 0.037, 0.011], 9);
       for (let j = 0; j < 5; j++) {
         const start2 = elbow.clone().lerp(end3, j / 5);
         const twig = start2.clone().add(V22(-inward * rnd(-0.23, 0.43), rnd(0.21, 0.52), rnd(-0.42, 0.36)));
         stem([start2, twig], [0.019, 4e-3], 5);
         spray2(twig, rnd(-PI25, PI25), 0.36);
-        if (!small) spray2(twig, rnd(-PI25, PI25), 0.26);
+        if (!small2) spray2(twig, rnd(-PI25, PI25), 0.26);
       }
     }
     seed2 = backSeed;
@@ -98062,7 +98105,7 @@ function makeTrees(scene, ground2, textureSize2) {
         const aim = angle2 + (s2 % 2 === 0 ? 1 : -1) * rnd(0.32, 1.6);
         const twig = at2.clone().add(V22(cos27(aim) * 0.26, rnd(0.03, 0.35), sin28(aim) * 0.26));
         stem([at2, twig], [0.012, 4e-3], 4);
-        for (let k = 0; k < (small ? 2 : 3); k++) spray2(at2.clone().lerp(twig, 0.4 + 0.3 * k), aim + (k - 1) * 1.03, rnd(0.21, 0.37));
+        for (let k = 0; k < (small2 ? 2 : 3); k++) spray2(at2.clone().lerp(twig, 0.4 + 0.3 * k), aim + (k - 1) * 1.03, rnd(0.21, 0.37));
       }
     }
   }
@@ -98099,16 +98142,16 @@ var init_hazel = __esm({
 
 // bundle/lab/squirrel-model.js
 function batch13() {
-  const p2 = [], n = [], c2 = [], indices = [], uv2 = [];
+  const p3 = [], n = [], c2 = [], indices = [], uv2 = [];
   function vertex(pos, normal2, colour4, u = 0, w = 0) {
     uv2.push(u, w);
-    p2.push(pos.x, pos.y, pos.z);
+    p3.push(pos.x, pos.y, pos.z);
     n.push(normal2.x, normal2.y, normal2.z);
     c2.push(colour4.r, colour4.g, colour4.b);
-    return p2.length / 3 - 1;
+    return p3.length / 3 - 1;
   }
   function skin2(rows, sides, sample4) {
-    const first = p2.length / 3;
+    const first = p3.length / 3;
     for (let i = 0; i <= rows; i++) for (let j = 0; j < sides; j++) {
       sample4(i / rows, tau25 * j / sides);
       if (i) {
@@ -98137,7 +98180,7 @@ function batch13() {
   }
   function geometry() {
     const geo = new BufferGeometry();
-    for (const [name, data] of [["position", p2], ["normal", n], ["color", c2]])
+    for (const [name, data] of [["position", p3], ["normal", n], ["color", c2]])
       geo.setAttribute(name, new Float32BufferAttribute(data, 3));
     geo.setIndex(indices);
     geo.setAttribute("uv", new Float32BufferAttribute(uv2, 2));
@@ -98523,10 +98566,10 @@ function createSquirrelModel() {
   for (const m of [mask, nose, chin, sockets]) m.visible = false;
   const wisps = batch13();
   for (const s2 of [-1, 1]) for (let i = 0; i < 13; i++) {
-    const p2 = v(36 + 5 * rnd(), -13 + 6 * rnd(), 9.5 * s2), e = v(p2.x + 10 - 2.6 * i + 4 * rnd(), p2.y + 13 - 2.6 * i + 5 * rnd(), s2 * (36 + 22 * rnd())), k = p2.clone().lerp(e, 0.45);
+    const p3 = v(36 + 5 * rnd(), -13 + 6 * rnd(), 9.5 * s2), e = v(p3.x + 10 - 2.6 * i + 4 * rnd(), p3.y + 13 - 2.6 * i + 5 * rnd(), s2 * (36 + 22 * rnd())), k = p3.clone().lerp(e, 0.45);
     k.y += 3;
     const n = v(0.3, 0.75, s2).normalize();
-    wisps.fibre(p2, k, n, 0.17, C21(2759188), C21(4863532));
+    wisps.fibre(p3, k, n, 0.17, C21(2759188), C21(4863532));
     wisps.fibre(k, e, n, 0.1, C21(4863532), C21(12098692));
   }
   attach(head, wisps.geometry(), "Whiskers").castShadow = false;
@@ -98564,27 +98607,27 @@ function createSquirrelModel() {
     const thigh = radius4 > 20, scale3 = thigh ? 70 : 47;
     function point(t, a) {
       const r = radius4 * cos28(t) * (1 - (thigh ? 0.33 : 0.19) * sin29(t));
-      const p2 = v(0.5 + 0.5 * sin29(t), r * cos28(a), r * (thigh ? 0.6 : 0.76) * sin29(a));
+      const p3 = v(0.5 + 0.5 * sin29(t), r * cos28(a), r * (thigh ? 0.6 : 0.76) * sin29(a));
       const n = v((sin29(t) + 0.15) * radius4 * 2, cos28(a) * cos28(t), sin29(a) * cos28(t) / 0.76).normalize();
-      return { p: p2, n };
+      return { p: p3, n };
     }
     function tint(x, a) {
       return C21(hex).lerp(C21(8007707), 0.32 * (1 - x)).multiplyScalar(0.82 + 0.27 * rnd() + 0.072 * cos28(a * 6 + x * 4));
     }
     b.skin(14, 18, (f, a) => {
-      const { p: p2, n } = point((f - 0.5) * PI26, a);
-      b.vertex(p2, n, tint(p2.x, a));
+      const { p: p3, n } = point((f - 0.5) * PI26, a);
+      b.vertex(p3, n, tint(p3.x, a));
     });
     for (let i = 0; i < (thigh ? 1040 : 270); i++) {
-      const a = tau25 * rnd(), { p: p2, n } = point((rnd() - 0.59) * 2.18, a);
-      const end2 = p2.clone();
+      const a = tau25 * rnd(), { p: p3, n } = point((rnd() - 0.59) * 2.18, a);
+      const end2 = p3.clone();
       end2.x += (thigh ? 5 + 6 * rnd() : 3 + 4 * rnd()) / scale3;
       const loft2 = (thigh ? 5.8 : 3.2) * (0.4 + 0.6 * rnd());
       end2.y += cos28(a) * loft2;
       end2.z += sin29(a) * loft2;
-      const col = tint(p2.x, a), edge = v(0, -n.z, n.y).normalize().multiplyScalar(thigh ? 0.82 : 0.61);
-      const start2 = b.vertex(p2.clone().sub(edge), n, col);
-      b.vertex(p2.clone().add(edge), n, col);
+      const col = tint(p3.x, a), edge = v(0, -n.z, n.y).normalize().multiplyScalar(thigh ? 0.82 : 0.61);
+      const start2 = b.vertex(p3.clone().sub(edge), n, col);
+      b.vertex(p3.clone().add(edge), n, col);
       b.vertex(end2, n, col.clone().multiplyScalar(0.75 + 0.93 * rnd()));
       b.triangle(start2, start2 + 1, start2 + 2);
     }
@@ -98652,7 +98695,7 @@ function createSquirrelModel() {
     sit = 0,
     dig = 0,
     eat = 0,
-    turn: turn3 = 0,
+    turn: turn4 = 0,
     strideLength = 220,
     branch: branch2 = 0,
     pivot: pivot2 = 0,
@@ -98677,9 +98720,9 @@ function createSquirrelModel() {
     const recovery = sin29(t * 18.9 + 0.52 * sin29(7.38 * t));
     const breath = sin29(t * 4.15 + 0.82 * sin29(t * 1.64)) * (0.73 + 0.27 * sin29(t * 1.39)) * (1 - 0.75 * pant) + 1.49 * pant * recovery;
     const hunch = dig * (0.48 + 0.28 * sweep) + 0.24 * scrape * cos28(t * 18);
-    const weight = turn3 * 0.09 - 0.13 * lean;
+    const weight = turn4 * 0.09 - 0.13 * lean;
     spine.position.set(-61 - 6 * load + 5 * land + 3 * dig * sweep, 57 + hop * (2 + 4 * cos28(2 * stride2)) - 5 * climb + 5 * upright - 11 * compression2 - 6 * hunch, 3 * lean);
-    spine.rotation.set(-0.083 * lean - 0.06 * turn3, weight, 0.048 + 0.95 * upright - 0.24 * dig + 0.034 * hop * sin29(stride2) + 0.013 * breath + 0.055 * still * attend(t - 0.135, 5) + 0.062 * load - 0.074 * land - 0.045 * stretch, "YXZ");
+    spine.rotation.set(-0.083 * lean - 0.06 * turn4, weight, 0.048 + 0.95 * upright - 0.24 * dig + 0.034 * hop * sin29(stride2) + 0.013 * breath + 0.055 * still * attend(t - 0.135, 5) + 0.062 * load - 0.074 * land - 0.045 * stretch, "YXZ");
     spine.scale.y = 1 + 0.026 * breath + 0.022 * compression2 - 0.057 * stretch;
     spine.scale.z = 1 + 0.02 * breath;
     spine.scale.x = 1 + 0.069 * stretch - 0.043 * compression2;
@@ -98687,7 +98730,7 @@ function createSquirrelModel() {
       return out.set(x * spine.scale.x, y * spine.scale.y, z * spine.scale.z).applyQuaternion(spine.quaternion).add(spine.position);
     }
     onSpine(neck2, 118, 15);
-    const gaze = turn3 * 0.49 - reach * (1 - 0.92 * watch) - 0.06 * facing - 0.12 * eat * facing + 0.24 * dig * sweep - 0.35 * watch;
+    const gaze = turn4 * 0.49 - reach * (1 - 0.92 * watch) - 0.06 * facing - 0.12 * eat * facing + 0.24 * dig * sweep - 0.35 * watch;
     const pitch = 0.044 - 0.76 * dig - 0.565 * eat - 0.03 * chew + 0.15 * regrip - 0.088 * run + 0.47 * still * lookUp * (1 - watch) - 0.54 * watch + 0.038 * scent + 0.15 * load + 0.073 * land + 0.044 * breath * still;
     head.rotation.set(0.19 * reach + 0.054 * regrip + 0.067 * sweep * dig, gaze, pitch, "YXZ");
     head.position.set(19 + 3 * upright + 2 * dig, 0, 0).applyQuaternion(head.quaternion).add(neck2);
@@ -98708,7 +98751,7 @@ function createSquirrelModel() {
     for (let i = 0; i < 2; i++) {
       const s2 = i ? 1 : -1;
       pupils[i].position.set(
-        0.59 * s2 * (gaze - 1.41 * turn3 + facing * still * attend(t + 0.135, 4)),
+        0.59 * s2 * (gaze - 1.41 * turn4 + facing * still * attend(t + 0.135, 4)),
         0.76 * still * attend(t + 0.12, 5) - 0.53 * dig - 0.38 * eat,
         0
       );
@@ -98716,8 +98759,8 @@ function createSquirrelModel() {
       const flick = pulse4(4.42 + 0.91 * i, 1.18 + 1.13 * i, 0.128) - 0.48 * pulse4(4.42 + 0.91 * i, 1.36 + 1.13 * i, 0.16);
       ears[i].rotation.set(
         s2 * (0.165 + 0.1 * flick + 0.14 * dig) + 0.14 * ear,
-        -0.59 * ear + s2 * (0.33 * flick - 0.16) + 0.32 * turn3,
-        0.04 + 0.45 * max25(run, leap) + 0.29 * flick + 0.16 * chewing + 0.052 * turn3 * s2 - 0.12 * s2 * ear
+        -0.59 * ear + s2 * (0.33 * flick - 0.16) + 0.32 * turn4,
+        0.04 + 0.45 * max25(run, leap) + 0.29 * flick + 0.16 * chewing + 0.052 * turn4 * s2 - 0.12 * s2 * ear
       );
     }
     const flickTime = t % 6.97;
@@ -98726,7 +98769,7 @@ function createSquirrelModel() {
     onSpine(tail2.position, -29, 19);
     tail2.rotation.set(
       0.07 * lean + 0.18 * twitch + 0.15 * turning,
-      -0.54 * turn3 - 0.19 * lean + 0.067 * hop * sin29(stride2 - 0.77) + 0.32 * twitch,
+      -0.54 * turn4 - 0.19 * lean + 0.067 * hop * sin29(stride2 - 0.77) + 0.32 * twitch,
       -0.081 * upright + 0.017 * breath + 0.069 * hop * cos28(stride2 - 0.61) + 0.17 * twitch - 0.17 * load + 0.17 * land + leap * (0.21 - 0.48 * flight3) - 0.19 * turning
     );
     const w = tail2.morphTargetInfluences;
@@ -98811,13 +98854,13 @@ var init_squirrel_model = __esm({
 // bundle/lab/squirrel.js
 function meadow2(scene) {
   const land = scene.getObjectByName("Turf and mill path").geometry;
-  const p2 = land.attributes.position, index = land.index.array, patch = [];
+  const p3 = land.attributes.position, index = land.index.array, patch = [];
   for (let i = 0; i < index.length; i += 3) {
-    const a = index[i], b = index[i + 1], c2 = index[i + 2], x = p2.getX(a), z = p2.getZ(a);
+    const a = index[i], b = index[i + 1], c2 = index[i + 2], x = p3.getX(a), z = p3.getZ(a);
     if (x < -5 || x > 13.4 || z < -32 || z > -26.6) continue;
-    const u = p2.getX(b) - x, v2 = p2.getZ(b) - z, r = p2.getX(c2) - x, s2 = p2.getZ(c2) - z;
-    const y = p2.getY(a), det2 = u * s2 - v2 * r;
-    if (Math.abs(det2) > 1e-9) patch.push({ x, y, z, u, v: v2, r, s: s2, det: det2, y1: p2.getY(b) - y, y2: p2.getY(c2) - y });
+    const u = p3.getX(b) - x, v2 = p3.getZ(b) - z, r = p3.getX(c2) - x, s2 = p3.getZ(c2) - z;
+    const y = p3.getY(a), det2 = u * s2 - v2 * r;
+    if (Math.abs(det2) > 1e-9) patch.push({ x, y, z, u, v: v2, r, s: s2, det: det2, y1: p3.getY(b) - y, y2: p3.getY(c2) - y });
   }
   function floor12(x, z) {
     for (const f of patch) {
@@ -98868,8 +98911,8 @@ function route(floor12, excursion = false) {
   if (excursion) {
     const run = (time2, x, z, yaw2) => stop(time2, "run", ground2(x, z, yaw2));
     const cling = (time2, y, yaw2, up5) => {
-      const p2 = birchGrip(y, yaw2, up5);
-      stop(time2, "climb", { x: p2.x, y, z: p2.z, yaw: yaw2, pitch: up5 ? PI27 / 2 : -PI27 / 2, bark: true });
+      const p3 = birchGrip(y, yaw2, up5);
+      stop(time2, "climb", { x: p3.x, y, z: p3.z, yaw: yaw2, pitch: up5 ? PI27 / 2 : -PI27 / 2, bark: true });
     };
     const ledge2 = (d, yaw2, pitch) => ({ ...birchSeat(d), d, yaw: yaw2, pitch, fork: true });
     const home = ground2(10.76, -29.82, PI27 + 0.39);
@@ -99035,7 +99078,7 @@ function createSquirrel(scene, textureSize2 = 8192) {
   scene.add(root2);
   root2.scale.setScalar(bodyScale);
   const normal2 = route(floor12), visit = route(floor12, true), period4 = groveLap;
-  for (const r of [normal2, visit]) r.leaps = r.filter((p2) => p2.action === "leap");
+  for (const r of [normal2, visit]) r.leaps = r.filter((p3) => p3.action === "leap");
   function update(t, look = 0) {
     const event = gladeTime(t), away = look === 1 && event.visit;
     const steps = away ? visit : normal2, leaps = steps.leaps;
@@ -99061,11 +99104,11 @@ function createSquirrel(scene, textureSize2 = 8192) {
       load = smooth11((0.22 - lead) / 0.154) * smooth11(lead / 0.066);
     }
     let vertical = b.action === "pivot" ? 1 : smooth11((Math.abs(pitch) - 0.35) / 1.22);
-    let turn3 = (b.yaw - a.yaw) * (0.68 * sin30(PI27 * u) + (a.action === "pivot" ? 0 : 0.55) * smooth11(1 - 2 * u));
-    if (next && next.action !== "pivot" && !pivoting) turn3 += 0.55 * (next.yaw - b.yaw) * smooth11(1 - (b.time - time2) / 0.28);
+    let turn4 = (b.yaw - a.yaw) * (0.68 * sin30(PI27 * u) + (a.action === "pivot" ? 0 : 0.55) * smooth11(1 - 2 * u));
+    if (next && next.action !== "pivot" && !pivoting) turn4 += 0.55 * (next.yaw - b.yaw) * smooth11(1 - (b.time - time2) / 0.28);
     const arc = pivoting ? b.cross(u) : null;
     const pivot2 = arc ? abs22(arc.roll) / PI27 : 0;
-    if (next?.action === "pivot") turn3 -= (next.yaw > b.yaw ? 1 : -1) * 0.79 * smooth11(1 - (b.time - time2) / 0.32);
+    if (next?.action === "pivot") turn4 -= (next.yaw > b.yaw ? 1 : -1) * 0.79 * smooth11(1 - (b.time - time2) / 0.32);
     if (a.bark && b.bark) {
       const grip = birchGrip(y, yaw2, pitch > 0);
       x = grip.x;
@@ -99102,7 +99145,7 @@ function createSquirrel(scene, textureSize2 = 8192) {
       y = arc.h;
       x = arc.tree - cos29(yaw2) * arc.r;
       z = zTree + sin30(yaw2) * arc.r;
-      turn3 = -arc.side * (0.79 * smooth11(1 - u / 0.57) + 0.46 * sin30(PI27 * u));
+      turn4 = -arc.side * (0.79 * smooth11(1 - u / 0.57) + 0.46 * sin30(PI27 * u));
     } else if (a.branch && b.branch) {
       const tree = x < 10.7 ? left : right;
       y = branchY(tree, Math.abs(x - tree)) - 5e-3;
@@ -99126,7 +99169,7 @@ function createSquirrel(scene, textureSize2 = 8192) {
     const breakTime = 0.44 + 0.08 * sin30(1.73 * Math.floor(t / period4) + i);
     const dig = b.action === "dig" ? pulse4 * (1 - 0.88 * smooth11(1 - abs22(u - breakTime) / 0.154)) : 0;
     function gripFork(fore, s2, foot) {
-      const turn4 = smooth11((time2 - 33.39) / 0.55), fold = sin30(PI27 * turn4);
+      const turn5 = smooth11((time2 - 33.39) / 0.55), fold = sin30(PI27 * turn5);
       const direction = cos29(yaw2 - 0.69), d = mix11(a.d, b.d, q);
       const off = direction * foot.x * (1 - 0.63 * fold) / 1250;
       const pad = birchSeat(d - off);
@@ -99135,7 +99178,7 @@ function createSquirrel(scene, textureSize2 = 8192) {
       const across = 1e3 * (sin30(yaw2) * dx + cos29(yaw2) * dz);
       const rise2 = 1e3 * (pad.y - y);
       const reach = (fore ? 1 - sit : 1) * smooth11((time2 - 27.17) / 0.12) * smooth11((34.36 - time2) / 0.09);
-      const phase = turn4 * 2 + (fore ? 0.5 : 0) + (s2 > 0 ? 0.25 : 0);
+      const phase = turn5 * 2 + (fore ? 0.5 : 0) + (s2 > 0 ? 0.25 : 0);
       const lift = fold * max26(0, sin30(TAU3 * phase));
       foot.x = mix11(foot.x, along3 * cos29(pitch) + rise2 * sin30(pitch) + fold * (fore ? 20 : -21), reach);
       foot.y += reach * (rise2 * cos29(pitch) - along3 * sin30(pitch) - 3.2 + 18 * lift);
@@ -99152,7 +99195,7 @@ function createSquirrel(scene, textureSize2 = 8192) {
       branch: forkContact ? 1 : support,
       pivot: pivot2,
       plant: forkContact ? gripFork : arc?.plant,
-      turn: max26(-1, min26(1, turn3)),
+      turn: max26(-1, min26(1, turn4)),
       facing: cos29(yaw2) * (pivoting ? cos29(PI27 * pivot2) : 1),
       run: moving ? gait : 0,
       climb: vertical,
@@ -99247,7 +99290,7 @@ function slate2(res) {
 function landing2(bank2, ledge2, res) {
   let seed2 = 271;
   const rnd = () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
-  const { sin: sin40, cos: cos39, abs: abs29, PI: PI37 } = Math, turn3 = PI37 * 2, clamp14 = (x) => Math.min(1, Math.max(0, x));
+  const { sin: sin40, cos: cos39, abs: abs29, PI: PI37 } = Math, turn4 = PI37 * 2, clamp14 = (x) => Math.min(1, Math.max(0, x));
   const pos = [], col = [], uv2 = [], damp2 = [], ix = [];
   const base2 = new Color(9799798), mica = new Color(5726053), moss2 = new Color(8819002);
   const tone = new Color(), wet = new Color(4543309);
@@ -99271,9 +99314,9 @@ function landing2(bank2, ledge2, res) {
   const palette = [6711657, 10326655, 9864312, 8618364, 7038308, 11578261, 8815234].map((v2) => new Color(v2));
   function block(x, z, rx, rz, h, angle2, floor12, cap) {
     const n = rx > 0.095 ? 13 : rx > 0.03 ? 8 : 6, seed3 = rnd(), cx = cos39(angle2), cz = sin40(angle2), grade = (rnd() - 0.5) * 0.42;
-    const tint = palette[Math.floor(rnd() * palette.length)], p2 = pos.length / 3;
+    const tint = palette[Math.floor(rnd() * palette.length)], p3 = pos.length / 3;
     const rays = Array.from({ length: n }, (_, j) => {
-      const a = turn3 * (j + 0.22 * rnd()) / n, r = 0.82 + 0.27 * rnd(), shape = (d2) => Math.sign(d2) * abs29(d2) ** 0.68;
+      const a = turn4 * (j + 0.22 * rnd()) / n, r = 0.82 + 0.27 * rnd(), shape = (d2) => Math.sign(d2) * abs29(d2) ** 0.68;
       return [r * shape(cos39(a)), r * shape(sin40(a)), 0.88 + 0.17 * rnd()];
     });
     const profile4 = n === 13 ? [[0.84, -1.05], [1, -0.35], [0.93, 0.41], [0.86, 0.69], [0.64, 0.86]] : [[0.86, -1.15], [1, 0.15], [0.68, 0.78]];
@@ -99309,7 +99352,7 @@ function landing2(bank2, ledge2, res) {
     if (y < -0.07) continue;
     const safe = abs29(z) < 0.74 && x > -0.85;
     const r = 4e-3 + rnd() ** 2 * (safe ? 0.014 : 0.082);
-    block(x, z, r, r * (0.43 + 0.55 * rnd()), r * (safe ? 0.25 : 0.39 + 0.37 * rnd()), rnd() * turn3, y - 1e-3, rnd() * 0.36);
+    block(x, z, r, r * (0.43 + 0.55 * rnd()), r * (safe ? 0.25 : 0.39 + 0.37 * rnd()), rnd() * turn4, y - 1e-3, rnd() * 0.36);
   }
   const geo = new BufferGeometry();
   for (const [key2, arr, n] of [["position", pos, 3], ["color", col, 3], ["uv", uv2, 2], ["uv1", damp2, 2]]) geo.setAttribute(key2, new Float32BufferAttribute(arr, n));
@@ -99325,7 +99368,7 @@ function landing2(bank2, ledge2, res) {
     if (y < -0.055) continue;
     const height2 = (0.075 + rnd() * 0.2) * (z > 0 ? 0.74 : 1), leaf = new Color().setHSL(0.176 + rnd() * 0.067, 0.37 + rnd() * 0.29, 0.15 + 0.15 * rnd());
     for (let k = 0; k < 12; k++) {
-      const a = rnd() * turn3, h = height2 * (0.65 + rnd() * 0.65), bend = h * (0.23 + 0.6 * rnd()), b = 2e-3 + rnd() * 3e-3;
+      const a = rnd() * turn4, h = height2 * (0.65 + rnd() * 0.65), bend = h * (0.23 + 0.6 * rnd()), b = 2e-3 + rnd() * 3e-3;
       for (let j = 0; j < 4; j++) {
         const t = j / 3, r = 0.012 + bend * t * t, l = b * (1 - 0.989 * t * t), v2 = tips2.length / 3;
         for (const side2 of [-1, 1]) {
@@ -99358,11 +99401,11 @@ function trout(portion = 0) {
   const inSection = (z) => portion === 1 ? z <= -60 : portion === 2 ? z >= 73 : z >= -60 && z <= 73;
   const onSection = (z) => portion === 1 ? z < -60 : portion === 2 ? z >= 73 : z >= -60 && z < 73;
   const edge = (z, a) => z === -60 || z === 73 ? z + 1.8 * sin31(5 * a) + 1.3 * cos30(3 * a) + 0.84 * sin31(11 * a) : z;
-  const p2 = [], col = [], ix = [];
+  const p3 = [], col = [], ix = [];
   const add3 = (x, y, z, c2) => {
-    p2.push(x * 1e-3, y * 1e-3, z * 1e-3);
+    p3.push(x * 1e-3, y * 1e-3, z * 1e-3);
     col.push(c2.r, c2.g, c2.b);
-    return p2.length / 3 - 1;
+    return p3.length / 3 - 1;
   };
   const vertebrae = [
     [-118, 9, 6],
@@ -99468,7 +99511,7 @@ function trout(portion = 0) {
     }
   }
   const g = new BufferGeometry();
-  g.setAttribute("position", new Float32BufferAttribute(p2, 3).setUsage(DynamicDrawUsage));
+  g.setAttribute("position", new Float32BufferAttribute(p3, 3).setUsage(DynamicDrawUsage));
   g.setAttribute("color", new Float32BufferAttribute(col, 3));
   g.setIndex(ix);
   g.computeVertexNormals();
@@ -99606,9 +99649,9 @@ var init_otter_fish = __esm({
 // bundle/lab/otter-model.js
 function part2() {
   const positions = [], normals = [], colours2 = [], idx = [], uv2 = [];
-  function add3(p2, n, c2, u = 0, v2 = 0) {
+  function add3(p3, n, c2, u = 0, v2 = 0) {
     uv2.push(u, v2);
-    positions.push(p2.x, p2.y, p2.z);
+    positions.push(p3.x, p3.y, p3.z);
     normals.push(n.x, n.y, n.z);
     colours2.push(c2.r, c2.g, c2.b);
   }
@@ -99622,21 +99665,21 @@ function part2() {
       }
     }
   }
-  function tuft(p2, q, n, w, c2, tip = c2) {
+  function tuft(p3, q, n, w, c2, tip = c2) {
     const i = positions.length / 3;
-    const u = V23().subVectors(q, p2).cross(n).normalize().multiplyScalar(w);
-    add3(p2.clone().sub(u), n, c2);
-    add3(p2.clone().add(u), n, c2);
+    const u = V23().subVectors(q, p3).cross(n).normalize().multiplyScalar(w);
+    add3(p3.clone().sub(u), n, c2);
+    add3(p3.clone().add(u), n, c2);
     add3(q, n, tip);
     idx.push(i, i + 1, i + 2);
   }
-  function lock(p2, tangent, n, len, radius4, stroke, tone, loft2, tilt) {
+  function lock(p3, tangent, n, len, radius4, stroke, tone, loft2, tilt) {
     const at2 = positions.length / 3;
     const across = V23().crossVectors(tangent, n).normalize();
-    const base2 = p2.clone().addScaledVector(n, -0.23);
-    const arc = p2.clone().addScaledVector(tangent, len * 0.51).addScaledVector(n, loft2 * 0.83);
+    const base2 = p3.clone().addScaledVector(n, -0.23);
+    const arc = p3.clone().addScaledVector(tangent, len * 0.51).addScaledVector(n, loft2 * 0.83);
     arc.addScaledVector(across, tilt * len * 0.59);
-    const tip = p2.clone().addScaledVector(tangent, len).addScaledVector(n, loft2);
+    const tip = p3.clone().addScaledVector(tangent, len).addScaledVector(n, loft2);
     tip.addScaledVector(across, tilt * len);
     const left2 = n.clone().addScaledVector(across, -0.28).normalize();
     const right2 = n.clone().addScaledVector(across, 0.22).normalize();
@@ -99673,8 +99716,8 @@ function coatTile() {
   if (groom2) return groom2;
   const size = 512, mask = size - 1, n = size * size;
   const shade2 = new Float32Array(n), colour4 = new Uint8Array(4 * n), relief2 = new Uint8Array(4 * n);
-  let state = 3813;
-  const random3 = () => (state = Math.imul(state, 1664525) + 1013904223 >>> 0) / 4294967296;
+  let state2 = 3813;
+  const random3 = () => (state2 = Math.imul(state2, 1664525) + 1013904223 >>> 0) / 4294967296;
   const at2 = (x, y) => (x & mask) + size * (y & mask);
   const grain3 = Float32Array.from({ length: n }, () => random3() - 0.5);
   function noise(x, y) {
@@ -99756,14 +99799,14 @@ function pelt2(b, rows, rnd, count, face, cub, extra = false) {
     return { p: V23(x, y + h * c2 + tuck * mature - back + shorten, s2 * (w + flank * mature)), n, paint: paint2 };
   }
   if (!extra) b.surface(rows.length, 44, (i, t) => {
-    const { p: p2, n, paint: paint2 } = sample4(i, t);
-    b.add(p2, n, paint2.multiplyScalar(1.48), face ? (p2.x + 45) / 145 : (p2.x - 314) / 286 + 1, t / tau26 * 3);
+    const { p: p3, n, paint: paint2 } = sample4(i, t);
+    b.add(p3, n, paint2.multiplyScalar(1.48), face ? (p3.x + 45) / 145 : (p3.x - 314) / 286 + 1, t / tau26 * 3);
   }, true);
   if (extra) {
     for (let j = 0; j < count; j++) {
       const f = face ? 0.785 * rnd() ** 1.25 : 0.17 + 0.828 * (1 - (1 - rnd()) ** 1.62);
-      const { p: p2, n, paint: paint2 } = sample4(f * last2, tau26 * rnd());
-      const x = p2.x, y = p2.y, z = p2.z, s2 = z < 0 ? -1 : 1;
+      const { p: p3, n, paint: paint2 } = sample4(f * last2, tau26 * rnd());
+      const x = p3.x, y = p3.y, z = p3.z, s2 = z < 0 ? -1 : 1;
       const brow = face ? Math.exp(-(((x - 39) / 23) ** 2 + ((y - 16) / 17) ** 2)) : 0;
       if (face && ((x - 42) / 15) ** 2 + ((y - 19) / 12) ** 2 < 1 && abs23(z) > 29) continue;
       if (face && x > 63 && y < 2) continue;
@@ -99779,10 +99822,10 @@ function pelt2(b, rows, rnd, count, face, cub, extra = false) {
       const tint = paint2.clone().multiplyScalar(0.85 + 0.52 * rnd() + 0.37 * frost);
       const shine2 = C22(cub ? 15190433 : 12293740);
       tint.lerp(shine2, 0.045 * frost);
-      const { across, tip } = b.lock(p2, tangent, n, len, width, paint2.clone().multiplyScalar(0.55), tint, loft2, wave + (rnd() - 0.5) * 0.071);
+      const { across, tip } = b.lock(p3, tangent, n, len, width, paint2.clone().multiplyScalar(0.55), tint, loft2, wave + (rnd() - 0.5) * 0.071);
       for (let i = 0; i < (face ? 3 : 1); i++) {
         const shade2 = paint2.clone().multiplyScalar(0.59 + 0.85 * rnd());
-        const root2 = p2.clone().addScaledVector(across, (i - 1.45 + rnd()) * width).addScaledVector(n, -0.063);
+        const root2 = p3.clone().addScaledVector(across, (i - 1.45 + rnd()) * width).addScaledVector(n, -0.063);
         const end2 = tip.clone().addScaledVector(n, 0.4 + loft2 * 0.19 * rnd()).addScaledVector(across, (rnd() - 0.45) * width * 1.9);
         end2.addScaledVector(tangent, len * (rnd() * 0.64 - 0.17));
         const bright = shade2.clone().lerp(shine2, rnd() < 0.068 ? 0.29 : 0.05).multiplyScalar(1 + 0.46 * rnd());
@@ -99793,27 +99836,27 @@ function pelt2(b, rows, rnd, count, face, cub, extra = false) {
   }
   for (let j = 0; j < count; j++) {
     const f = face ? rnd() * 0.947 : 0.045 + 0.945 * rnd();
-    const { p: p2, n, paint: paint2 } = sample4(f * last2, tau26 * rnd());
-    const lengthen = !face && p2.x > 65 ? 1.09 : 1;
+    const { p: p3, n, paint: paint2 } = sample4(f * last2, tau26 * rnd());
+    const lengthen = !face && p3.x > 65 ? 1.09 : 1;
     const len = (face ? cub ? 8.1 : 6.9 : 12) * (0.54 + 0.83 * rnd()) * lengthen;
-    const tangent = V23(-1, -0.06 + 0.13 * sin32(p2.x * 0.054), 0);
+    const tangent = V23(-1, -0.06 + 0.13 * sin32(p3.x * 0.054), 0);
     tangent.addScaledVector(n, -tangent.dot(n)).normalize();
-    const end2 = p2.clone().addScaledVector(tangent, len).addScaledVector(n, len * (0.13 + rnd() * (cub ? 0.26 : 0.17)));
-    const bed = sin32(0.14 * p2.z + 0.026 * p2.x + 0.062 * p2.y);
+    const end2 = p3.clone().addScaledVector(tangent, len).addScaledVector(n, len * (0.13 + rnd() * (cub ? 0.26 : 0.17)));
+    const bed = sin32(0.14 * p3.z + 0.026 * p3.x + 0.062 * p3.y);
     end2.y += ((rnd() - 0.66) * 0.21 + 0.11 * bed) * len;
     end2.z += 0.067 * len * bed;
     const tip = paint2.clone().multiplyScalar(0.86 + 1.11 * rnd() + (rnd() > 0.945 ? 0.79 : 0));
     const width = face ? 0.45 : 0.8;
-    b.tuft(p2.addScaledVector(n, -0.19), end2, n, width, paint2.multiplyScalar(0.72), tip);
+    b.tuft(p3.addScaledVector(n, -0.19), end2, n, width, paint2.multiplyScalar(0.72), tip);
   }
 }
 function bendCoat(g, head) {
-  const { position: p2, normal: n } = g.attributes;
-  p2.setUsage(DynamicDrawUsage);
+  const { position: p3, normal: n } = g.attributes;
+  p3.setUsage(DynamicDrawUsage);
   n.setUsage(DynamicDrawUsage);
-  const rest = p2.array.slice(), normal2 = n.array.slice();
-  const row = new Uint8Array(p2.count), weight = new Float32Array(p2.count);
-  for (let j = 0; j < p2.count; j++) {
+  const rest = p3.array.slice(), normal2 = n.array.slice();
+  const row = new Uint8Array(p3.count), weight = new Float32Array(p3.count);
+  for (let j = 0; j < p3.count; j++) {
     const x = rest[3 * j];
     let i = 0;
     while (i < profile3.length - 2 && profile3[i + 1][0] < x) i++;
@@ -99850,16 +99893,16 @@ function bendCoat(g, head) {
       b.up.copy(yAxis).applyQuaternion(rotation);
       b.side.copy(zAxis).applyQuaternion(rotation);
     }
-    for (let j = 0, k = 0; j < p2.count; j++, k += 3) {
+    for (let j = 0, k = 0; j < p3.count; j++, k += 3) {
       const i = row[j], w = weight[j], a = sections[i], b = sections[i + 1];
       up5.lerpVectors(a.up, b.up, w);
       side2.lerpVectors(a.side, b.side, w);
       d.lerpVectors(path3[i], path3[i + 1], w).addScaledVector(up5, rest[k + 1]).addScaledVector(side2, rest[k + 2]);
-      p2.setXYZ(j, d.x, d.y, d.z);
+      p3.setXYZ(j, d.x, d.y, d.z);
       d.lerpVectors(a.d, b.d, w).multiplyScalar(normal2[k]).addScaledVector(up5, normal2[k + 1]).addScaledVector(side2, normal2[k + 2]).normalize();
       n.setXYZ(j, d.x, d.y, d.z);
     }
-    p2.needsUpdate = n.needsUpdate = true;
+    p3.needsUpdate = n.needsUpdate = true;
   };
 }
 function pinna(face, s2, cub, rnd) {
@@ -99877,30 +99920,30 @@ function pinna(face, s2, cub, rnd) {
   }
   face.surface(radii2.length, 26, (i, t) => {
     t *= -s2;
-    const p2 = surface4(i, t), a = surface4(min27(8, i + 1), t).sub(surface4(max27(0, i - 1), t));
+    const p3 = surface4(i, t), a = surface4(min27(8, i + 1), t).sub(surface4(max27(0, i - 1), t));
     const b = surface4(i, t + 0.03).sub(surface4(i, t - 0.03));
     const n = a.cross(b).normalize().multiplyScalar(s2);
     const edge = smooth13((sin32(t) - 0.57 * cos31(t) + 0.66) / 1.51);
     const c2 = C22(shade2[i]).lerp(C22(cub ? 8478788 : 5520170), (1 - edge) * 0.76).multiplyScalar((0.94 + 0.28 * rnd()) * (cub ? 1.19 : 1));
-    face.add(p2, n, c2, p2.x / 92, p2.y / 74);
+    face.add(p3, n, c2, p3.x / 92, p3.y / 74);
   });
   for (let i = 0; i < 76; i++) {
-    const t = tau26 * rnd(), p2 = surface4(4 + Math.floor(rnd() * 3), t);
-    const q = p2.clone().add(V23(0.85 + 2.5 * rnd(), -0.24 - 3 * rnd(), s2 * (0.16 + 0.5 * rnd())));
+    const t = tau26 * rnd(), p3 = surface4(4 + Math.floor(rnd() * 3), t);
+    const q = p3.clone().add(V23(0.85 + 2.5 * rnd(), -0.24 - 3 * rnd(), s2 * (0.16 + 0.5 * rnd())));
     const c2 = C22(rnd() < 0.77 ? 7558204 : 10911832);
-    face.tuft(p2, q, V23(0.17, 0.28, s2), 0.21, c2, c2.clone().multiplyScalar(1.3));
+    face.tuft(p3, q, V23(0.17, 0.28, s2), 0.21, c2, c2.clone().multiplyScalar(1.3));
   }
 }
 function whisker(b, start2, span5, bow, width, shade2, steps = 9) {
   const end2 = C22(16772816);
   b.surface(steps + 1, 4, (i, t) => {
     const u = i / steps, k = 1 - u;
-    const p2 = start2.clone().addScaledVector(span5, u).addScaledVector(bow, 4 * u * k);
+    const p3 = start2.clone().addScaledVector(span5, u).addScaledVector(bow, 4 * u * k);
     const axis2 = span5.clone().addScaledVector(bow, 4 - 8 * u).normalize();
     const up5 = V23(0, 1, 0).cross(axis2).normalize();
     const n = V23().crossVectors(axis2, up5).multiplyScalar(sin32(t)).addScaledVector(up5, cos31(t));
-    p2.addScaledVector(n, width * (k * 0.91 + 0.09));
-    b.add(p2, n, shade2.clone().lerp(end2, smooth13(u * 3) * 0.8));
+    p3.addScaledVector(n, width * (k * 0.91 + 0.09));
+    b.add(p3, n, shade2.clone().lerp(end2, smooth13(u * 3) * 0.8));
   });
 }
 function wetNose(nose, rnd) {
@@ -99918,10 +99961,10 @@ function wetNose(nose, rnd) {
   nose.surface(rows.length, 38, (i, t) => {
     const [x, y, h, w] = rows[i], a = cos31(t), b = sin32(t), z = b * w * (0.91 + 0.24 * a), d = abs23(z);
     const base2 = smooth13((x - 86) / 10), crease = base2 * smooth13((2.4 - d) / 2.3) * smooth13(-a + 0.55);
-    const p2 = V23(x - 1.13 * crease, y + a * h + 0.041 * d, z);
+    const p3 = V23(x - 1.13 * crease, y + a * h + 0.041 * d, z);
     const n = V23(-0.8 + i * 0.33, a, b).normalize();
     const tone = C22(1445646).lerp(C22(3484715), 0.39 * smooth13(a + 0.1)).multiplyScalar((0.83 + 0.26 * rnd()) * (1 - 0.6 * crease));
-    nose.add(p2, n, tone);
+    nose.add(p3, n, tone);
   });
   for (const s2 of [-1, 1]) {
     nose.oval(96.28, 0.59, s2 * 11.62, 2.61, 3.28, 4.89, 394502, 0.32, 14);
@@ -99938,19 +99981,19 @@ function faceEye(face, pupils, glints, s2, cub) {
   }
   pupils.surface(13, 30, (i, t) => {
     t *= -s2;
-    const u = i / 12, p2 = point(u, t), n = V23(0.69 + u * cos31(t) * 0.68, u * sin32(t) + 0.15, s2 * (0.85 - u * cos31(t) * 0.63)).normalize();
+    const u = i / 12, p3 = point(u, t), n = V23(0.69 + u * cos31(t) * 0.68, u * sin32(t) + 0.15, s2 * (0.85 - u * cos31(t) * 0.63)).normalize();
     const iris = smooth13((u - 0.46) / 0.13) * smooth13((0.94 - u) / 0.18) * (0.48 - 0.33 * sin32(t) + 0.13 * cos31(15 * t));
     const c2 = C22(723467).lerp(C22(7619620), iris).lerp(C22(5333620), 0.29 * smooth13((sin32(t) * u - 0.11) * 2));
-    pupils.add(p2, n, c2);
+    pupils.add(p3, n, c2);
   });
   face.surface(6, 30, (i, t) => {
     t *= -s2;
-    const u = [0.9, 1.01, 1.09, 1.21, 1.37, 1.62][i], p2 = point(u, t, [1.7, 2.1, 1.73, 0.92, -0.42, -4.3][i]);
+    const u = [0.9, 1.01, 1.09, 1.21, 1.37, 1.62][i], p3 = point(u, t, [1.7, 2.1, 1.73, 0.92, -0.42, -4.3][i]);
     const n = V23(0.63 + 0.32 * cos31(t), 0.21 + 0.35 * sin32(t), s2 * 0.77).normalize();
     const c2 = C22([1708303, 2299669, 3613466, 5321245, 7558203, 8741448][i]);
-    p2.x += 40;
-    p2.y += 20;
-    face.add(p2, n, c2, p2.x / 141, p2.y / 83);
+    p3.x += 40;
+    p3.y += 20;
+    face.add(p3, n, c2, p3.x / 141, p3.y / 83);
   });
   const hi = point(0.49, 1.28), side2 = point(0.72, 2.37), water = point(0.78, 4.97);
   glints.oval(hi.x + 0.34, hi.y, hi.z + 0.25 * s2, 1.52, 1.47, 1.38, 16776172, 0.22, 10);
@@ -99974,29 +100017,29 @@ function muzzlePad(face, s2, cub, rnd, whiskers) {
   function sample4(f, t) {
     const i = min27(rows.length - 2, Math.floor(f)), a = rows[i], b = rows[i + 1], u = f - i;
     const [x, y, h, w] = a.map((v2, j) => v2 + (b[j] - v2) * u);
-    const p2 = V23(x, y + h * cos31(t), s2 * (16.5 + w * sin32(t)));
+    const p3 = V23(x, y + h * cos31(t), s2 * (16.5 + w * sin32(t)));
     const n = V23(-0.05 + 0.98 * smooth13((x - 70) / 29), cos31(t), s2 * sin32(t)).normalize();
     const gradient = smooth13((x - 45) / 46), dark2 = smooth13((-cos31(t) - 0.68) / 0.31);
     const c2 = C22(cub ? 14992533 : 12951930).lerp(C22(cub ? 16772304 : 16574661), gradient).lerp(C22(6767925), dark2 * 0.67).multiplyScalar(0.94 + 0.14 * rnd());
-    return { p: p2, n, c: c2 };
+    return { p: p3, n, c: c2 };
   }
   face.surface(rows.length, 25, (i, t) => {
     t *= s2;
-    const { p: p2, n, c: c2 } = sample4(i, t);
-    face.add(p2, n, c2.multiplyScalar(1.4), p2.x / 89, t / tau26 * 2);
+    const { p: p3, n, c: c2 } = sample4(i, t);
+    face.add(p3, n, c2.multiplyScalar(1.4), p3.x / 89, t / tau26 * 2);
   }, true);
   for (let i = 0; i < 115; i++) {
-    const { p: p2, n, c: c2 } = sample4(1.2 + 8 * rnd(), 0.8 + 1.75 * rnd());
-    face.tuft(p2, p2.clone().add(V23(-4 - 5 * rnd(), -2.1 * rnd(), s2 * 1.3)), n, 0.36, c2, c2.clone().multiplyScalar(1.36));
+    const { p: p3, n, c: c2 } = sample4(1.2 + 8 * rnd(), 0.8 + 1.75 * rnd());
+    face.tuft(p3, p3.clone().add(V23(-4 - 5 * rnd(), -2.1 * rnd(), s2 * 1.3)), n, 0.36, c2, c2.clone().multiplyScalar(1.36));
   }
   face.oval(65, -31, s2 * 23, 16.7, 1.8, 4.5, 4532764, -0.2, 11);
   for (let j = 0; j < 22; j++) {
     const row = Math.floor(j / 7), k = j % 7;
     const f = 3.46 + 0.64 * k + 0.11 * row + 0.19 * rnd();
     const t = 1.22 + 0.29 * row + 0.13 * rnd() - 0.024 * k;
-    const { p: p2, n } = sample4(f, t);
-    face.oval(p2.x, p2.y, p2.z, 0.91, 0.78, 0.71, C22(9465162).lerp(C22(12885367), rnd()), 0, 6);
-    const start2 = p2.clone().sub(V23(72, -16, 35 * s2)).addScaledVector(n, -0.31);
+    const { p: p3, n } = sample4(f, t);
+    face.oval(p3.x, p3.y, p3.z, 0.91, 0.78, 0.71, C22(9465162).lerp(C22(12885367), rnd()), 0, 6);
+    const start2 = p3.clone().sub(V23(72, -16, 35 * s2)).addScaledVector(n, -0.31);
     const span5 = V23(-26 + 8.22 * k + 11 * rnd(), (1 - row) * 19 - 14 + 12 * rnd(), s2 * (35 + 53 * rnd()));
     const bow = V23(7.2 + 6.4 * rnd(), 5.8 + 4.7 * rnd(), s2 * (1.7 - 4.4 * rnd()));
     whisker(whiskers, start2, span5, bow, 0.32 + 0.18 * rnd(), C22(j % 4 ? 14140839 : 9730396));
@@ -100140,7 +100183,7 @@ function createOtterModel(cub = false, individual = 0, textureSize2 = 4096) {
     return m;
   });
   const eye = real.eyes[1], otherEye = real.eyes[0];
-  pelt(spine, root2, { ...furry2, dense: [286, 146], flow: [-1, -0.16, 0], droop: 1.2, gain: cub ? 0.86 : 0.76, fur: (p2, n) => (cub ? 19 : 14) * (p2.x < -290 ? 0.72 : 1) * (p2.x > 285 ? 0.7 : 1) });
+  pelt(spine, root2, { ...furry2, dense: [286, 146], flow: [-1, -0.16, 0], droop: 1.2, gain: cub ? 0.86 : 0.76, fur: (p3, n) => (cub ? 19 : 14) * (p3.x < -290 ? 0.72 : 1) * (p3.x > 285 ? 0.7 : 1) });
   function leg(front, s2) {
     const thigh = part2(), paw = part2();
     const r = front ? 42 : 54;
@@ -100181,12 +100224,12 @@ function createOtterModel(cub = false, individual = 0, textureSize2 = 4096) {
       paw.oval(x + 15.2, -6.92, z, 2.35, 1.27, 1.13, 3616036, -0.83, 6);
     }
     const mesh3 = attach(body2, front ? "Foreleg" : "Hindleg", thigh), geo = mesh3.geometry;
-    pelt(mesh3, root2, { ...furry2, dense: [190, 150], flow: [-0.5, -1, 0], gain: 0.72, fur: (p3, n2, u, v2) => 5 });
+    pelt(mesh3, root2, { ...furry2, dense: [190, 150], flow: [-0.5, -1, 0], gain: 0.72, fur: (p4, n2, u, v2) => 5 });
     const { position, normal: normal2 } = geo.attributes;
     position.setUsage(DynamicDrawUsage);
     normal2.setUsage(DynamicDrawUsage);
     geo.boundingSphere = new Sphere(V23(0, 150, 0), 610);
-    const origin2 = V23(), ring = V23(), dir = V23(), side2 = V23(), out = V23(), p2 = V23(), n = V23(), bend2 = V23();
+    const origin2 = V23(), ring = V23(), dir = V23(), side2 = V23(), out = V23(), p3 = V23(), n = V23(), bend2 = V23();
     const circle = Array.from({ length: cols + 1 }, (_, i) => [cos31(tau26 * i / cols), sin32(tau26 * i / cols)]);
     function flex2(a, b, raised, wet, brace) {
       origin2.copy(a);
@@ -100201,10 +100244,10 @@ function createOtterModel(cub = false, individual = 0, textureSize2 = 4096) {
         ring.x += (front ? 9 : -16) * sin32(2 * PI29 * f) * f * (1 - 0.79 * wet) * (1 - 0.76 * raised);
         out.copy(dir).addScaledVector(bend2, PI29 * cos31(f * PI29)).normalize();
         side2.set(-out.y, out.x, 0).normalize();
-        p2.crossVectors(out, side2);
+        p3.crossVectors(out, side2);
         const taper = (radii2[max27(i - 1, 0)] - radii2[min27(count - 1, i + 1)]) * 1.8;
         for (const [c2, d] of circle) {
-          n.copy(side2).multiplyScalar(c2).addScaledVector(p2, d * (front ? 0.82 : 0.77));
+          n.copy(side2).multiplyScalar(c2).addScaledVector(p3, d * (front ? 0.82 : 0.77));
           const radius4 = r * radii2[i] * (1 - 0.18 * wet) * (1 - 0.12 * raised);
           position.setXYZ(j, ring.x + n.x * radius4, ring.y + n.y * radius4, ring.z + n.z * radius4);
           n.addScaledVector(out, taper).normalize();
@@ -100269,7 +100312,7 @@ function createOtterModel(cub = false, individual = 0, textureSize2 = 4096) {
     const chirp = (cub ? arc(2.04 + 0.77 * individual, 2.61 + 0.77 * individual, 0.13) : arc(4.11, 4.47, 0.13)) * (0.7 + 0.3 * sin32(24 * t));
     const { hold = 0, open: munch = 0, close = 0, pull = 0, swallow = 0, advance = 0 } = meal || {};
     const bite = close - 0.53 * munch;
-    const turn3 = gaze * (1 - nuzzle) + nuzzle * (cub ? 0.04 : 0.54) + 0.058 * sniff * sin32(6 * t);
+    const turn4 = gaze * (1 - nuzzle) + nuzzle * (cub ? 0.04 : 0.54) + 0.058 * sniff * sin32(6 * t);
     const follow = neckYaw * (1 - nuzzle) + nuzzle * (cub ? 0.04 : 0.54);
     const pitch = up5 * 1.2;
     const breath = sin32(t * tau26 * (cub ? 27 + individual : 22) / 53 + 2 * individual);
@@ -100315,7 +100358,7 @@ function createOtterModel(cub = false, individual = 0, textureSize2 = 4096) {
     head.position.y += 12 + 22 * up5 + 9 * look + wave * 1.5 + 3 * twitch;
     head.rotation.set(
       0.08 * look + 0.086 * earCheck + 0.52 * shake * sin32(beat) - 0.42 * rock * (1 - afloat) + 0.17 * bank2 * swim - 0.28 * (gaze - neckYaw) + 0.15 * tilt,
-      -turn3 - 0.13 - 0.26 * shake * cos31(beat),
+      -turn4 - 0.13 - 0.26 * shake * cos31(beat),
       0.01 + 0.19 * look - 0.43 * dive - 0.32 * plunge + 0.045 * swim + tilt * (1 - nuzzle) + 0.061 * twitch - 0.51 * snout2 - 0.29 * nuzzle + 0.12 * clamber + 0.043 * chirp + 0.044 * munch - 0.048 * close + 0.051 * pull - 0.41 * back - 0.38 * afloat - 0.21 * nudge,
       "YXZ"
     );
@@ -100422,7 +100465,7 @@ var init_otter_model = __esm({
     init_three_webgpu();
     init_pelt();
     init_three_tsl();
-    V23 = (...p2) => new Vector3(...p2);
+    V23 = (...p3) => new Vector3(...p3);
     C22 = (c2) => new Color(c2);
     ({ sin: sin32, cos: cos31, PI: PI29, max: max27, min: min27, abs: abs23 } = Math);
     tau26 = 2 * PI29;
@@ -100498,15 +100541,15 @@ function createBank(scene, textureSize2) {
   const reeds = scene.getObjectByName("Loch rushes");
   const starts = stones.userData.starts, cards = Array.from({ length: reeds.geometry.attributes.position.count / 4 }, (_, i) => i * 4);
   for (const [mesh3, firsts] of [[stones, starts], [reeds, cards]]) {
-    const p2 = mesh3.geometry.attributes.position;
+    const p3 = mesh3.geometry.attributes.position;
     for (let k = 0; k < firsts.length; k++) {
-      const i = firsts[k], n = (firsts[k + 1] ?? p2.count) - i;
-      const dx = p2.getX(i) - ox, dz = p2.getZ(i) - oz, x = c * dx - s * dz, z = s * dx + c * dz;
+      const i = firsts[k], n = (firsts[k + 1] ?? p3.count) - i;
+      const dx = p3.getX(i) - ox, dz = p3.getZ(i) - oz, x = c * dx - s * dz, z = s * dx + c * dz;
       if (x > -1.38 && x < 1.3 && abs24(z) < 1.3) {
-        for (let j = i; j < i + n; j++) p2.setY(j, p2.getY(j) - 2);
+        for (let j = i; j < i + n; j++) p3.setY(j, p3.getY(j) - 2);
       }
     }
-    p2.needsUpdate = true;
+    p3.needsUpdate = true;
   }
   landing2(bank2, ledge, textureSize2);
   return bank2;
@@ -100548,9 +100591,9 @@ function journey(index) {
     [25.2, x0, z0, cub ? -PI30 - 0.28 * side2 : -0.14, 0.33],
     [27, x0, z0, index === 2 ? facing - turn2 : facing, 0.78]
   ];
-  for (const p2 of route3) {
-    p2[0] += lag;
-    for (let k = 4; k < 7; k++) p2[k] ??= 0;
+  for (const p3 of route3) {
+    p3[0] += lag;
+    for (let k = 4; k < 7; k++) p3[k] ??= 0;
   }
   const end2 = index === 2 ? facing - turn2 : facing;
   const play = [
@@ -100633,7 +100676,7 @@ function journey(index) {
     ]
   ][index];
   route3.push(...play, [52.36, x0, z0, index === 1 ? facing + turn2 : end2, 0.78]);
-  for (const p2 of play) for (let k = 4; k < 7; k++) p2[k] ??= 0;
+  for (const p3 of play) for (let k = 4; k < 7; k++) p3[k] ??= 0;
   route3.at(-1).push(0, 0);
   return route3;
 }
@@ -100641,12 +100684,12 @@ function sample2(route3, t, out) {
   let i = 1;
   while (i < route3.length - 1 && route3[i][0] < t) i++;
   const a = route3[i - 1], b = route3[i], dt = b[0] - a[0], u = clamp12((t - a[0]) / dt);
-  const p2 = route3[Math.max(0, i - 2)], q = route3[Math.min(route3.length - 1, i + 1)];
+  const p3 = route3[Math.max(0, i - 2)], q = route3[Math.min(route3.length - 1, i + 1)];
   const glide = u * (1 - u), k = ease12(u);
   for (let j = 1; j <= 6; j++) {
     out[j] = towards(a[j], b[j], k);
     if (j <= 3 && a[j] !== b[j]) {
-      const start2 = (a[j] - p2[j]) * (b[j] - a[j]) <= 0 ? 0 : (b[j] - p2[j]) * dt / (b[0] - p2[0]);
+      const start2 = (a[j] - p3[j]) * (b[j] - a[j]) <= 0 ? 0 : (b[j] - p3[j]) * dt / (b[0] - p3[0]);
       const end2 = (q[j] - b[j]) * (b[j] - a[j]) <= 0 ? 0 : (q[j] - a[j]) * dt / (q[0] - a[0]);
       out[j] += glide * ((1 - u) * start2 - u * end2);
     }
@@ -100904,7 +100947,7 @@ function approach(t, i) {
   return ease12((t - [23.76, 24.31, 25.56][i]) / [1.58, 1.22, 1.16][i]) * ease12(([31.91, 30.93, 31.78][i] - t) / 1.35);
 }
 function footwork(route3, scale3, index) {
-  const cadence = [2.76, 3.92, 4.17][index], p2 = [], q = [];
+  const cadence = [2.76, 3.92, 4.17][index], p3 = [], q = [];
   function anchor(time2, lateral, longitudinal, out) {
     travel2(route3, time2, out);
     const c2 = cos32(out[3]), s2 = sin33(out[3]);
@@ -100915,11 +100958,11 @@ function footwork(route3, scale3, index) {
     const f = (t + index * 0.21) * cadence + (front ? 0.31 : 0) + (side2 < 0 ? 0.5 : 0);
     const u = f - Math.floor(f), contact2 = t + (0.29 - u) / cadence;
     const x = front ? 177 : -206, z = side2 * 61;
-    anchor(contact2, z, x, p2);
+    anchor(contact2, z, x, p3);
     anchor(contact2 + 1 / cadence, z, x, q);
-    const dx = q[1] - p2[1], dz = q[2] - p2[2];
+    const dx = q[1] - p3[1], dz = q[2] - p3[2];
     const phase = clamp12((u - 0.58) / 0.42), slide = ease12(phase);
-    const X2 = p2[1] + slide * dx - root2[1], Z2 = p2[2] + slide * dz - root2[2];
+    const X2 = p3[1] + slide * dx - root2[1], Z2 = p3[2] + slide * dz - root2[2];
     const c2 = cos32(root2[3]), s2 = sin33(root2[3]), lift = sin33(PI30 * phase) ** 2;
     const reach = clamp12(hypot13(dx, dz) / (0.12 * scale3 * 1e3));
     target.set(
@@ -100955,7 +100998,7 @@ function createOtters(scene, textureSize2 = 4096) {
   const spray2 = makeSpray(bank2, routes, hits), impact = makeImpacts(bank2, hits);
   let splash2 = 0;
   const trout3 = createCatch(bank2, animals);
-  const state = [], prev = [], next = [];
+  const state2 = [], prev = [], next = [];
   for (const model of animals) scene.add(model.root);
   function update(seconds) {
     const t = (seconds % period2 + period2) % period2;
@@ -100970,7 +101013,7 @@ function createOtters(scene, textureSize2 = 4096) {
         }
         return h;
       };
-      travel2(routes[i], t, state);
+      travel2(routes[i], t, state2);
       travel2(routes[i], t - 0.13, prev);
       travel2(routes[i], t + 0.17, next);
       const local = t - lags[i];
@@ -100983,7 +101026,7 @@ function createOtters(scene, textureSize2 = 4096) {
       const shake = window3(20.84, 21.62, 0.21) * (i ? 1 : 0.33) + 0.84 * dry;
       const wet = ease12((local - 5.58) / 0.65) * (1 - ease12((local - 21.15) / 8.17)) + ease12((t - entries[i] + 0.19) / 0.77) * ease12((52.74 - t) / 2.61);
       const sniff = i ? 0 : 0.55 * share * (1 - ease12((t - 27.79) / 1.9));
-      let [, x, z, yaw2, look, stand, dive] = state;
+      let [, x, z, yaw2, look, stand, dive] = state2;
       stand *= 1 - share;
       look = towards(look, i === 1 ? 0.93 : i === 2 ? 0.31 : 0.08, share);
       if (i === 1) stand += 0.29 * share;
@@ -101004,7 +101047,7 @@ function createOtters(scene, textureSize2 = 4096) {
       const saccade = attention(t + 0.085, i) - attention(t, i);
       const paddle = turn2 * (i ? 1.34 : 0.94) * t + 0.94 * sin33(t * 1.83 + i) + i * 2;
       const pulse4 = ease12(speed * 1.38 + 0.31 * abs24(steer));
-      const place = (front2, side2, target) => planted[i](t, state, front2, side2, target);
+      const place = (front2, side2, target) => planted[i](t, state2, front2, side2, target);
       const dx = cos32(yaw2), dz = -sin33(yaw2);
       const clamber = window3(17.68, 19.54, 0.69) + ease12((t - returns[i] + 1.17) / 0.66) * ease12((returns[i] + 0.41 - t) / 0.46);
       const span5 = 172 * scale3, front = ledge(x + span5 * dx, z + span5 * dz), rear = ledge(x - span5 * dx, z - span5 * dz);
@@ -101189,8 +101232,8 @@ function batch14() {
   function oval(x, y, z, a, b, c2, tint, n = 8) {
     const rows = 1 + Math.ceil(n * 0.65);
     surface4(rows, n, (i, j) => {
-      const t = PI31 * (i / (rows - 1) - 0.5), p2 = tau27 * j / n;
-      point(x + a * sin34(t), y + b * cos33(t) * cos33(p2), z + c2 * cos33(t) * sin34(p2), tint);
+      const t = PI31 * (i / (rows - 1) - 0.5), p3 = tau27 * j / n;
+      point(x + a * sin34(t), y + b * cos33(t) * cos33(p3), z + c2 * cos33(t) * sin34(p3), tint);
     }, true);
   }
   function geometry() {
@@ -101279,14 +101322,14 @@ function eagleWing(rnd, saver) {
   return b.geometry();
 }
 function rig(g) {
-  const p2 = g.attributes.position, n = g.attributes.normal;
-  p2.setUsage(DynamicDrawUsage);
+  const p3 = g.attributes.position, n = g.attributes.normal;
+  p3.setUsage(DynamicDrawUsage);
   n.setUsage(DynamicDrawUsage);
-  const bind = p2.array.slice(), norm = n.array.slice(), weights = [];
+  const bind = p3.array.slice(), norm = n.array.slice(), weights = [];
   g.boundingSphere = new Sphere(vec6(), 1190);
   const frames = [new Matrix4(), new Matrix4(), new Matrix4()];
-  for (let i = 0; i < p2.count; i++) {
-    const z = p2.getZ(i), k = z < 663 ? 0 : 1;
+  for (let i = 0; i < p3.count; i++) {
+    const z = p3.getZ(i), k = z < 663 ? 0 : 1;
     weights.push([frames[k].elements, frames[k + 1].elements, smooth14(k ? (z - 663) / 206 : (z - 392) / 271)]);
   }
   const q = new Euler(), anchor = vec6(), destination = vec6();
@@ -101302,15 +101345,15 @@ function rig(g) {
     hinge(0, 0, 23, 41, 0.084 + gain2 * sin34(phase) + flex2, 0.033 * rising, 0.053 * rising);
     hinge(1, 105, 37, 527, 0.022 + gain2 * 1.29 * sin34(phase - 0.32) + flex2 * 1.3, 0.225 * rising, 0.136 * rising);
     hinge(2, 73, 44, 769, 0.116 + gain2 * 1.43 * sin34(phase - 0.68) + 0.071 * abs25(bank2) + flex2 * 1.7, 0.367 * rising, 0.22 * rising);
-    for (let i = 0, k = 0; i < p2.count; i++, k += 3) {
+    for (let i = 0, k = 0; i < p3.count; i++, k += 3) {
       const [a, b, f] = weights[i];
       for (let j = 0; j < 3; j++) {
         const x = mix12(a[j], b[j], f), y = mix12(a[4 + j], b[4 + j], f), z = mix12(a[8 + j], b[8 + j], f);
-        p2.array[k + j] = x * bind[k] + y * bind[k + 1] + z * bind[k + 2] + mix12(a[12 + j], b[12 + j], f);
+        p3.array[k + j] = x * bind[k] + y * bind[k + 1] + z * bind[k + 2] + mix12(a[12 + j], b[12 + j], f);
         n.array[k + j] = x * norm[k] + y * norm[k + 1] + z * norm[k + 2];
       }
     }
-    p2.needsUpdate = n.needsUpdate = true;
+    p3.needsUpdate = n.needsUpdate = true;
   };
 }
 function fan() {
@@ -101391,19 +101434,19 @@ function eagleModel(size) {
     m.scale.z = s2;
     return m;
   });
-  function pose(t, p2, phase, power, bank2, pitch) {
-    const flex2 = 0.018 * sin34(11 * p2) + 9e-3 * cos33(35 * p2);
+  function pose(t, p3, phase, power, bank2, pitch) {
+    const flex2 = 0.018 * sin34(11 * p3) + 9e-3 * cos33(35 * p3);
     stroke(phase, power, bank2, flex2);
-    const turn3 = Math.tanh(bank2 * 2);
+    const turn4 = Math.tanh(bank2 * 2);
     for (let i = 0; i < 2; i++) {
-      wings[i].rotation.x = 0.034 * turn3 + 7e-3 * sin34(p2 * 38);
-      wings[i].rotation.y = (i - 0.5) * 0.08 * abs25(turn3);
+      wings[i].rotation.x = 0.034 * turn4 + 7e-3 * sin34(p3 * 38);
+      wings[i].rotation.y = (i - 0.5) * 0.08 * abs25(turn4);
     }
-    const glance = 0.34 * smooth14((sin34(8 * p2 + 0.9) - 0.49) / 0.28) - 0.39 * smooth14((cos33(11 * p2 - 0.4) - 0.47) / 0.33);
-    neck2.rotation.set(-0.82 * bank2, glance - 0.24 * turn3, -0.084 - 0.69 * pitch - 0.13 * smooth14((0.46 + cos33(13 * p2)) / 0.81), "YXZ");
+    const glance = 0.34 * smooth14((sin34(8 * p3 + 0.9) - 0.49) / 0.28) - 0.39 * smooth14((cos33(11 * p3 - 0.4) - 0.47) / 0.33);
+    neck2.rotation.set(-0.82 * bank2, glance - 0.24 * turn4, -0.084 - 0.69 * pitch - 0.13 * smooth14((0.46 + cos33(13 * p3)) / 0.81), "YXZ");
     coat3.pose();
-    tail2.rotation.set(-0.31 * bank2, -0.12 * turn3 + 0.04 * sin34(17 * p2), -0.058 - 0.16 * abs25(turn3) + 0.065 * power * sin34(phase - 0.65));
-    tail2.scale.z = 0.66 + 0.68 * abs25(turn3) + 0.11 * power;
+    tail2.rotation.set(-0.31 * bank2, -0.12 * turn4 + 0.04 * sin34(17 * p3), -0.058 - 0.16 * abs25(turn4) + 0.065 * power * sin34(phase - 0.65));
+    tail2.scale.z = 0.66 + 0.68 * abs25(turn4) + 0.11 * power;
   }
   return { root: root2, eye, otherEye, pose, setDetail: coat3.setDetail };
 }
@@ -101425,9 +101468,9 @@ var init_eagle_model = __esm({
 // bundle/lab/eagle.js
 function sample3(t, position, v2, a) {
   const k = t / step4, i = Math.floor(k), u = k - i, b = 1 - u, n = loop.length;
-  const p2 = loop[(i - 1 + n) % n], q = loop[i % n], r = loop[(i + 1) % n], s2 = loop[(i + 2) % n];
+  const p3 = loop[(i - 1 + n) % n], q = loop[i % n], r = loop[(i + 1) % n], s2 = loop[(i + 2) % n];
   for (let m = 0; m < 3; m++) {
-    const d = q[m] - p2[m], e = r[m] - q[m], f = s2[m] - r[m], sign3 = m === 2 ? -1 : 1;
+    const d = q[m] - p3[m], e = r[m] - q[m], f = s2[m] - r[m], sign3 = m === 2 ? -1 : 1;
     position.setComponent(m, sign3 * (q[m] + e * u + (b * b * b * (e - d) + u * u * u * (f - e)) / 6));
     v2.setComponent(m, sign3 * (e + 0.5 * (b * b * (d - e) + u * u * (f - e))) / step4);
     a.setComponent(m, sign3 * (b * (e - d) + u * (f - e)) / (step4 * step4));
@@ -101438,18 +101481,18 @@ function createEagle(scene, textureSize2 = 8192) {
   scene.add(root2);
   const v2 = new Vector3(), a = new Vector3();
   function update(seconds) {
-    const t = (seconds % period3 + period3) % period3, p2 = tau28 * t / period3;
+    const t = (seconds % period3 + period3) % period3, p3 = tau28 * t / period3;
     sample3(t, root2.position, v2, a);
     const speed = hypot15(v2.x, v2.z);
     const bank2 = atan28(v2.x * a.z - v2.z * a.x, 9.81 * speed);
     const pitch = atan28(v2.y, speed);
     const yaw2 = atan28(-v2.z, v2.x);
     const power = 0.83 * pulse3(t, 0.43, 1.67, 0.31) + 0.78 * pulse3(t, 7.2, 1.25, 0.22) + 0.69 * pulse3(t, 22.7, 1.59, 0.33) + 0.94 * pulse3(t, 30, 1.81, 0.37) + 0.77 * pulse3(t, 35.16, 1.4, 0.28) + 0.54 * pulse3(t, 45, 1.17, 0.24) + 0.63 * pulse3(t, 61.12, 1.61, 0.27);
-    const phase = p2 * 143 + 0.37 * sin35(13 * p2);
-    const crest = 0.012 * sin35(16 * p2) + 7e-3 * sin35(29 * p2 + 0.42);
+    const phase = p3 * 143 + 0.37 * sin35(13 * p3);
+    const crest = 0.012 * sin35(16 * p3) + 7e-3 * sin35(29 * p3 + 0.42);
     root2.position.y -= 0.042 * power * sin35(phase - 0.5);
     root2.rotation.set(bank2 + crest, yaw2, pitch + 0.062 + 0.36 * crest - 0.025 * power * sin35(phase - 0.7), "YZX");
-    bird2.pose(t, p2, phase, power, bank2, pitch);
+    bird2.pose(t, p3, phase, power, bank2, pitch);
     root2.updateMatrixWorld(true);
   }
   update(0);
@@ -101546,8 +101589,8 @@ function batch15() {
   function oval(x, y, z, a, b, c2, tint, n = 8) {
     const rows = 1 + Math.ceil(n * 0.65);
     surface4(rows, n, (i, j) => {
-      const t = PI33 * (i / (rows - 1) - 0.5), p2 = tau29 * j / n;
-      point(x + a * sin36(t), y + b * cos35(t) * cos35(p2), z + c2 * cos35(t) * sin36(p2), tint);
+      const t = PI33 * (i / (rows - 1) - 0.5), p3 = tau29 * j / n;
+      point(x + a * sin36(t), y + b * cos35(t) * cos35(p3), z + c2 * cos35(t) * sin36(p3), tint);
     }, true);
   }
   function triangle(a, b, c2, tint) {
@@ -101654,15 +101697,15 @@ function wing4(rnd) {
   return b.geometry();
 }
 function flightRig(geo) {
-  const p2 = geo.attributes.position, n = geo.attributes.normal;
-  p2.setUsage(DynamicDrawUsage);
+  const p3 = geo.attributes.position, n = geo.attributes.normal;
+  p3.setUsage(DynamicDrawUsage);
   n.setUsage(DynamicDrawUsage);
-  const neutral2 = p2.array.slice(), normals = n.array.slice();
+  const neutral2 = p3.array.slice(), normals = n.array.slice();
   geo.boundingSphere = new Sphere(vec7(), 940);
   const pivots = [[45, 21, 38], [118, 28, 420], [82, 32, 597]];
-  const pairs = new Uint8Array(p2.count), blend3 = new Float32Array(p2.count);
-  for (let i = 0; i < p2.count; i++) {
-    const z = p2.getZ(i);
+  const pairs = new Uint8Array(p3.count), blend3 = new Float32Array(p3.count);
+  for (let i = 0; i < p3.count; i++) {
+    const z = p3.getZ(i);
     pairs[i] = z < 510 ? 0 : 1;
     blend3[i] = z < 510 ? smooth16((z - 330) / 180) : smooth16((z - 510) / 175);
   }
@@ -101680,8 +101723,8 @@ function flightRig(geo) {
     rotate2(0, 0.14 + 0.82 * power * sin36(phase) + 0.29 * dive, 0.92 * fold + 0.1 * upstroke, 0.08 * upstroke);
     rotate2(1, -0.09 + 0.99 * power * sin36(phase - 0.31) + 0.29 * dive, 1.03 * fold + 0.3 * upstroke, 0.13 * upstroke);
     rotate2(2, 0.11 + 1.05 * power * sin36(phase - 0.53) + 0.44 * dive, 1.25 * fold + 0.52 * upstroke, 0.23 * upstroke);
-    const pos = p2.array, nrm = n.array;
-    for (let i = 0, k = 0; i < p2.count; i++, k += 3) {
+    const pos = p3.array, nrm = n.array;
+    for (let i = 0, k = 0; i < p3.count; i++, k += 3) {
       const a = joints[pairs[i]].elements, b = joints[pairs[i] + 1].elements, t = blend3[i];
       for (let j = 0; j < 3; j++) {
         const x = mix13(a[j], b[j], t), y = mix13(a[j + 4], b[j + 4], t), z = mix13(a[j + 8], b[j + 8], t);
@@ -101689,7 +101732,7 @@ function flightRig(geo) {
         nrm[k + j] = x * normals[k] + y * normals[k + 1] + z * normals[k + 2];
       }
     }
-    p2.needsUpdate = n.needsUpdate = true;
+    p3.needsUpdate = n.needsUpdate = true;
   };
 }
 function headShape() {
@@ -101800,7 +101843,7 @@ function trout2(rnd) {
     b.triangle([66, -2, s2 * 16], [37, -21, s2 * 24], [50, -3, s2 * 18], 10318930);
     for (let i = 0; i < 44; i++) {
       const k = 1 + 5.9 * rnd(), a = Math.floor(k), c2 = 0.02 + 0.9 * rnd();
-      const [x, y, h, w] = rows[a].map((p2, j) => mix13(p2, rows[a + 1][j], k - a));
+      const [x, y, h, w] = rows[a].map((p3, j) => mix13(p3, rows[a + 1][j], k - a));
       const r = 0.9 + 1.5 * rnd(), z = s2 * (w * sqrt14(1 - c2 * c2) + 0.45);
       b.triangle([x - r, y + c2 * h - r, z], [x + r, y + c2 * h - r, z], [x, y + c2 * h + r, z], i % 5 ? 3228220 : 9911848);
     }
@@ -102000,10 +102043,10 @@ function splash(scene, impact) {
       tint: rand2()
     });
   }
-  function wave(delay, x, z, strength, life, small = false) {
-    const n = small ? 24 : 112, start2 = strip(n, 4), spokes = [], phase = rand2() * tau30;
+  function wave(delay, x, z, strength, life, small2 = false) {
+    const n = small2 ? 24 : 112, start2 = strip(n, 4), spokes = [], phase = rand2() * tau30;
     for (let j = 0; j < n; j++) {
-      const a = tau30 * j / n, u = cos36(a), v3 = sin37(a), along2 = u * (small ? 1 : 1.21);
+      const a = tau30 * j / n, u = cos36(a), v3 = sin37(a), along2 = u * (small2 ? 1 : 1.21);
       spokes.push({
         x: dx * along2 - dz * v3,
         z: dz * along2 + dx * v3,
@@ -102011,7 +102054,7 @@ function splash(scene, impact) {
         light: 0.43 + 0.32 * cos36(4 * a + phase) + 0.22 * sin37(9 * a) + 0.27 * rand2()
       });
     }
-    waves2.push({ start: start2, spokes, delay, x, z, strength, life, small });
+    waves2.push({ start: start2, spokes, delay, x, z, strength, life, small: small2 });
   }
   wave(0, -0.21, 0.11, 1, 3.28);
   wave(0.126, -0.32, 0.13, 0.79, 2.82);
@@ -102065,17 +102108,17 @@ function splash(scene, impact) {
         color2.setXYZW(i + 4, 1.12, 1.24, 1.28, lip * 0.74);
       }
     }
-    for (const { delay, x: cx, z: cz, spokes, start: start2, life, strength, small } of waves2) {
+    for (const { delay, x: cx, z: cz, spokes, start: start2, life, strength, small: small2 } of waves2) {
       const a = t - delay;
       if (a < 0 || a >= life) {
         color2.array.fill(0, start2 * 4, (start2 + spokes.length * 4) * 4);
         continue;
       }
-      const r = small ? 0.015 + 0.205 * Math.sqrt(a) : 0.103 + 0.37 * a + 0.39 * Math.sqrt(a);
-      const alpha = strength * windowed(0, small ? 0.04 : 0.11, 0.13 * life, life, a) / (1 + 0.38 * a);
+      const r = small2 ? 0.015 + 0.205 * Math.sqrt(a) : 0.103 + 0.37 * a + 0.39 * Math.sqrt(a);
+      const alpha = strength * windowed(0, small2 ? 0.04 : 0.11, 0.13 * life, life, a) / (1 + 0.38 * a);
       for (let j = 0; j < spokes.length; j++) {
         const i = start2 + 4 * j, { x, z, offset: offset2, light: light2 } = spokes[j];
-        const rr = r * (1 + offset2), w = (small ? 0.012 : 0.048) * (1 + 0.31 * a + offset2 * 3);
+        const rr = r * (1 + offset2), w = (small2 ? 0.012 : 0.048) * (1 + 0.31 * a + offset2 * 3);
         const h = alpha * (0.026 + 0.017 * light2), glint2 = alpha * Math.max(0, light2);
         const px2 = cx + x * rr, pz2 = cz + z * rr;
         position.setXYZ(i, px2 - x * w, 2e-3, pz2 - z * w);
@@ -102210,17 +102253,119 @@ var init_osprey = __esm({
   }
 });
 
+// bundle/lab/pace.js
+function aimPace(camera, height2, { active = null, all: all3 = false } = {}) {
+  inverse3.copy(camera.matrixWorldInverse);
+  const e = camera.projectionMatrix.elements;
+  lens.x = 1 / e[0];
+  lens.y = 1 / e[5];
+  lens.scale = height2 * e[5];
+  lens.ready = true;
+  state.all = all3;
+  state.active = active;
+}
+function seen(root2, radius4, mirror) {
+  p.setFromMatrixPosition(root2.matrixWorld);
+  if (mirror) p.y = -p.y;
+  p.applyMatrix4(inverse3);
+  const z = -p.z, r = radius4 * 1.25;
+  if (z < -r) return -1;
+  const reach = Math.max(z, 0);
+  if (Math.abs(p.x) > reach * lens.x * 1.3 + r * 1.4 || Math.abs(p.y) > reach * lens.y * 1.3 + r * 1.4) return -1;
+  return radius4 * lens.scale / Math.max(0.05, z);
+}
+function paced(owner, { method = "update", roots = () => [owner.root], radius: radius4, keys: keys2 = [], hold = 0.25 } = {}) {
+  const run = owner[method], offset2 = (turn3 += 0.618) % 1;
+  let last2 = -1e9, out, spans;
+  owner[method] = function(t, ...rest) {
+    if (!state.all && lens.ready && t >= last2 && !keys2.includes(state.active)) {
+      const list = roots();
+      spans ||= list.map((r) => {
+        if (radius4) return radius4;
+        box.setFromObject(r).getBoundingSphere(ball);
+        return Math.max(0.01, ball.center.distanceTo(p.setFromMatrixPosition(r.matrixWorld)) + ball.radius);
+      });
+      let px2 = -1, echo = -1;
+      for (let i = 0; i < list.length; i++) if (list[i].visible !== false) {
+        px2 = Math.max(px2, seen(list[i], spans[i], false));
+        if (px2 < 0) echo = Math.max(echo, seen(list[i], spans[i], true));
+      }
+      const gap = px2 < 0 ? echo < 0 ? hold : 1 / 15 : px2 < 9 ? 1 / 12 : px2 < 34 ? 1 / 30 : 0;
+      if (gap && Math.floor(t / gap + offset2) === Math.floor(last2 / gap + offset2)) return out;
+    }
+    last2 = t;
+    return out = run.call(owner, t, ...rest);
+  };
+  return owner;
+}
+function skipSmaller(camera, height2, pixels2) {
+  least = pixels2 ? pixels2 / (height2 * camera.projectionMatrix.elements[5]) : 0;
+  if (least) small.setFromMatrixPosition(camera.matrixWorld);
+}
+var inverse3, p, box, ball, lens, state, turn3, slow, inside, small, least;
+var init_pace = __esm({
+  "bundle/lab/pace.js"() {
+    init_three_webgpu();
+    inverse3 = new Matrix4();
+    p = new Vector3();
+    box = new Box3();
+    ball = new Sphere();
+    lens = { x: 0.5, y: 0.4, scale: 1, ready: false };
+    state = { all: true, active: null, near: 0.1 };
+    turn3 = 0;
+    slow = BufferGeometry.prototype.computeVertexNormals;
+    BufferGeometry.prototype.computeVertexNormals = function() {
+      const pos = this.attributes.position, index = this.index;
+      let nor = this.attributes.normal;
+      if (!index || !pos || pos.itemSize !== 3 || !(pos.array instanceof Float32Array) || pos.isInterleavedBufferAttribute || nor && (!(nor.array instanceof Float32Array) || nor.isInterleavedBufferAttribute)) return slow.call(this);
+      if (!nor || nor.count !== pos.count) {
+        nor = new BufferAttribute(new Float32Array(pos.count * 3), 3);
+        this.setAttribute("normal", nor);
+      }
+      const P = pos.array, N2 = nor.array, I = index.array, n = index.count;
+      N2.fill(0);
+      for (let i = 0; i < n; i += 3) {
+        const a = I[i] * 3, b = I[i + 1] * 3, c2 = I[i + 2] * 3;
+        const bx = P[b], by = P[b + 1], bz = P[b + 2], ux = P[c2] - bx, uy = P[c2 + 1] - by, uz = P[c2 + 2] - bz, vx = P[a] - bx, vy = P[a + 1] - by, vz = P[a + 2] - bz;
+        const x = uy * vz - uz * vy, y = uz * vx - ux * vz, z = ux * vy - uy * vx;
+        N2[a] += x;
+        N2[a + 1] += y;
+        N2[a + 2] += z;
+        N2[b] += x;
+        N2[b + 1] += y;
+        N2[b + 2] += z;
+        N2[c2] += x;
+        N2[c2 + 1] += y;
+        N2[c2 + 2] += z;
+      }
+      for (let i = 0; i < N2.length; i += 3) {
+        const k = 1 / (Math.sqrt(N2[i] * N2[i] + N2[i + 1] * N2[i + 1] + N2[i + 2] * N2[i + 2]) || 1);
+        N2[i] *= k;
+        N2[i + 1] *= k;
+        N2[i + 2] *= k;
+      }
+      nor.needsUpdate = true;
+    };
+    inside = Frustum.prototype.intersectsSphere;
+    small = new Vector3();
+    least = 0;
+    Frustum.prototype.intersectsSphere = function(ball2) {
+      return !(least && ball2.radius < least * ball2.center.distanceTo(small)) && inside.call(this, ball2);
+    };
+  }
+});
+
 // bundle/lab/ants.js
 function sequence6(seed2) {
   return () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
 }
 function build2() {
-  const p2 = [], c2 = [], s2 = [], q = [];
+  const p3 = [], c2 = [], s2 = [], q = [];
   function loft2(rows, cols, at2, tag = () => [0, 0]) {
-    const o = p2.length / 3;
+    const o = p3.length / 3;
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
       const [v2, k] = at2(i / rows, tau31 * j / cols);
-      p2.push(v2.x, v2.y, v2.z);
+      p3.push(v2.x, v2.y, v2.z);
       c2.push(k.r, k.g, k.b);
       s2.push(...tag(v2, i / rows));
       if (i && j) {
@@ -102239,7 +102384,7 @@ function build2() {
   }
   const mesh3 = (name, mat) => {
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("color", new Float32BufferAttribute(c2, 3));
     g.setAttribute("leg", new Float32BufferAttribute(s2, 2));
     g.setIndex(q);
@@ -102327,7 +102472,7 @@ function createAnts(parent, q) {
   const trail = (u, lane, beetle) => 0.84 + 0.1 * sin38(9 * u + 1) + 0.05 * sin38(23 * u) + 0.3 * exp6(-(((u - beetle) / 0.062) ** 2)) + lane;
   const eye = new Object3D(), other = new Object3D();
   root2.add(eye, other);
-  const X2 = V24(), Y = V24(), Z2 = V24(), M = new Matrix4(), p2 = V24(), n = V24();
+  const X2 = V24(), Y = V24(), Z2 = V24(), M = new Matrix4(), p3 = V24(), n = V24();
   const xs = Array.from({ length: 61 }, (_, i) => surface(i / 60, 0).x);
   function alongLog(x) {
     let i = 1;
@@ -102342,14 +102487,14 @@ function createAnts(parent, q) {
     ants.forEach((a2, i) => {
       const d = a2.v * t + 45e-4 * sin38(t * 1.1 + a2.ph) + 25e-4 * sin38(t * 2.7 + a2.ph * 2), k = a2.off + d / length2, f = k - floor11(k), u = 0.07 + 0.87 * (a2.home ? 1 - f : f), dir = a2.home ? -1 : 1;
       const wob = 0.035 * sin38(d * 190 + a2.ph) + 0.02 * sin38(d * 71 + a2.ph), at2 = trail(u, a2.lane + wob, bu), h = 11e-4;
-      p2.copy(surface(u, at2, h));
-      Y.copy(surface(u, at2, h + 0.01)).sub(p2).normalize();
+      p3.copy(surface(u, at2, h));
+      Y.copy(surface(u, at2, h + 0.01)).sub(p3).normalize();
       const w = u + dir * 8e-3;
-      X2.copy(surface(w, trail(w, a2.lane + 0.035 * sin38((d + 5e-3) * 190 + a2.ph) + 0.02 * sin38((d + 5e-3) * 71 + a2.ph), bu), h)).sub(p2);
+      X2.copy(surface(w, trail(w, a2.lane + 0.035 * sin38((d + 5e-3) * 190 + a2.ph) + 0.02 * sin38((d + 5e-3) * 71 + a2.ph), bu), h)).sub(p3);
       X2.addScaledVector(Y, -X2.dot(Y)).normalize();
       Z2.crossVectors(X2, Y);
       a2.m.quaternion.setFromRotationMatrix(M.makeBasis(X2, Y, Z2));
-      a2.m.position.copy(p2);
+      a2.m.position.copy(p3);
       const edge = ease13(f * 22) * ease13((1 - f) * 22);
       a2.m.scale.setScalar(a2.size * max30(1e-3, edge));
       a2.m.userData.gait = d * 1e3 / 4.2 * tau31 * 0.5;
@@ -102377,7 +102522,7 @@ var init_ants = __esm({
     init_fallen_hazel();
     ({ sin: sin38, cos: cos37, PI: PI35, min: min30, max: max30, floor: floor11, abs: abs27, exp: exp6 } = Math);
     tau31 = 2 * PI35;
-    V24 = (...p2) => new Vector3(...p2);
+    V24 = (...p3) => new Vector3(...p3);
     C23 = (h) => new Color(h);
     ease13 = (x) => (x = min30(1, max30(0, x)), x * x * (3 - 2 * x));
   }
@@ -102388,13 +102533,13 @@ function sequence7(seed2) {
   return () => (seed2 = Math.imul(seed2, 1664525) + 1013904223 >>> 0) / 4294967296;
 }
 function batch16() {
-  const p2 = [], c2 = [], q = [];
-  function turn3(rows, cols, frame3, at2) {
-    const s2 = p2.length / 3, v2 = V25();
+  const p3 = [], c2 = [], q = [];
+  function turn4(rows, cols, frame3, at2) {
+    const s2 = p3.length / 3, v2 = V25();
     for (let i = 0; i <= rows; i++) for (let j = 0; j <= cols; j++) {
       const a = tau32 * j / cols, [r, h, k, dx = 0, dz = 0] = at2(i / rows, a);
       v2.set(r * cos38(a) + dx, h, r * sin39(a) + dz).applyMatrix4(frame3);
-      p2.push(v2.x, v2.y, v2.z);
+      p3.push(v2.x, v2.y, v2.z);
       c2.push(k.r, k.g, k.b);
       if (i && j) {
         const n = s2 + i * (cols + 1) + j;
@@ -102403,10 +102548,10 @@ function batch16() {
     }
   }
   function sheet(m, n, at2) {
-    const s2 = p2.length / 3;
+    const s2 = p3.length / 3;
     for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) {
       const [v2, k] = at2(i / m, j / n);
-      p2.push(v2.x, v2.y, v2.z);
+      p3.push(v2.x, v2.y, v2.z);
       c2.push(k.r, k.g, k.b);
       if (i && j) {
         const e = s2 + i * (n + 1) + j;
@@ -102416,7 +102561,7 @@ function batch16() {
   }
   function finish2(parent, name, gloss2 = 0.55) {
     const g = new BufferGeometry();
-    g.setAttribute("position", new Float32BufferAttribute(p2, 3));
+    g.setAttribute("position", new Float32BufferAttribute(p3, 3));
     g.setAttribute("color", new Float32BufferAttribute(c2, 3));
     g.setIndex(q);
     g.computeVertexNormals();
@@ -102431,7 +102576,7 @@ function batch16() {
     parent.add(m);
     return m;
   }
-  return { turn: turn3, sheet, finish: finish2 };
+  return { turn: turn4, sheet, finish: finish2 };
 }
 function turkeyTail(b, origin2, out, along2, size, r) {
   const up5 = V25().crossVectors(along2, out).normalize(), zones2 = [4994084, 8215098, 3945262, 11043928, 5986908, 9199416, 14272933];
@@ -102469,12 +102614,12 @@ function createMushrooms(scene, soilAt2, log3, q) {
   }
   const b = batch16(), r = sequence7(8113);
   for (const [u, t] of [[0.862, 1.62], [0.885, 1.36], [0.905, 1.72], [0.835, 1.86], [0.8, 1.62], [0.925, 1.44], [0.215, 1.55], [0.19, 1.8], [0.235, 1.86], [0.17, 1.5]]) {
-    const p2 = log3(u, t, -2e-3), o = log3(u, t, 0.02).sub(p2).normalize(), al = log3(u + 0.01, t).sub(log3(u - 0.01, t)).normalize();
-    turkeyTail(b, p2, o.clone().addScaledVector(V25(0, 1, 0), 0.15).normalize(), al, 0.015 + 0.016 * r(), r);
+    const p3 = log3(u, t, -2e-3), o = log3(u, t, 0.02).sub(p3).normalize(), al = log3(u + 0.01, t).sub(log3(u - 0.01, t)).normalize();
+    turkeyTail(b, p3, o.clone().addScaledVector(V25(0, 1, 0), 0.15).normalize(), al, 0.015 + 0.016 * r(), r);
   }
   for (let i = 0; i < 17; i++) {
-    const u = 0.655 + 0.075 * (r() - 0.5) * 2, t = 1.05 + 0.42 * r(), p2 = log3(u, t, -2e-3), o = log3(u, t, 0.02).sub(p2).normalize().lerp(V25(0, 1, 0), 0.62).normalize();
-    kinds.tuft(b, new Matrix4().compose(p2, new Quaternion().setFromUnitVectors(V25(0, 1, 0), o), V25(1, 1, 1)), 0.01 + 0.012 * r(), 1, r, 16);
+    const u = 0.655 + 0.075 * (r() - 0.5) * 2, t = 1.05 + 0.42 * r(), p3 = log3(u, t, -2e-3), o = log3(u, t, 0.02).sub(p3).normalize().lerp(V25(0, 1, 0), 0.62).normalize();
+    kinds.tuft(b, new Matrix4().compose(p3, new Quaternion().setFromUnitVectors(V25(0, 1, 0), o), V25(1, 1, 1)), 0.01 + 0.012 * r(), 1, r, 16);
   }
   b.finish(root2, "Turkey tail and sulphur tufts", 0.5);
   return root2;
@@ -102488,7 +102633,7 @@ var init_mushrooms = __esm({
     init_detail();
     ({ sin: sin39, cos: cos38, PI: PI36, min: min31, max: max31, abs: abs28, hypot: hypot16 } = Math);
     tau32 = 2 * PI36;
-    V25 = (...p2) => new Vector3(...p2);
+    V25 = (...p3) => new Vector3(...p3);
     C24 = (h) => new Color(h);
     ease14 = (x) => (x = min31(1, max31(0, x)), x * x * (3 - 2 * x));
     lerp11 = (a, b, t) => a + (b - a) * t;
@@ -102570,10 +102715,10 @@ function graphicsProfile({
   software = software || /swiftshader|llvmpipe|software rasterizer|basic render/i.test(gpu);
   const integrated = /intel.*(?:uhd|hd graphics|iris)|radeon.*vega [1-9] graphics/i.test(gpu);
   const discrete = /radeon.*rx [6789]\d{3}|geforce.*rtx [2345]\d{3}|nvidia.*(?:ampere|ada|blackwell)|amd.*rdna [234]/i.test(gpu);
-  const small = software || maxTexture < 4096 || memory > 0 && memory <= 2 || cores > 0 && cores <= 2 || mobile && (memory > 0 && memory <= 4 || cores > 0 && cores <= 4);
+  const small2 = software || maxTexture < 4096 || memory > 0 && memory <= 2 || cores > 0 && cores <= 2 || mobile && (memory > 0 && memory <= 4 || cores > 0 && cores <= 4);
   const moderate = maxTexture < 8192 || integrated || !discrete && (memory > 0 && memory <= 4 || cores > 0 && cores <= 4);
-  const textureSize2 = small || saveData ? 2048 : mobile || moderate ? 4096 : 8192;
-  const level = software ? 0 : small ? 1 : mobile || moderate ? 2 : 3;
+  const textureSize2 = small2 || saveData ? 2048 : mobile || moderate ? 4096 : 8192;
+  const level = software ? 0 : small2 ? 1 : mobile || moderate ? 2 : 3;
   return {
     mobile,
     software,
@@ -102581,7 +102726,7 @@ function graphicsProfile({
     level,
     maxTexture,
     name: mobile ? "Mobile" : "Desktop",
-    shadow: small ? 1024 : mobile ? 1536 : moderate ? 2048 : 4096
+    shadow: small2 ? 1024 : mobile ? 1536 : moderate ? 2048 : 4096
   };
 }
 function detectGraphics(renderer) {
@@ -102625,31 +102770,53 @@ function frameSize(profile4, level, width, height2, dpr, capture = false) {
   return [Math.max(2, Math.round(width * scale3)), Math.max(2, Math.round(height2 * scale3))];
 }
 function autoQuality(profile4) {
-  let level = profile4.level, last2 = 0, sum = 0, count = 0, fast2 = 0;
+  let level = profile4.level, last2 = 0, sum = 0, times = [], fast2 = 0, rest = 0, trial = null, floor12 = 0;
   function reset() {
-    last2 = sum = count = fast2 = 0;
+    last2 = sum = fast2 = 0;
+    times = [];
+  }
+  function settle(ms, wait = 3500) {
+    rest = Math.max(rest, ms + wait);
+    reset();
   }
   function sample4(ms) {
+    if (ms < rest) {
+      last2 = ms;
+      return false;
+    }
     const delta = ms - last2;
     if (!last2 || delta < 1 || delta > 600) {
-      reset();
       last2 = ms;
       return false;
     }
     last2 = ms;
     sum += delta;
-    count++;
-    if (sum < 2200) return false;
-    const average = sum / count;
-    sum = count = 0;
-    fast2 = average < 24 ? fast2 + 1 : 0;
-    if (average > 38 && level > 0) level--;
-    else if (fast2 >= 3 && level < profile4.level) level++;
+    times.push(delta);
+    if (sum < 2600) return false;
+    times.sort((a, b) => a - b);
+    const middle = times[times.length >> 1];
+    sum = 0;
+    times = [];
+    if (trial) {
+      const helped = middle < trial.before * 0.86, from = trial.from;
+      trial = null;
+      if (!helped && middle > 38) {
+        floor12 = from;
+        level = from;
+        settle(ms, 1200);
+        return true;
+      }
+    }
+    fast2 = middle < 21 ? fast2 + 1 : 0;
+    if (middle > 38 && level > floor12) {
+      trial = { from: level, before: middle };
+      level--;
+    } else if (fast2 >= 3 && level < profile4.level) level++;
     else return false;
-    reset();
+    settle(ms, 1200);
     return true;
   }
-  return { sample: sample4, reset, get level() {
+  return { sample: sample4, reset, settle, get level() {
     return level;
   } };
 }
@@ -102778,8 +102945,8 @@ function lensPass() {
     grain: grain3,
     contrast,
     detail: detail3,
-    shade(renderer, camera, on, inside, w, h) {
-      ao.value = on ? inside ? 0.55 : 0.85 : 0;
+    shade(renderer, camera, on, inside2, w, h) {
+      ao.value = on ? inside2 ? 0.55 : 0.85 : 0;
       if (on) contact2.render(renderer, camera, w, h);
     }
   };
@@ -102796,24 +102963,24 @@ function contactShade(depthTexture, near) {
     return vec3(xy.sub(0.5).mul(vec2(2, -2)).mul(tan2).mul(d), d);
   };
   mat.fragmentNode = Fn(() => {
-    const coord = uv$1(), p2 = at2(coord).toVar(), out = float(1).toVar();
-    const n = cross(dFdx(p2), dFdy(p2)).normalize().toVar();
-    If(p2.z.lessThan(260), () => {
+    const coord = uv$1(), p3 = at2(coord).toVar(), out = float(1).toVar();
+    const n = cross(dFdx(p3), dFdy(p3)).normalize().toVar();
+    If(p3.z.lessThan(260), () => {
       n.assign(n.mul(n.z.sign().negate()));
-      const radius4 = clamp2(p2.z.mul(0.05), 4e-3, 0.62);
-      const reach = vec2(radius4).div(tan2.mul(p2.z).mul(2)).toVar();
+      const radius4 = clamp2(p3.z.mul(0.05), 4e-3, 0.62);
+      const reach = vec2(radius4).div(tan2.mul(p3.z).mul(2)).toVar();
       const cell = screenCoordinate.xy.floor().mod(4);
-      const turn3 = cell.x.add(cell.y.mul(4)).mul(5).mod(16).mul(0.3927);
+      const turn4 = cell.x.add(cell.y.mul(4)).mul(5).mod(16).mul(0.3927);
       const sum = float(0).toVar();
       for (let i = 0; i < 10; i++) {
-        const r = ((i + 0.6) / 10) ** 1.2, a = float(i * 2.399963).add(turn3);
-        const v2 = at2(coord.add(vec2(a.cos(), a.sin()).mul(reach).mul(r))).sub(p2);
+        const r = ((i + 0.6) / 10) ** 1.2, a = float(i * 2.399963).add(turn4);
+        const v2 = at2(coord.add(vec2(a.cos(), a.sin()).mul(reach).mul(r))).sub(p3);
         const dd = dot(v2, v2), rr = radius4.mul(radius4);
         const hit = max(dot(v2, n).div(dd.add(rr.mul(4e-4)).sqrt()).sub(0.12), 0);
         sum.addAssign(hit.mul(max(float(1).sub(dd.div(rr.mul(1.6))), 0)));
       }
       out.assign(clamp2(float(1).sub(sum.mul(0.21)), 0.22, 1));
-      out.assign(mix(out, 1, smoothstep2(120, 250, p2.z)));
+      out.assign(mix(out, 1, smoothstep2(120, 250, p3.z)));
     });
     return vec4(vec3(out), 1);
   })();
@@ -102891,6 +103058,14 @@ async function init(canvas2, webgl, onLoss) {
   const wildlife = new Map([[bee.root, "bee"], ...Object.entries(animals).map(([key2, animal]) => [animal.root, key2])]);
   detail2(mill, sail, plant, profile4.textureSize);
   scene.add(mill, sail, plant);
+  scene.updateMatrixWorld(true);
+  for (const [key2, a] of Object.entries(mammals.animals)) paced(a, { keys: key2 === "mouse" ? ["mouse", "owl"] : [key2] });
+  for (const [key2, a] of Object.entries(waterbirds.animals)) paced(a, { keys: [key2, ...Object.keys(a.individuals || {})], roots: () => [a.root, ...a.members || Object.values(a.individuals || {}).map((b) => b.root)], radius: key2 === "swan" ? 1.1 : 0.8 });
+  for (const [key2, a] of Object.entries(song.birds)) paced(a, { keys: [key2], radius: 0.16 });
+  for (const [key2, a] of Object.entries(boat.people)) paced(a, { method: "pose", keys: [key2], radius: 1 });
+  for (const [key2, a, o] of [["woodpecker", woodpecker, { radius: 0.3 }], ["owl", owl, { radius: 0.6 }], ["crayfish", crayfish], ["squirrel", squirrel, { radius: 0.45 }], ["eagle", eagle2, { radius: 1.4 }], ["butterfly", butterfly, { radius: 0.09 }], ["hawkmoth", hawkmoth, { radius: 0.09 }]]) paced(a, { keys: [key2], ...o });
+  paced(shoal2, { keys: Object.keys(shoal2.fish), roots: () => Object.values(shoal2.fish).map((a) => a.root), radius: 0.7 });
+  paced(otters, { keys: ["otter", "cub1", "cub2"], roots: () => otters.animals.map((a) => a.root), radius: 0.8 });
   tileMeadow(bank2);
   const echoes = [];
   for (let i = 0; i < 6; i++) {
@@ -102903,18 +103078,18 @@ async function init(canvas2, webgl, onLoss) {
     echoes.push(a);
     scene.add(a);
   }
-  let studio, bench, inside = false;
+  let studio, bench, inside2 = false;
   const sunOffsets = [V26(-50, 37, 37), V26(-63, 17, 31), V26(-26, 58, 26)], shadowTarget = V26();
   let span5 = 23;
   const keep = V26(keepPoint[0], 7, keepPoint[2] + 2), lastSun = V26();
-  let frames = 0, exact = false;
-  function focusLighting(p2, reach, fine) {
-    const close = fine && reach >= (scenes[p2.view].close ? 80 : 150), focus = animals[p2.tracking];
-    const west = p2.view === 19 || p2.view === 29 || p2.landmark === "castle" && reach > 70;
-    const floral = fine && (p2.view === 2 || p2.view === 1 && reach > 130);
-    const key2 = west ? "castle" : floral ? "flora" : close && (p2.follow || scenes[p2.view].close) && focus?.root.visible ? p2.tracking : null;
+  let frames = 0, exact = false, shownView = -1, shownLook = -1;
+  function focusLighting(p3, reach, fine) {
+    const close = fine && reach >= (scenes[p3.view].close ? 80 : 150), focus = animals[p3.tracking];
+    const west = p3.view === 19 || p3.view === 29 || p3.landmark === "castle" && reach > 70;
+    const floral = fine && (p3.view === 2 || p3.view === 1 && reach > 130);
+    const key2 = west ? "castle" : floral ? "flora" : close && (p3.follow || scenes[p3.view].close) && focus?.root.visible ? p3.tracking : null;
     const aerial = key2 === "eagle" || key2 === "osprey";
-    const range3 = !key2 ? 23 : key2 === "castle" ? 27 : floral ? p2.view === 2 ? 0.12 : 0.77 : insects[key2] || key2 === "mouse" || key2 === "stagBeetle" || key2 === "ants" ? 0.19 : key2 === "owl" ? 1.25 : aerial ? 7 : key2 === "squirrel" || song.birds[key2] ? 3.6 : 2.75;
+    const range3 = !key2 ? 23 : key2 === "castle" ? 27 : floral ? p3.view === 2 ? 0.12 : 0.77 : insects[key2] || key2 === "mouse" || key2 === "stagBeetle" || key2 === "ants" ? 0.19 : key2 === "owl" ? 1.25 : aerial ? 7 : key2 === "squirrel" || song.birds[key2] ? 3.6 : 2.75;
     if (span5 !== range3) {
       span5 = range3;
       Object.assign(sun.shadow.camera, { left: -span5, right: span5, top: span5, bottom: -span5 });
@@ -102928,15 +103103,15 @@ async function init(canvas2, webgl, onLoss) {
       shadowTarget.copy(west ? keep : floral ? eyePositions.bee : eyePositions[key2]).divideScalar(grid2).round().multiplyScalar(grid2);
     } else shadowTarget.set(1, 1, -21);
     sun.target.position.copy(shadowTarget);
-    sun.position.addVectors(shadowTarget, sunOffsets[p2.look]);
+    sun.position.addVectors(shadowTarget, sunOffsets[p3.look]);
     const strength = fine ? Math.min(1, Math.max(0, (reach - 60) / 145)) : 0;
-    rim.intensity = strength * [0.96, 1.23, 0.52][p2.look];
-    rim.color.setHex([15266303, 16764051, 10468607][p2.look]);
-    skyLight.intensity = [1.06, 0.72, 1.3][p2.look] * (1 - 0.182 * strength);
-    skyLight.color.setHex([14478335, 16770767, 13031679][p2.look]);
-    skyLight.groundColor.setHex([11709058, 12032624, 8358032][p2.look]);
-    scene.environmentIntensity = [0.62, 0.62, 1.15][p2.look];
-    sun.intensity = [2.95, 3.35, 0.24][p2.look] * (1 - 0.053 * strength);
+    rim.intensity = strength * [0.96, 1.23, 0.52][p3.look];
+    rim.color.setHex([15266303, 16764051, 10468607][p3.look]);
+    skyLight.intensity = [1.06, 0.72, 1.3][p3.look] * (1 - 0.182 * strength);
+    skyLight.color.setHex([14478335, 16770767, 13031679][p3.look]);
+    skyLight.groundColor.setHex([11709058, 12032624, 8358032][p3.look]);
+    scene.environmentIntensity = [0.62, 0.62, 1.15][p3.look];
+    sun.intensity = [2.95, 3.35, 0.24][p3.look] * (1 - 0.053 * strength);
   }
   const fx = lensPass(), ray = new Raycaster(), look = new Euler(0, 0, 0, "YXZ");
   const caterpillarPatch = V26(...scenes[17].target);
@@ -102970,8 +103145,14 @@ async function init(canvas2, webgl, onLoss) {
     uniformFrame.value = w / h;
     last2 = "";
   }
+  let sampledView = -2;
   function sampleFrame(ms) {
-    if (preference2 === -1 && !software && auto.sample(ms)) resize2();
+    if (preference2 !== -1 || software) return;
+    if (sampledView !== shownView) {
+      sampledView = shownView;
+      auto.settle(ms);
+    }
+    if (auto.sample(ms)) resize2();
   }
   resize2();
   function locate(out, point) {
@@ -102979,60 +103160,64 @@ async function init(canvas2, webgl, onLoss) {
     out.distance = offset2.length();
     out.pan = right2.dot(offset2) / Math.max(0.01, out.distance);
   }
-  function render(p2, seconds) {
-    limitView(p2, camera.aspect);
-    const preset = scenes[p2.view], eyePos = preset.eye;
-    inside = isStudio(p2.view);
-    if (inside) {
+  function render(p3, seconds) {
+    limitView(p3, camera.aspect);
+    const preset = scenes[p3.view], eyePos = preset.eye;
+    aimPace(camera, h, { active: p3.tracking || preset.subject, all: exact || p3.view !== shownView || p3.look !== shownLook });
+    shownView = p3.view;
+    shownLook = p3.look;
+    inside2 = isStudio(p3.view);
+    if (inside2) {
       if (!studio) {
         studio = createStudio(profile4.textureSize);
         bench = equipStudio(studio, profile4.textureSize);
         for (const id of ["spider", "flower", "beetle"]) wildlife.set(bench[id].root, id);
         studio.updateMatrixWorld(true);
       }
-      const subject2 = preset.macro || p2.specimen || "spider";
-      bench.update(seconds, subject2, p2.look);
+      const subject2 = preset.macro || p3.specimen || "spider";
+      bench.update(seconds, subject2, p3.look);
       bench[subject2].eye.getWorldPosition(eyePositions[subject2]);
       if (subject2 === "flower") bench.beetle.eye.getWorldPosition(eyePositions.beetle);
-      if (subject2 === "spider" && p2.eyeSide === 1) bench.spider.otherEye.getWorldPosition(eyePositions.spider);
+      if (subject2 === "spider" && p3.eyeSide === 1) bench.spider.otherEye.getWorldPosition(eyePositions.spider);
     }
-    camera.position.set(eyePos[0] + p2.dx, eyePos[1] + p2.dy, eyePos[2] - p2.dz);
-    const fine = !inside && quality2 === 3 && !software;
-    const reach = p2.lens * (p2.crop ? 1.6 : 1);
-    const longView = fine && !preset.close && p2.view !== 2;
+    camera.position.set(eyePos[0] + p3.dx, eyePos[1] + p3.dy, eyePos[2] - p3.dz);
+    const fine = !inside2 && quality2 === 3 && !software;
+    const reach = p3.lens * (p3.crop ? 1.6 : 1);
+    const longView = fine && !preset.close && p3.view !== 2;
     squirrel.setDetail(longView && reach >= 180);
     otters.setDetail(longView && reach >= 82);
     osprey2.setDetail(longView && reach >= 112);
     eagle2.setDetail(longView && reach >= 175);
-    acoustics.flight = osprey2.update(seconds, p2.view === 0);
-    if (!inside) {
+    acoustics.flight = osprey2.update(seconds, p3.view === 0);
+    if (!inside2) {
       updateMeadow(bank2, seconds);
-      const active = p2.tracking || preset.subject;
+      const active = p3.tracking || preset.subject;
       const encounter = seconds;
-      mammals.update(seconds, p2.look, active || (reach >= 180 ? "*" : ""), fine, encounter, seconds);
+      mammals.update(seconds, p3.look, active || (reach >= 180 ? "*" : ""), fine, encounter, seconds);
       waterbirds.update(seconds, active || (reach >= 180 ? "" : null), fine);
-      owl.update(encounter, p2.look, fine);
+      owl.update(encounter, p3.look, fine);
       woodpecker.update(seconds, fine);
-      const nearLog = p2.view === 28 || active === "stagBeetle" || active === "ants" || camera.position.distanceToSquared(stagBeetle.root.position) < 6;
+      const nearLog = p3.view === 28 || active === "stagBeetle" || active === "ants" || camera.position.distanceToSquared(stagBeetle.root.position) < 6;
       stagBeetle.update(seconds, nearLog || reach > 90);
       ants.update(seconds, stagBeetle.root.position.x, nearLog);
-      mammals.animals.marten.root.visible = mammals.animals.marten.present && (p2.view === 23 || p2.tracking === "marten" || (seconds + martenPhase) % 93 < 13);
+      mammals.animals.marten.root.visible = mammals.animals.marten.present && (p3.view === 23 || p3.tracking === "marten" || (seconds + martenPhase) % 93 < 13);
       boat.update(seconds, false, seconds, waterbirds.animals);
-      castle.userData.updateWindows(p2.look, seconds);
-      castle.userData.setHour(p2.look);
-      const wing5 = (at2) => w * 0.03 * reach / (36 * Math.max(0.05, camera.position.distanceTo(at2))) > 26 ? shutters[p2.s] : 1e6;
+      castle.userData.updateWindows(p3.look, seconds);
+      castle.userData.setHour(p3.look);
+      const wing5 = (at2) => w * 0.03 * reach / (36 * Math.max(0.05, camera.position.distanceTo(at2))) > 26 ? shutters[p3.s] : 1e6;
       butterfly.update(seconds, wing5(butterfly.root.position));
       hawkmoth.update(seconds, wing5(hawkmoth.root.position));
       crayfish.update(seconds);
-      acoustics.beating = bee.update(seconds, shutters[p2.s]);
-      acoustics.activity = squirrel.update(seconds, p2.look);
+      acoustics.beating = bee.update(seconds, shutters[p3.s]);
+      acoustics.activity = squirrel.update(seconds, p3.look);
       acoustics.swimming = otters.update(seconds);
       acoustics.splash = otters.splash;
+      if (shoal2.fish[p3.tracking]) shoal2.fish[p3.tracking].refine();
       eagle2.update(seconds);
-      song.update(seconds, p2.look);
+      song.update(seconds, p3.look);
       shoal2.update(seconds);
       reeds.update(seconds, wing5(insects.damselfly.root.position));
-      if (preset.close || p2.tracking === "caterpillar" || p2.tracking === "larva" || camera.position.distanceToSquared(caterpillarPatch) < 4 || reach > 240) milkParsley.update(seconds);
+      if (preset.close || p3.tracking === "caterpillar" || p3.tracking === "larva" || camera.position.distanceToSquared(caterpillarPatch) < 4 || reach > 240) milkParsley.update(seconds);
       for (const key2 in animals) {
         const animal = animals[key2], point = eyePositions[key2];
         if (!animal.root.visible) continue;
@@ -103046,86 +103231,86 @@ async function init(canvas2, webgl, onLoss) {
       }
       bee.target.getWorldPosition(eyePositions.bee);
     }
-    const sensor = gateWidth(p2, camera.aspect);
-    if (inside && p2.macroScale && p2.follow && eyePositions[p2.tracking]) {
-      p2.focus = eyePositions[p2.tracking].distanceTo(camera.position);
+    const sensor = gateWidth(p3, camera.aspect);
+    if (inside2 && p3.macroScale && p3.follow && eyePositions[p3.tracking]) {
+      p3.focus = eyePositions[p3.tracking].distanceTo(camera.position);
     }
-    camera.fov = 2 * Math.atan(sensor / (2 * projectionLength(p2) * camera.aspect)) / phi;
-    camera.near = inside ? p2.macroScale ? 0.074 : 3e-3 : preset.close ? 0.018 : p2.view === 2 ? 4e-3 : p2.view === 1 || p2.view === 9 ? 0.025 : (
+    camera.fov = 2 * Math.atan(sensor / (2 * projectionLength(p3) * camera.aspect)) / phi;
+    camera.near = inside2 ? p3.macroScale ? 0.074 : 3e-3 : preset.close ? 0.018 : p3.view === 2 ? 4e-3 : p3.view === 1 || p3.view === 9 ? 0.025 : (
       // Increase precision for the thin wing, hair and leaf layers at a distance.
       // At maximum reach the closest allowable focus is still beyond this plane.
-      Math.max(0.1, p2.lens * 145e-5)
+      Math.max(0.1, p3.lens * 145e-5)
     );
-    if (p2.follow && p2.tracking === "eagle" && p2.lens > 270) camera.near = Math.max(camera.near, (p2.lens - 270) * 6e-3);
-    const a = aims2[p2.view];
-    const target = inside ? bench[p2.tracking] : animals[p2.tracking];
-    if (p2.follow && p2.view === 31 && !boat.active && p2.tracking === "photographer") {
+    if (p3.follow && p3.tracking === "eagle" && p3.lens > 270) camera.near = Math.max(camera.near, (p3.lens - 270) * 6e-3);
+    const a = aims2[p3.view];
+    const target = inside2 ? bench[p3.tracking] : animals[p3.tracking];
+    if (p3.follow && p3.view === 31 && !boat.active && p3.tracking === "photographer") {
       offset2.set(2.86, 1.17, -24.28).sub(camera.position);
-      p2.yaw = Math.atan2(-offset2.x, -offset2.z) - a.y;
-      p2.pitch = Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x;
-      if (p2.autofocus) p2.focus = offset2.length();
-      limitView(p2, camera.aspect);
+      p3.yaw = Math.atan2(-offset2.x, -offset2.z) - a.y;
+      p3.pitch = Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x;
+      if (p3.autofocus) p3.focus = offset2.length();
+      limitView(p3, camera.aspect);
     }
-    if (p2.view === 18 && p2.follow && !p2.tracking) {
+    if (p3.view === 18 && p3.follow && !p3.tracking) {
       offset2.copy(boat.craft.position);
       offset2.y += 0.23;
       offset2.sub(camera.position);
-      p2.yaw = Math.atan2(-offset2.x, -offset2.z) - a.y;
-      p2.pitch = Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x;
-      if (!p2.manual && !p2.autofocus) p2.focus = offset2.length();
-      limitView(p2, camera.aspect);
+      p3.yaw = Math.atan2(-offset2.x, -offset2.z) - a.y;
+      p3.pitch = Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x;
+      if (!p3.manual && !p3.autofocus) p3.focus = offset2.length();
+      limitView(p3, camera.aspect);
     }
-    if (p2.follow && target?.root.visible) {
+    if (p3.follow && target?.root.visible) {
       const dt = seconds - previousTime;
-      const blend3 = inside || following !== p2.tracking || dt < 0 || dt > 0.25 ? 1 : dt === 0 ? p2 === previousState ? 0 : 1 : 1 - Math.exp(-dt * (p2.tracking === "owl" || p2.tracking === "mouse" ? 69 + p2.lens * 0.115 : 20 + p2.lens * 0.058));
-      const baseLens = boat.people[p2.tracking] ? scenes[31].lens : preset.lens;
-      const zoom = Math.min(1, Math.max(0, (p2.lens / baseLens - 1) * 1.5));
-      const weight = (p2.view === 7 || p2.view === 8 || p2.view === 20) && !p2.explicitFollow ? zoom * zoom * (3 - 2 * zoom) : 1;
-      const centre4 = inside ? eyePositions[p2.tracking] : centres[p2.tracking];
-      if (p2.view === 7 && p2.tracking === "otter" && p2.explicitFollow) {
+      const blend3 = inside2 || following !== p3.tracking || dt < 0 || dt > 0.25 ? 1 : dt === 0 ? p3 === previousState ? 0 : 1 : 1 - Math.exp(-dt * (p3.tracking === "owl" || p3.tracking === "mouse" ? 69 + p3.lens * 0.115 : 20 + p3.lens * 0.058));
+      const baseLens = boat.people[p3.tracking] ? scenes[31].lens : preset.lens;
+      const zoom = Math.min(1, Math.max(0, (p3.lens / baseLens - 1) * 1.5));
+      const weight = (p3.view === 7 || p3.view === 8 || p3.view === 20) && !p3.explicitFollow ? zoom * zoom * (3 - 2 * zoom) : 1;
+      const centre4 = inside2 ? eyePositions[p3.tracking] : centres[p3.tracking];
+      if (p3.view === 7 && p3.tracking === "otter" && p3.explicitFollow) {
         const time2 = seconds % otters.period;
         const group5 = MathUtils.smoothstep(time2, 20, 22.8) * (1 - MathUtils.smoothstep(time2, 31.5, 34));
         const mix14 = group5 * (1 - MathUtils.smoothstep(reach, 365, 610));
         centre4.lerp(alternate.lerpVectors(centres.cub1, centres.cub2, 0.5), 0.53 * mix14);
         centre4.y -= mix14 * (0.012 + 0.057 * MathUtils.smoothstep(time2, 23.6, 25.13));
       }
-      if (p2.tracking === "stagBeetle") centre4.lerp(target.root.position, 0.87 * (1 - zoom));
-      if (p2.tracking === "mouse") centre4.lerp(eyePositions.mouse, zoom);
-      if (p2.tracking === "woodpecker") centre4.lerp(woodpecker.root.position, 0.56 * (1 - zoom));
-      if (p2.encounterFrame && p2.tracking === "owl") {
+      if (p3.tracking === "stagBeetle") centre4.lerp(target.root.position, 0.87 * (1 - zoom));
+      if (p3.tracking === "mouse") centre4.lerp(eyePositions.mouse, zoom);
+      if (p3.tracking === "woodpecker") centre4.lerp(woodpecker.root.position, 0.56 * (1 - zoom));
+      if (p3.encounterFrame && p3.tracking === "owl") {
         const t = seconds % 36;
         const frameMouse = (0.57 * MathUtils.smoothstep(t, 8.05, 9.72) + 0.43 * MathUtils.smoothstep(t, 10.9, 11.85)) * (1 - MathUtils.smoothstep(t, 20.05, 22));
         alternate.set(2.55, 1.27, -1.08);
         const cameraToOwl = centre4.distanceTo(camera.position), cameraToStem = alternate.distanceTo(camera.position);
         centre4.lerp(alternate, frameMouse * cameraToOwl / ((1 - frameMouse) * cameraToStem + frameMouse * cameraToOwl));
       }
-      if (!inside && (p2.view === 7 || p2.view === 8)) centre4.y = Math.max(centre4.y, 0.025);
-      if (p2.tracking === "eagle") centre4.lerp(eagle2.root.position, 0.76);
-      if (p2.tracking === "squirrel") centre4.lerp(squirrel.root.position, 0.42);
-      if (mammals.animals[p2.tracking]) centre4.lerp(target.root.position, 0.52 * (1 - zoom));
-      if (p2.tracking === "fox" && target.framing && p2.view === 30) {
+      if (!inside2 && (p3.view === 7 || p3.view === 8)) centre4.y = Math.max(centre4.y, 0.025);
+      if (p3.tracking === "eagle") centre4.lerp(eagle2.root.position, 0.76);
+      if (p3.tracking === "squirrel") centre4.lerp(squirrel.root.position, 0.42);
+      if (mammals.animals[p3.tracking]) centre4.lerp(target.root.position, 0.52 * (1 - zoom));
+      if (p3.tracking === "fox" && target.framing && p3.view === 30) {
         const close = MathUtils.smoothstep(reach, 285, 448);
         centre4.copy(target.framing).lerp(eyePositions.fox, close);
       }
-      if (p2.tracking === "owl" && !p2.encounterFrame) centre4.lerp(target.root.position, 0.51 * (1 - zoom));
-      if (!p2.explicitFollow && waterbirds.animals[p2.tracking] && target.centre) centre4.lerp(target.centre.getWorldPosition(alternate), 1 - zoom);
-      if (p2.tracking === "photographer" && !p2.explicitFollow) centre4.lerp(boat.framing, 1 - zoom);
-      if (insects[p2.tracking]) centre4.lerp(target.root.position, 0.83);
-      if (shoal2.fish[p2.tracking]) centre4.lerp(target.root.position, 0.75);
-      if (song.birds[p2.tracking]) {
-        if (p2.view === 14 && !p2.explicitFollow) centre4.lerp(centres[p2.tracking === "redstart" ? "crossbill" : "redstart"], 0.5);
+      if (p3.tracking === "owl" && !p3.encounterFrame) centre4.lerp(target.root.position, 0.51 * (1 - zoom));
+      if (!p3.explicitFollow && waterbirds.animals[p3.tracking] && target.centre) centre4.lerp(target.centre.getWorldPosition(alternate), 1 - zoom);
+      if (p3.tracking === "photographer" && !p3.explicitFollow) centre4.lerp(boat.framing, 1 - zoom);
+      if (insects[p3.tracking]) centre4.lerp(target.root.position, 0.83);
+      if (shoal2.fish[p3.tracking]) centre4.lerp(target.root.position, 0.75);
+      if (song.birds[p3.tracking]) {
+        if (p3.view === 14 && !p3.explicitFollow) centre4.lerp(centres[p3.tracking === "redstart" ? "crossbill" : "redstart"], 0.5);
         else centre4.lerp(target.root.position, 0.39);
       }
       aimPoint.lerp(centre4, blend3);
       offset2.subVectors(aimPoint, camera.position);
-      p2.yaw = weight * (Math.atan2(-offset2.x, -offset2.z) - a.y);
-      p2.pitch = weight * (Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x);
-      limitView(p2, camera.aspect);
-      following = p2.tracking;
+      p3.yaw = weight * (Math.atan2(-offset2.x, -offset2.z) - a.y);
+      p3.pitch = weight * (Math.atan2(offset2.y, Math.hypot(offset2.x, offset2.z)) - a.x);
+      limitView(p3, camera.aspect);
+      following = p3.tracking;
     } else following = false;
     previousTime = seconds;
-    previousState = p2;
-    look.set(a.x + p2.pitch, a.y + p2.yaw, 0, "YXZ");
+    previousState = p3;
+    look.set(a.x + p3.pitch, a.y + p3.yaw, 0, "YXZ");
     camera.quaternion.setFromEuler(look);
     if (globalThis.__cam) {
       const c2 = globalThis.__cam, t = c2.at ? V26(...c2.at) : eyePositions[c2.key].clone();
@@ -103134,13 +103319,13 @@ async function init(canvas2, webgl, onLoss) {
       camera.lookAt(t);
       camera.fov = c2.fov || 20;
       camera.near = c2.near || 4e-3;
-      p2.focus = c2.__camd = camera.position.distanceTo(t);
+      p3.focus = c2.__camd = camera.position.distanceTo(t);
     }
     camera.updateProjectionMatrix();
     camera.updateMatrixWorld();
     let angle2 = seconds * 38 * phi + 0.59;
     sail.rotation.z = angle2;
-    if (!inside) {
+    if (!inside2) {
       sail.updateMatrixWorld(true);
       right2.setFromMatrixColumn(camera.matrixWorld, 0);
       locate(acoustics.bee, eyePositions.bee);
@@ -103156,8 +103341,8 @@ async function init(canvas2, webgl, onLoss) {
       acoustics.height = camera.position.y;
       acoustics.angle = angle2;
     }
-    let trail = 38 * phi / shutters[p2.s];
-    let show = trail > 0.01 && p2.view !== 2;
+    let trail = 38 * phi / shutters[p3.s];
+    let show = trail > 0.01 && p3.view !== 2;
     echoes.forEach((v2, j) => {
       v2.visible = show;
       if (show) {
@@ -103165,61 +103350,67 @@ async function init(canvas2, webgl, onLoss) {
         v2.material.opacity = 0.19 - 0.033 * Math.abs(j - 2.5);
       }
     });
-    let k = [p2.view, p2.lens, p2.macroScale, p2.crop, p2.pitch, p2.yaw, p2.dx, p2.dy, p2.dz, p2.look].join(",");
+    let k = [p3.view, p3.lens, p3.macroScale, p3.crop, p3.pitch, p3.yaw, p3.dx, p3.dy, p3.dz, p3.look].join(",");
     if (k !== last2) {
-      if (!inside) glen2.setLook(p2.look);
-      sun.color.setHex([16772568, 16758904, 11719679][p2.look]);
+      if (!inside2) glen2.setLook(p3.look);
+      sun.color.setHex([16772568, 16758904, 11719679][p3.look]);
     }
     subject.x = subject.y = 0.5;
     subject.visible = true;
-    if (p2.autofocus && (eyePositions[p2.tracking] || p2.tracking === "point" && anchor)) {
-      if (eyePositions[p2.tracking]) eye.copy(eyePositions[p2.tracking]);
+    if (p3.autofocus && (eyePositions[p3.tracking] || p3.tracking === "point" && anchor)) {
+      if (eyePositions[p3.tracking]) eye.copy(eyePositions[p3.tracking]);
       else if (anchor.object) eye.copy(anchor.point).applyMatrix4(anchor.object.matrixWorld);
       else eye.copy(camera.position).addScaledVector(anchor.direction, 3500);
-      if (p2.encounterFrame && p2.tracking === "owl") {
+      if (p3.encounterFrame && p3.tracking === "owl") {
         const at2 = seconds % 36;
         if (at2 >= 10.04 && at2 < 21) eye.copy(eyePositions.mouse);
       }
-      if (shoal2.fish[p2.tracking]) eye.lerp(camera.position, shoal2.apparent(eye.y, camera.position.y));
+      if (shoal2.fish[p3.tracking]) eye.lerp(camera.position, shoal2.apparent(eye.y, camera.position.y));
       eye.applyMatrix4(camera.matrixWorldInverse);
       const z = -eye.z;
       eye.applyMatrix4(camera.projectionMatrix);
-      const submerged = (p2.tracking === "kingfisher" || p2.tracking === "otter" || p2.tracking === "cub1" || p2.tracking === "cub2" || p2.tracking === "crayfish") && eyePositions[p2.tracking].y < 0;
-      subject.visible = !submerged && animals[p2.tracking]?.root.visible !== false && z > camera.near && z < camera.far && Math.abs(eye.x) < 1 && Math.abs(eye.y) < 1;
+      const submerged = (p3.tracking === "kingfisher" || p3.tracking === "otter" || p3.tracking === "cub1" || p3.tracking === "cub2" || p3.tracking === "crayfish") && eyePositions[p3.tracking].y < 0;
+      subject.visible = !submerged && animals[p3.tracking]?.root.visible !== false && z > camera.near && z < camera.far && Math.abs(eye.x) < 1 && Math.abs(eye.y) < 1;
       if (subject.visible) {
-        p2.focus = p2.tracking === "point" && !anchor.object ? 3500 : z;
+        p3.focus = p3.tracking === "point" && !anchor.object ? 3500 : z;
         subject.x = 0.5 + 0.5 * eye.x;
         subject.y = 0.5 - 0.5 * eye.y;
       }
-    } else if (p2.autofocus && k !== last2) p2.focus = pick(0, 0);
-    p2.focus = Math.max(p2.focus, minFocus(p2));
+    } else if (p3.autofocus && k !== last2) p3.focus = pick(0, 0);
+    p3.focus = Math.max(p3.focus, minFocus(p3));
     fx.near.value = camera.near;
-    fx.f.value = globalThis.__cam ? globalThis.__cam.__camd : p2.focus;
-    fx.c.value = p2.macroScale ? w * p2.focus * 1e3 * p2.macroScale ** 2 / (sensor * stops[p2.a] * (1 + p2.macroScale)) : w * p2.lens * p2.lens / (sensor * stops[p2.a] * Math.max(p2.focus * 1e3 - p2.lens, 1));
+    fx.f.value = globalThis.__cam ? globalThis.__cam.__camd : p3.focus;
+    fx.c.value = p3.macroScale ? w * p3.focus * 1e3 * p3.macroScale ** 2 / (sensor * stops[p3.a] * (1 + p3.macroScale)) : w * p3.lens * p3.lens / (sensor * stops[p3.a] * Math.max(p3.focus * 1e3 - p3.lens, 1));
     fx.width.value = w;
     fx.detail.value = quality2 >= 2 && !software ? 1 : 0;
-    if (!inside) {
-      focusLighting(p2, reach, fine);
+    if (!inside2) {
+      focusLighting(p3, reach, fine);
       const moved = lastSun.distanceToSquared(sun.position) > 1e-9;
-      sun.shadow.needsUpdate = exact || moved || k !== last2 || ++frames % (quality2 >= 3 ? 2 : 3) === 0;
+      sun.shadow.needsUpdate = exact || moved || k !== last2 || ++frames % (quality2 >= 3 ? 2 : quality2 >= 2 ? 3 : 4) === 0;
       lastSun.copy(sun.position);
-      lamplight.value += ([0, 0.55, 1.25][p2.look] - lamplight.value) * (p2.look ? 0.06 : 1);
+      lamplight.value += ([0, 0.55, 1.25][p3.look] - lamplight.value) * (p3.look ? 0.06 : 1);
     }
-    let b = (p2.temp - 5500) / 4e3, ev = 0.98 * Math.pow(2, p2.ev), mood = inside ? [[1, 1, 1], [1.035, 0.98, 0.949], [0.972, 0.986, 1.03]][p2.look] : moods[p2.look];
+    let b = (p3.temp - 5500) / 4e3, ev = 0.98 * Math.pow(2, p3.ev), mood = inside2 ? [[1, 1, 1], [1.035, 0.98, 0.949], [0.972, 0.986, 1.03]][p3.look] : moods[p3.look];
     fx.balance.value.set(mood[0] * (1 + b * 0.4), mood[1] * (1 - Math.abs(b) * 0.06), mood[2] * (1 - b * 0.36)).multiplyScalar(ev);
-    fx.contrast.value = inside ? 1.02 : [1.03, 0.97, 0.92][p2.look];
-    fx.grain.value = 3e-3 + (fine ? 18e-4 : 29e-4) * p2.i * p2.i;
-    water.polariser.value = p2.view === 20 || shoal2.fish[p2.tracking] ? 0.68 : 0;
-    if (!inside) water.update(m, camera, seconds, k !== last2, software ? 0 : quality2);
+    fx.contrast.value = inside2 ? 1.02 : [1.03, 0.97, 0.92][p3.look];
+    fx.grain.value = 3e-3 + (fine ? 18e-4 : 29e-4) * p3.i * p3.i;
+    water.polariser.value = p3.view === 20 || shoal2.fish[p3.tracking] ? 0.68 : 0;
+    if (!inside2) {
+      skipSmaller(camera, h, exact ? 1 : 3);
+      water.update(m, camera, seconds, k !== last2 || exact, software ? 0 : quality2, !sun.shadow.needsUpdate);
+    }
     last2 = k;
+    skipSmaller(camera, h, exact ? 0.6 : 1.4);
     m.setRenderTarget(fx.target);
-    m.render(inside ? studio : scene, camera);
-    fx.shade(m, camera, quality2 >= 2 && !software, inside, w, h);
+    m.render(inside2 ? studio : scene, camera);
+    skipSmaller(camera, h, 0);
+    fx.shade(m, camera, quality2 >= 2 && !software, inside2, w, h);
     m.setRenderTarget(null);
     fx.quad.render(m);
+    skipSmaller(camera, h, 0);
   }
   function flightAt(x, y, touch = false) {
-    return inside ? null : pickFlight(x, y, null, touch);
+    return inside2 ? null : pickFlight(x, y, null, touch);
   }
   function targetAt(x, y, touch = false, assist = true) {
     ray.setFromCamera({ x, y }, camera);
@@ -103228,8 +103419,8 @@ async function init(canvas2, webgl, onLoss) {
       for (let o = r.object; o; o = o.parent) if (!o.visible) return false;
       return true;
     };
-    const hits = ray.intersectObjects(inside ? studio.children : osprey2.root.visible ? withBird : nearObjects, true);
-    let hit = hits.find(inFront) || !inside && ray.intersectObjects(farObjects, true).find(inFront);
+    const hits = ray.intersectObjects(inside2 ? studio.children : osprey2.root.visible ? withBird : nearObjects, true);
+    let hit = hits.find(inFront) || !inside2 && ray.intersectObjects(farObjects, true).find(inFront);
     if (hit && hit.object === water.mesh) hit = hits.find((h2) => h2.object.userData.lakeFish && inFront(h2)) || hit;
     if (!hit) return assist && flightAt(x, y, touch) || { type: "point", distance: 3500, direction: ray.ray.direction.clone() };
     const focusPoint = hit.point.clone();
@@ -103241,7 +103432,7 @@ async function init(canvas2, webgl, onLoss) {
       if (o === boat.root) landmark = "boat";
       if (wildlife.has(o)) return { type: wildlife.get(o), distance: distance3 };
     }
-    if (!inside && assist) {
+    if (!inside2 && assist) {
       const flying = pickFlight(x, y, hit, touch);
       if (flying) return flying;
     }
@@ -103250,16 +103441,16 @@ async function init(canvas2, webgl, onLoss) {
   function pick(x, y) {
     return targetAt(x, y, false, false).distance;
   }
-  function expose(p2, time2, copy) {
+  function expose(p3, time2, copy) {
     resize2(preference2, true);
     exact = true;
     try {
-      render(p2, time2);
+      render(p3, time2);
       copy(canvas2);
     } finally {
       exact = false;
       resize2();
-      render(p2, time2);
+      render(p3, time2);
     }
   }
   return {
@@ -103330,6 +103521,7 @@ var init_engine = __esm({
     init_detail();
     init_movement();
     init_assets();
+    init_pace();
     init_ants();
     init_mushrooms();
     init_fallen_hazel();
@@ -103417,17 +103609,17 @@ var special = {
   cub2: view2("Second otter cub", "Hold a low angle and watch for the cub to follow its sibling into the shallows. Give it room to turn over and keep some of its wake in the frame.", portraits, flight),
   larva: view2("Younger caterpillar", "Pick out the smaller head on the lower leaf. Move sideways until the near leaf clears the legs, then wait for the body to bunch and stretch.", detail, shot("The crawl", 8, 500, 3200))
 };
-function tipFor(p2) {
-  if (!p2.explicitFollow && !p2.landmark) {
-    if (p2.view === 14) return pair;
-    if (p2.view === 20) return allFish;
+function tipFor(p3) {
+  if (!p3.explicitFollow && !p3.landmark) {
+    if (p3.view === 14) return pair;
+    if (p3.view === 20) return allFish;
   }
-  return special[p2.tracking] || special[p2.landmark] || tips[p2.view];
+  return special[p3.tracking] || special[p3.landmark] || tips[p3.view];
 }
-function applyShot(p2, shot2) {
+function applyShot(p3, shot2) {
   const a = stops.indexOf(shot2.aperture), s2 = shutters.indexOf(shot2.denom), i = isos.indexOf(shot2.iso);
   if (Math.min(a, s2, i) < 0) throw Error("Unsupported exposure");
-  Object.assign(p2, { a, s: s2, i, mode: 0, comp: 0 });
+  Object.assign(p3, { a, s: s2, i, mode: 0, comp: 0 });
 }
 var guideTips = [...tips, pair, special.redstart, allFish, special.trout, special.rudd, special.osprey, special.cub1, special.cub2, special.larva, special.beetle, special.stagBeetle, special.ants, special.hawkmoth];
 var describe = (shot2) => "f/" + shot2.aperture + "   ·   1/" + shot2.denom + " s   ·   ISO " + shot2.iso;
@@ -103791,8 +103983,8 @@ function wildSound(kind, seed2 = 17) {
     add3(0, 2, (t) => 0.017 * sin2(tau * 100 * t) + 7e-3 * sin2(tau * 150 * t + 0.63));
   } else if (kind === "bee") {
     for (let i = 0; i < rate2; i++) {
-      const a = tau * i / rate2, p2 = 144 * a + 0.38 * sin2(a * 7) + 0.16 * sin2(a * 19);
-      const buzz = 0.27 * sin2(p2) + 0.45 * sin2(2 * p2 + 0.1) + 0.17 * sin2(3 * p2 + 0.56) + 0.1 * sin2(4 * p2) + 0.065 * sin2(5 * p2 + 0.9) + 0.045 * sin2(7 * p2);
+      const a = tau * i / rate2, p3 = 144 * a + 0.38 * sin2(a * 7) + 0.16 * sin2(a * 19);
+      const buzz = 0.27 * sin2(p3) + 0.45 * sin2(2 * p3 + 0.1) + 0.17 * sin2(3 * p3 + 0.56) + 0.1 * sin2(4 * p3) + 0.065 * sin2(5 * p3 + 0.9) + 0.045 * sin2(7 * p3);
       out[i] = buzz * (0.69 + 0.12 * sin2(6 * a) + 0.1 * sin2(13 * a) + 0.025 * noise()) + 0.037 * noise();
     }
   } else if (kind === "bird") {
@@ -103920,12 +104112,12 @@ function createSound(needsGesture = () => {
   }
   function environment() {
     if (!ctx) return;
-    const inside = isStudio(scene);
-    fade(exterior.gain, inside ? 0 : 1, 0.14);
+    const inside2 = isStudio(scene);
+    fade(exterior.gain, inside2 ? 0 : 1, 0.14);
     fade(shore.gain, [0.26, 0.21, 0.13, 0.35, 0.29, 0, 0.24, 0.43, 0.45, 0.19, 0, 0, 0, 0.23, 0.26, 0.35, 0.38, 0.18, 0.39, 0.29, 0.42][scene] ?? 0, 0.24);
     fade(wind.gain, [0.36, 0.29, 0.18, 0.32, 0.47, 0, 0.31, 0.24, 0.21, 0.24, 0, 0, 0, 0.41, 0.28, 0.17, 0.2, 0.16, 0.23, 0.34, 0.22][scene] ?? 0, 0.25);
-    if (inside && !room) room = play(buffer2(wildSound("room"), 22050), nature, 0, 0, 1, true);
-    if (room) fade(room.volume, inside ? 0.052 : 0, 0.15);
+    if (inside2 && !room) room = play(buffer2(wildSound("room"), 22050), nature, 0, 0, 1, true);
+    if (room) fade(room.volume, inside2 ? 0.052 : 0, 0.15);
     if (bee) fade(bee.volume, 0, 0.04);
   }
   function levels2() {
@@ -104172,7 +104364,7 @@ var paths = {
 };
 var icon = (n) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + paths[n] + '"/></svg>';
 all2("[data-icon]").forEach((b) => b.insertAdjacentHTML("afterbegin", icon(b.dataset.icon)));
-var p = meter(sceneState());
+var p2 = meter(sceneState());
 var engine = null;
 var canvas = $("camera");
 var t0 = performance.now();
@@ -104207,13 +104399,13 @@ for (const event of ["pointerdown", "pointerup", "keydown", "click"]) {
 document.addEventListener("visibilitychange", sound.visibility);
 window.addEventListener("pageshow", sound.visibility);
 var dials = [
-  ["a", "Aperture", "aperture", 0, 9, "f/1.2", "f/22", () => "f/" + exposure(p)],
-  ["s", "Shutter speed", "speed", 0, 10, "1/8", "1/8000", () => "1/" + shutters[p.s] + " s"],
-  ["i", "ISO", "iso", 0, 7, "100", "12800", () => isos[p.i]],
-  ["lens", "Focal length", "lens", 11, 1e3, "11 mm", "1200 mm", () => p.macroScale ? p.macroScale + "×" : p.lens + " mm"]
+  ["a", "Aperture", "aperture", 0, 9, "f/1.2", "f/22", () => "f/" + exposure(p2)],
+  ["s", "Shutter speed", "speed", 0, 10, "1/8", "1/8000", () => "1/" + shutters[p2.s] + " s"],
+  ["i", "ISO", "iso", 0, 7, "100", "12800", () => isos[p2.i]],
+  ["lens", "Focal length", "lens", 11, 1e3, "11 mm", "1200 mm", () => p2.macroScale ? p2.macroScale + "×" : p2.lens + " mm"]
 ];
-var valLens = (x) => Math.round(11 * Math.pow(maxLens(p.view) / 11, x / 1e3));
-var lensVal = (x) => Math.round(1e3 * Math.log(x / 11) / Math.log(maxLens(p.view) / 11));
+var valLens = (x) => Math.round(11 * Math.pow(maxLens(p2.view) / 11, x / 1e3));
+var lensVal = (x) => Math.round(1e3 * Math.log(x / 11) / Math.log(maxLens(p2.view) / 11));
 var root = $("finder");
 var modal = $("modal");
 var body = $("body");
@@ -104222,18 +104414,18 @@ var marker = $("focusmark");
 var held = /* @__PURE__ */ new Set();
 var aspect2 = () => root.clientWidth / Math.max(1, root.clientHeight) || 1.5;
 function frameLandscape() {
-  if (p.zoomed) return;
-  if (p.view === 19 && p.showCastle) {
-    p.lens = Math.max(11, Math.round(129 * gateWidth(p, aspect2()) / 36 * Math.min(1, 1.5 / aspect2())));
+  if (p2.zoomed) return;
+  if (p2.view === 19 && p2.showCastle) {
+    p2.lens = Math.max(11, Math.round(129 * gateWidth(p2, aspect2()) / 36 * Math.min(1, 1.5 / aspect2())));
     return;
   }
-  const framing = { 0: 57, 4: 149, 19: 181 }[p.view];
-  if (framing) p.lens = clamp13(Math.floor(framing / aspect2()), 11, scenes[p.view].lens);
-  if (([0, 14, 20].includes(p.view) || scenes[p.view].subject) && !p.explicitFollow) {
-    const normal2 = scenes[p.view].lens;
-    const framingWidth = gateWidth({ ...p, crop: false }, aspect2());
-    const horizontal = Math.floor(normal2 * framingWidth / 36 * (scenes[p.view].subject ? Math.min(1, (p.view === 30 ? 1.48 : 1.87) / aspect2()) : 1));
-    p.lens = clamp13(horizontal, 11, p.view === 0 ? p.lens : normal2);
+  const framing = { 0: 57, 4: 149, 19: 181 }[p2.view];
+  if (framing) p2.lens = clamp13(Math.floor(framing / aspect2()), 11, scenes[p2.view].lens);
+  if (([0, 14, 20].includes(p2.view) || scenes[p2.view].subject) && !p2.explicitFollow) {
+    const normal2 = scenes[p2.view].lens;
+    const framingWidth = gateWidth({ ...p2, crop: false }, aspect2());
+    const horizontal = Math.floor(normal2 * framingWidth / 36 * (scenes[p2.view].subject ? Math.min(1, (p2.view === 30 ? 1.48 : 1.87) / aspect2()) : 1));
+    p2.lens = clamp13(horizontal, 11, p2.view === 0 ? p2.lens : normal2);
   }
 }
 frameLandscape();
@@ -104307,10 +104499,10 @@ var groups = {
   14: [["", "Both birds"], ["crossbill", "Crossbill"], ["redstart", "Redstart"]],
   20: [["", "All fish"], ["carp", "Carp"], ["trout", "Brown trout"], ["rudd", "Rudd"]]
 };
-function macroFocus(scale3, key2 = scenes[p.view].macro) {
-  const base2 = sceneState(p.view);
+function macroFocus(scale3, key2 = scenes[p2.view].macro) {
+  const base2 = sceneState(p2.view);
   if (!scale3) key2 = base2.tracking;
-  Object.assign(p, {
+  Object.assign(p2, {
     macroScale: scale3,
     lens: base2.lens,
     zoomed: !!scale3,
@@ -104328,8 +104520,8 @@ function macroFocus(scale3, key2 = scenes[p.view].macro) {
     focus: base2.focus
   });
   if (!scale3) {
-    p.eyeSide = 0;
-    p.crop = base2.crop;
+    p2.eyeSide = 0;
+    p2.crop = base2.crop;
   }
   pop.hidden = true;
   previousTap = null;
@@ -104339,18 +104531,18 @@ function macroFocus(scale3, key2 = scenes[p.view].macro) {
 }
 function macroButtons(bar, subject) {
   bar.innerHTML = [0, 1, 2, 5, 10].map((n) => '<button data-macro="' + n + '" title="' + (n ? (n > 2 ? "Super macro at " : "Macro at ") + n + "×" : "Return to the full subject") + '">' + (n ? n + "×" : "Overview") + "</button>").join("") + '<button id="macroTarget"></button>';
-  all2("[data-macro]").forEach((b) => b.onclick = () => macroFocus(+b.dataset.macro, p.tracking === "beetle" ? "beetle" : subject));
+  all2("[data-macro]").forEach((b) => b.onclick = () => macroFocus(+b.dataset.macro, p2.tracking === "beetle" ? "beetle" : subject));
   $("macroTarget").onclick = () => {
-    if (subject === "spider") p.eyeSide = p.eyeSide ? 0 : 1;
-    macroFocus(p.macroScale || 2, subject === "flower" && p.tracking !== "beetle" ? "beetle" : subject);
+    if (subject === "spider") p2.eyeSide = p2.eyeSide ? 0 : 1;
+    macroFocus(p2.macroScale || 2, subject === "flower" && p2.tracking !== "beetle" ? "beetle" : subject);
   };
 }
 var wifeButton;
 var himButton;
 var awaiting = false;
 function followMoth() {
-  p.lens = clamp13(Math.round(260 * gateWidth(p, aspect2()) / 36), 90, 260);
-  p.zoomed = true;
+  p2.lens = clamp13(Math.round(260 * gateWidth(p2, aspect2()) / 36), 90, 260);
+  p2.zoomed = true;
   trackSubject({ type: "hawkmoth" });
 }
 function showSubjects(i) {
@@ -104378,15 +104570,15 @@ function showSubjects(i) {
       return;
     }
     if (type === "swoop" || type === "portrait") {
-      if (p.view !== 24) pickView(24, true);
+      if (p2.view !== 24) pickView(24, true);
       const swoop = type === "swoop";
-      Object.assign(p, {
+      Object.assign(p2, {
         encounterFrame: swoop,
         tracking: "owl",
         follow: true,
         explicitFollow: !swoop,
         look: 1,
-        lens: swoop ? Math.round(42 * Math.min(1, gateWidth(p, aspect2()) / (24 * aspect2()))) : 280,
+        lens: swoop ? Math.round(42 * Math.min(1, gateWidth(p2, aspect2()) / (24 * aspect2()))) : 280,
         zoomed: true,
         autofocus: true,
         manual: false,
@@ -104402,11 +104594,11 @@ function showSubjects(i) {
       return;
     }
     if (!type) {
-      p.encounterFrame = false;
-      if (i === 24) p.look = 1;
+      p2.encounterFrame = false;
+      if (i === 24) p2.look = 1;
       const preset = sceneState(i);
       $("toast").hidden = true;
-      Object.assign(p, {
+      Object.assign(p2, {
         tracking: preset.tracking,
         follow: true,
         explicitFollow: false,
@@ -104427,15 +104619,15 @@ function showSubjects(i) {
       frameLandscape();
       sync();
     } else {
-      if ((i === 25 || i === 26) && !p.zoomed) p.lens = i === 25 ? type.startsWith("grebeChick") ? 800 : 725 : type.startsWith("cygnet") ? 800 : 335;
+      if ((i === 25 || i === 26) && !p2.zoomed) p2.lens = i === 25 ? type.startsWith("grebeChick") ? 800 : 725 : type.startsWith("cygnet") ? 800 : 335;
       if (i === 31) {
-        p.lens = type === "wife" ? 385 : 280;
-        p.zoomed = true;
+        p2.lens = type === "wife" ? 385 : 280;
+        p2.zoomed = true;
       }
       if (i === 7) {
         const focal = type === "otter" ? 266 : 365;
-        p.lens = Math.round(focal * gateWidth(p, aspect2()) / 36 * Math.min(1, 1.79 / aspect2()));
-        p.zoomed = true;
+        p2.lens = Math.round(focal * gateWidth(p2, aspect2()) / 36 * Math.min(1, 1.79 / aspect2()));
+        p2.zoomed = true;
       }
       if (type === "hawkmoth" && !engine.hawkmoth.call()) {
         awaiting = true;
@@ -104444,15 +104636,15 @@ function showSubjects(i) {
       }
       if (type === "hawkmoth") return followMoth();
       if (type === "ants") {
-        p.lens = clamp13(Math.round(760 * gateWidth(p, aspect2()) / 36), 200, 760);
-        p.zoomed = false;
+        p2.lens = clamp13(Math.round(760 * gateWidth(p2, aspect2()) / 36), 200, 760);
+        p2.zoomed = false;
       }
       if (type === "stagBeetle") {
-        p.lens = clamp13(Math.round(529 * gateWidth(p, aspect2()) / 36), 140, 529);
-        p.zoomed = false;
+        p2.lens = clamp13(Math.round(529 * gateWidth(p2, aspect2()) / 36), 140, 529);
+        p2.zoomed = false;
       }
-      if (i === 14 && !p.zoomed) p.lens = 800;
-      if (i === 20 && !p.zoomed) p.lens = { carp: 470, trout: 565, rudd: 680 }[type];
+      if (i === 14 && !p2.zoomed) p2.lens = 800;
+      if (i === 20 && !p2.zoomed) p2.lens = { carp: 470, trout: 565, rudd: 680 }[type];
       trackSubject({ type });
     }
   });
@@ -104477,8 +104669,8 @@ all2("[data-cat]").forEach((b, j) => b.onclick = () => {
   b.scrollIntoView({ block: "nearest", inline: "nearest" });
   if (!$("strip").offsetHeight && !preview) browse(j);
 });
-function browse(c2 = catOf(p.view)) {
-  panel("Choose a scene", '<nav class="jump" aria-label="Scene types">' + cats.map((g, j) => '<button data-jump="' + j + '">' + g.title + "</button>").join("") + "</nav>" + cats.map((g, j) => '<section class="sceneGroup" id="group' + j + '"><h3>' + g.title + '</h3><div class="sceneGrid">' + g.views.map((v2) => '<button data-scene="' + v2 + '" aria-pressed="' + (v2 === p.view) + '"><img alt="" loading="lazy" src="' + previewURL(v2) + '"><strong>' + scenes[v2].title + "</strong><small>" + scenes[v2].alt + "</small></button>").join("") + "</div></section>").join(""));
+function browse(c2 = catOf(p2.view)) {
+  panel("Choose a scene", '<nav class="jump" aria-label="Scene types">' + cats.map((g, j) => '<button data-jump="' + j + '">' + g.title + "</button>").join("") + "</nav>" + cats.map((g, j) => '<section class="sceneGroup" id="group' + j + '"><h3>' + g.title + '</h3><div class="sceneGrid">' + g.views.map((v2) => '<button data-scene="' + v2 + '" aria-pressed="' + (v2 === p2.view) + '"><img alt="" loading="lazy" src="' + previewURL(v2) + '"><strong>' + scenes[v2].title + "</strong><small>" + scenes[v2].alt + "</small></button>").join("") + "</div></section>").join(""));
   modal.classList.add("browser");
   const bar = $("body").querySelector(".jump"), lid = modal.querySelector(".modhead").offsetHeight;
   bar.style.top = lid - 1 + "px";
@@ -104504,11 +104696,11 @@ function pickView(i, keep = false) {
   lesson = null;
   $("task").hidden = true;
   if (preview) finishPreview(false);
-  const looks2 = p.look, sameSet = isStudio(i) === isStudio(p.view);
-  p = sceneState(i);
-  if (keep && sameSet && ![22, 24, 30].includes(i)) p.look = looks2;
+  const looks2 = p2.look, sameSet = isStudio(i) === isStudio(p2.view);
+  p2 = sceneState(i);
+  if (keep && sameSet && ![22, 24, 30].includes(i)) p2.look = looks2;
   specimen = scenes[i].macro || specimen;
-  if (isStudio(i)) p.specimen = specimen;
+  if (isStudio(i)) p2.specimen = specimen;
   engine?.track(null);
   showSet(i);
   frameLandscape();
@@ -104520,14 +104712,14 @@ function pickView(i, keep = false) {
 }
 viewBtns.forEach((el, i) => el.onclick = () => pickView(i, true));
 function changeMode(i) {
-  if (p.mode !== i) sound.fx("mode");
-  p.mode = i;
-  if (!i) p.comp = 0;
+  if (p2.mode !== i) sound.fx("mode");
+  p2.mode = i;
+  if (!i) p2.comp = 0;
   sync();
 }
 modes.forEach((el, i) => el.onclick = () => changeMode(i));
 $("reset").onclick = () => {
-  pickView(p.view);
+  pickView(p2.view);
   toggleGrid(false);
   toast("Camera reset");
 };
@@ -104551,32 +104743,32 @@ $("expand").onclick = () => {
   resize();
 };
 function setMagnification(v2) {
-  const old = p.macroScale;
-  p.macroScale = clamp13(Math.round(v2 * 100) / 100, 0.5, topMacro);
-  if (old <= 2 && p.macroScale > 2) {
+  const old = p2.macroScale;
+  p2.macroScale = clamp13(Math.round(v2 * 100) / 100, 0.5, topMacro);
+  if (old <= 2 && p2.macroScale > 2) {
     toast("Super macro · 2× to 10×");
   }
-  if (old !== p.macroScale) sound.zoom(old * 100, p.macroScale * 100);
+  if (old !== p2.macroScale) sound.zoom(old * 100, p2.macroScale * 100);
   previousTap = null;
   sync();
 }
 function setLens(v2) {
   previousTap = null;
-  p.encounterFrame = false;
-  const old = p.lens;
-  p.zoomed = true;
-  p.lens = clamp13(Math.round(v2), 11, maxLens(p.view));
-  if (old <= superTele && p.lens > superTele) {
-    const was = p.a, iso = p.i;
-    p.a = Math.max(p.a, 6);
-    if (!p.mode) for (let left2 = 2 * Math.log2(stops[p.a] / stops[was]); left2 > 0.5 && p.i < isos.length - 1; ) {
-      left2 -= Math.log2(isos[p.i + 1] / isos[p.i]);
-      p.i++;
+  p2.encounterFrame = false;
+  const old = p2.lens;
+  p2.zoomed = true;
+  p2.lens = clamp13(Math.round(v2), 11, maxLens(p2.view));
+  if (old <= superTele && p2.lens > superTele) {
+    const was = p2.a, iso = p2.i;
+    p2.a = Math.max(p2.a, 6);
+    if (!p2.mode) for (let left2 = 2 * Math.log2(stops[p2.a] / stops[was]); left2 > 0.5 && p2.i < isos.length - 1; ) {
+      left2 -= Math.log2(isos[p2.i + 1] / isos[p2.i]);
+      p2.i++;
     }
-    toast("Super telephoto to 1200 mm · " + (was < 6 ? "f/8 is its widest" + (p.i > iso ? ", so ISO is now " + isos[p.i] : "") : "f/8"), null, null, 3200);
+    toast("Super telephoto to 1200 mm · " + (was < 6 ? "f/8 is its widest" + (p2.i > iso ? ", so ISO is now " + isos[p2.i] : "") : "f/8"), null, null, 3200);
   }
-  if (old !== p.lens) sound.zoom(old, p.lens);
-  if (!p.autofocus) setMarker(0.5, 0.5, false);
+  if (old !== p2.lens) sound.zoom(old, p2.lens);
+  if (!p2.autofocus) setMarker(0.5, 0.5, false);
   sync();
 }
 for (const [k, label2, ic, min32, max32, m1, m2] of dials) {
@@ -104584,32 +104776,32 @@ for (const [k, label2, ic, min32, max32, m1, m2] of dials) {
   $("dialTabs").insertAdjacentHTML("beforeend", '<button data-dial="' + k + '"><small>' + { a: "Aperture", s: "Shutter", i: "ISO", lens: "Zoom" }[k] + "</small><b></b></button>");
   $(k).oninput = (e) => {
     if (k === "lens") {
-      if (p.macroScale) setMagnification(0.5 * (topMacro * 2) ** (+e.target.value / 1e3));
+      if (p2.macroScale) setMagnification(0.5 * (topMacro * 2) ** (+e.target.value / 1e3));
       else setLens(valLens(+e.target.value));
     } else turnDial(k, +e.target.value);
   };
 }
 var clicks = { a: "aperture", s: "speed", i: "iso" };
 function turnDial(k, value) {
-  const max32 = +$(k).max, next = clamp13(value, k === "a" ? widest(p) : 0, max32), moved = Math.abs(next - p[k]);
+  const max32 = +$(k).max, next = clamp13(value, k === "a" ? widest(p2) : 0, max32), moved = Math.abs(next - p2[k]);
   if ($(k).disabled) return;
   if (!moved) {
     if (value !== next) sound.fx("stop");
     return;
   }
-  sound.fx(clicks[k], next > p[k] ? 1 : -1, Math.min(3, moved));
+  sound.fx(clicks[k], next > p2[k] ? 1 : -1, Math.min(3, moved));
   try {
     navigator.vibrate?.(7);
   } catch {
   }
-  p[k] = next;
+  p2[k] = next;
   sync();
 }
 var focals = [11, 14, 18, 24, 28, 35, 50, 70, 85, 100, 135, 200, 300, 400, 500, 600, 800, 1e3, 1200];
 function stepDial(k, dir) {
-  if (k !== "lens") return turnDial(k, p[k] + dir);
-  if (p.macroScale) return setMagnification(p.macroScale + dir * (p.macroScale + dir * 0.01 >= 4 ? 0.5 : 0.25));
-  const next = dir > 0 ? focals.find((f) => f > p.lens + 0.5) : focals.findLast((f) => f < p.lens - 0.5);
+  if (k !== "lens") return turnDial(k, p2[k] + dir);
+  if (p2.macroScale) return setMagnification(p2.macroScale + dir * (p2.macroScale + dir * 0.01 >= 4 ? 0.5 : 0.25));
+  const next = dir > 0 ? focals.find((f) => f > p2.lens + 0.5) : focals.findLast((f) => f < p2.lens - 0.5);
   if (next) setLens(next);
 }
 all2("[data-turn]").forEach((b) => {
@@ -104635,52 +104827,52 @@ function openDial(k) {
 all2("[data-dial]").forEach((b) => b.onclick = () => openDial(b.dataset.dial));
 openDial("a");
 function sync() {
-  $("lighting").title = isStudio(p.view) ? "Studio lights" : hours[p.look] + " · Light and atmosphere";
-  sound.changeScene(p.view, p.look);
-  limitView(p, aspect2());
+  $("lighting").title = isStudio(p2.view) ? "Studio lights" : hours[p2.look] + " · Light and atmosphere";
+  sound.changeScene(p2.view, p2.look);
+  limitView(p2, aspect2());
   coach();
-  p.focus = Math.max(p.focus, minFocus(p));
-  meter(p);
+  p2.focus = Math.max(p2.focus, minFocus(p2));
+  meter(p2);
   for (const [k, label2, ic, min32, max32, m1, m2, read] of dials) {
     let node = $(k), row = $("dial-" + k);
-    let automatic = p.mode === 1 && k === "s" || p.mode === 2 && k === "a";
+    let automatic = p2.mode === 1 && k === "s" || p2.mode === 2 && k === "a";
     node.disabled = automatic;
     row.classList.toggle("auto", automatic);
-    if (k === "lens" && row.dataset.mode !== (p.macroScale ? superMacro(p) ? "super" : "macro" : "lens")) {
-      row.dataset.mode = p.macroScale ? superMacro(p) ? "super" : "macro" : "lens";
-      row.querySelector("label").innerHTML = icon(ic) + (p.macroScale ? superMacro(p) ? "Super macro" : "Macro" : label2);
-      row.querySelector(".ends span").textContent = p.macroScale ? "0.5×" : m1;
+    if (k === "lens" && row.dataset.mode !== (p2.macroScale ? superMacro(p2) ? "super" : "macro" : "lens")) {
+      row.dataset.mode = p2.macroScale ? superMacro(p2) ? "super" : "macro" : "lens";
+      row.querySelector("label").innerHTML = icon(ic) + (p2.macroScale ? superMacro(p2) ? "Super macro" : "Macro" : label2);
+      row.querySelector(".ends span").textContent = p2.macroScale ? "0.5×" : m1;
     }
-    if (k === "lens") $("lens-end").textContent = p.macroScale ? topMacro + "×" : maxLens(p.view) + " mm";
-    node.value = k === "lens" ? p.macroScale ? Math.round(1e3 * Math.log(p.macroScale * 2) / Math.log(topMacro * 2)) : lensVal(p.lens) : p[k];
+    if (k === "lens") $("lens-end").textContent = p2.macroScale ? topMacro + "×" : maxLens(p2.view) + " mm";
+    node.value = k === "lens" ? p2.macroScale ? Math.round(1e3 * Math.log(p2.macroScale * 2) / Math.log(topMacro * 2)) : lensVal(p2.lens) : p2[k];
     node.setAttribute("aria-valuetext", read());
     row.querySelector("output").innerHTML = (automatic ? "<small>Auto</small>" : "") + read();
     const tab = $("dialTabs").querySelector('[data-dial="' + k + '"]');
     tab.querySelector("b").textContent = read();
     tab.classList.toggle("auto", automatic);
-    if (k === "lens") tab.querySelector("small").textContent = p.macroScale ? superMacro(p) ? "Super macro" : "Macro" : "Zoom";
+    if (k === "lens") tab.querySelector("small").textContent = p2.macroScale ? superMacro(p2) ? "Super macro" : "Macro" : "Zoom";
     row.style.setProperty("--pos", (node.value - node.min) * 100 / (node.max - node.min) + "%");
   }
-  viewBtns.forEach((el, i) => el.setAttribute("aria-pressed", String(i === p.view)));
-  modes.forEach((el, i) => el.setAttribute("aria-pressed", String(i === p.mode)));
-  const group5 = groups[p.view];
-  if (scenes[p.view].macro) {
-    all2("[data-macro]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.macro === p.macroScale)));
-    $("macroTarget").textContent = p.view === 10 ? "Switch eye" : p.tracking === "beetle" ? "Bloom" : "Beetle";
+  viewBtns.forEach((el, i) => el.setAttribute("aria-pressed", String(i === p2.view)));
+  modes.forEach((el, i) => el.setAttribute("aria-pressed", String(i === p2.mode)));
+  const group5 = groups[p2.view];
+  if (scenes[p2.view].macro) {
+    all2("[data-macro]").forEach((b) => b.setAttribute("aria-pressed", String(+b.dataset.macro === p2.macroScale)));
+    $("macroTarget").textContent = p2.view === 10 ? "Switch eye" : p2.tracking === "beetle" ? "Bloom" : "Beetle";
   }
-  const active = p.encounterFrame && p.tracking === "owl" ? "swoop" : p.explicitFollow ? p.tracking === "owl" ? "portrait" : p.tracking : "";
+  const active = p2.encounterFrame && p2.tracking === "owl" ? "swoop" : p2.explicitFollow ? p2.tracking === "owl" ? "portrait" : p2.tracking : "";
   const chosen = group5?.find(([k]) => k === active);
-  if (group5) all2("[data-subject]").forEach((b) => b.setAttribute("aria-pressed", String(p.follow && b.dataset.subject === active)));
-  $("name").textContent = scenes[p.view].title + (active && chosen && p.view !== 31 ? " · " + chosen[1] : "");
-  $("needle").style.left = clamp13((p.ev + 3) * 100 / 6, 0, 100) + "%";
-  $("wb").textContent = p.temp + " K";
-  $("af").textContent = names[p.tracking] ? "Eye AF" : p.tracking === "flower" ? "Bloom AF" : p.tracking ? "Track" : p.autofocus ? "AF-C" : p.manual ? "MF" : "AF-S";
-  marker.classList.toggle("eye", !!names[p.tracking]);
-  $("focusing").title = names[p.tracking] ? "Tracking the " + names[p.tracking] + "’s eye" : p.tracking === "flower" ? "Dahlia centre" : p.tracking ? "Tracking a point" : "Focus controls";
-  $("focus").textContent = distance2(p.focus);
-  $("sensor").querySelector("span").textContent = p.crop ? "APS-C 1.6×" : "Full frame";
-  $("ev").querySelector("span").textContent = (p.ev > 0 ? "+" : "") + p.ev.toFixed(1) + " EV";
-  $("ev").title = p.mode ? "Compensation · " + p.comp + " EV" : "Exposure and focus range";
+  if (group5) all2("[data-subject]").forEach((b) => b.setAttribute("aria-pressed", String(p2.follow && b.dataset.subject === active)));
+  $("name").textContent = scenes[p2.view].title + (active && chosen && p2.view !== 31 ? " · " + chosen[1] : "");
+  $("needle").style.left = clamp13((p2.ev + 3) * 100 / 6, 0, 100) + "%";
+  $("wb").textContent = p2.temp + " K";
+  $("af").textContent = names[p2.tracking] ? "Eye AF" : p2.tracking === "flower" ? "Bloom AF" : p2.tracking ? "Track" : p2.autofocus ? "AF-C" : p2.manual ? "MF" : "AF-S";
+  marker.classList.toggle("eye", !!names[p2.tracking]);
+  $("focusing").title = names[p2.tracking] ? "Tracking the " + names[p2.tracking] + "’s eye" : p2.tracking === "flower" ? "Dahlia centre" : p2.tracking ? "Tracking a point" : "Focus controls";
+  $("focus").textContent = distance2(p2.focus);
+  $("sensor").querySelector("span").textContent = p2.crop ? "APS-C 1.6×" : "Full frame";
+  $("ev").querySelector("span").textContent = (p2.ev > 0 ? "+" : "") + p2.ev.toFixed(1) + " EV";
+  $("ev").title = p2.mode ? "Compensation · " + p2.comp + " EV" : "Exposure and focus range";
   dirty = true;
 }
 var levels = ["Economy", "Balanced", "High", "Ultra"];
@@ -104696,21 +104888,21 @@ function showQuality() {
 }
 $("quickQuality").onclick = () => $("settings").click();
 $("incoming").onclick = () => {
-  if (p.view === 0 && engine?.acoustics.flight && engine.acoustics.flight !== "absent") {
+  if (p2.view === 0 && engine?.acoustics.flight && engine.acoustics.flight !== "absent") {
     trackSubject({ type: "osprey" });
     $("incoming").hidden = true;
-  } else if (p.view === 0 && engine?.outing?.active) {
-    p.lens = scenes[31].lens;
-    p.zoomed = true;
+  } else if (p2.view === 0 && engine?.outing?.active) {
+    p2.lens = scenes[31].lens;
+    p2.zoomed = true;
     trackSubject({ type: "photographer" });
     $("incoming").hidden = true;
   }
 };
 function resize() {
-  const old = p.lens;
+  const old = p2.lens;
   frameLandscape();
-  if (old !== p.lens) sync();
-  limitView(p, aspect2());
+  if (old !== p2.lens) sync();
+  limitView(p2, aspect2());
   engine?.resize(quality);
   showQuality();
   dirty = true;
@@ -104753,15 +104945,15 @@ root.onpointerdown = (e) => {
   root.setPointerCapture(e.pointerId);
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size === 1) {
-    drag = { x: e.clientX, y: e.clientY, ox: p.yaw, oy: p.pitch, swipe: false };
-    if (p.view === 0 && engine?.flightAt) {
-      const box = root.getBoundingClientRect();
-      drag.bird = engine.flightAt(2 * (e.clientX - box.left) / box.width - 1, 1 - 2 * (e.clientY - box.top) / box.height, e.pointerType === "touch");
+    drag = { x: e.clientX, y: e.clientY, ox: p2.yaw, oy: p2.pitch, swipe: false };
+    if (p2.view === 0 && engine?.flightAt) {
+      const box2 = root.getBoundingClientRect();
+      drag.bird = engine.flightAt(2 * (e.clientX - box2.left) / box2.width - 1, 1 - 2 * (e.clientY - box2.top) / box2.height, e.pointerType === "touch");
     }
   }
   if (fingers.size === 2) {
     previousTap = null;
-    pinch = { len: dist(), f: p.macroScale || p.lens };
+    pinch = { len: dist(), f: p2.macroScale || p2.lens };
     drag = null;
   }
 };
@@ -104769,7 +104961,7 @@ root.onpointermove = (e) => {
   if (!fingers.has(e.pointerId)) return;
   fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
   if (fingers.size === 2 && pinch) {
-    (p.macroScale ? setMagnification : setLens)(pinch.f * dist() / Math.max(1, pinch.len));
+    (p2.macroScale ? setMagnification : setLens)(pinch.f * dist() / Math.max(1, pinch.len));
     return;
   }
   if (!drag) return;
@@ -104777,15 +104969,15 @@ root.onpointermove = (e) => {
   if (Math.hypot(dx, dy) < (e.pointerType === "touch" ? 8 : 4) && !drag.swipe) return;
   previousTap = null;
   drag.swipe = true;
-  p.follow = false;
-  p.encounterFrame = false;
-  const r = gateWidth(p, aspect2()) / (projectionLength(p) * root.clientWidth);
-  p.yaw = drag.ox + dx * r;
-  p.pitch = drag.oy + dy * r;
-  limitView(p, aspect2());
-  drag.ox = p.yaw - dx * r;
-  drag.oy = p.pitch - dy * r;
-  if (!p.autofocus) setMarker(0.5, 0.5, false);
+  p2.follow = false;
+  p2.encounterFrame = false;
+  const r = gateWidth(p2, aspect2()) / (projectionLength(p2) * root.clientWidth);
+  p2.yaw = drag.ox + dx * r;
+  p2.pitch = drag.oy + dy * r;
+  limitView(p2, aspect2());
+  drag.ox = p2.yaw - dx * r;
+  drag.oy = p2.pitch - dy * r;
+  if (!p2.autofocus) setMarker(0.5, 0.5, false);
   dirty = true;
 };
 function focusAt(x, y, touch = false) {
@@ -104794,13 +104986,13 @@ function focusAt(x, y, touch = false) {
   const target = engine.targetAt(2 * x - 1, 1 - 2 * y, touch);
   sound.fx("focus");
   engine.track(null);
-  p.tracking = null;
-  p.autofocus = false;
-  p.manual = false;
-  p.follow = false;
-  p.landmark = target.landmark || null;
+  p2.tracking = null;
+  p2.autofocus = false;
+  p2.manual = false;
+  p2.follow = false;
+  p2.landmark = target.landmark || null;
   $("raptorWin").hidden = true;
-  p.focus = target.distance;
+  p2.focus = target.distance;
   setMarker(x, y, true);
   sync();
   return target;
@@ -104809,16 +105001,16 @@ function trackSubject(target, byHand = false) {
   previousTap = null;
   if (!engine || !target) return;
   if (engine?.outing?.people[target.type]?.root.visible === false) return;
-  if (target.type === "owl" || target.type === "fox") p.look = 1;
-  p.encounterFrame = false;
+  if (target.type === "owl" || target.type === "fox") p2.look = 1;
+  p2.encounterFrame = false;
   sound.fx("focus");
   engine.track(target);
-  p.tracking = target.type;
-  p.autofocus = true;
-  p.manual = false;
-  p.follow = !!(p.macroScale && ["spider", "flower"].includes(target.type)) || !!fieldNames[target.type] || ["carp", "trout", "rudd", "damselfly", "dragonfly", "caterpillar", "larva", "crossbill", "redstart", "squirrel", "otter", "cub1", "cub2", "crayfish", "eagle", "osprey"].includes(target.type);
-  p.explicitFollow = p.follow;
-  p.landmark = target.landmark || null;
+  p2.tracking = target.type;
+  p2.autofocus = true;
+  p2.manual = false;
+  p2.follow = !!(p2.macroScale && ["spider", "flower"].includes(target.type)) || !!fieldNames[target.type] || ["carp", "trout", "rudd", "damselfly", "dragonfly", "caterpillar", "larva", "crossbill", "redstart", "squirrel", "otter", "cub1", "cub2", "crayfish", "eagle", "osprey"].includes(target.type);
+  p2.explicitFollow = p2.follow;
+  p2.landmark = target.landmark || null;
   if (byHand && (target.type === "eagle" || target.type === "osprey")) {
     sync();
     praise(target.type);
@@ -104826,19 +105018,19 @@ function trackSubject(target, byHand = false) {
   }
   $("raptorWin").hidden = true;
   sync();
-  toast(names[p.tracking] ? "Tracking the " + names[p.tracking] + "’s eye" : "Tracking focus point", null, null, 1350);
+  toast(names[p2.tracking] ? "Tracking the " + names[p2.tracking] + "’s eye" : "Tracking focus point", null, null, 1350);
 }
 function tapFocus(e) {
   const { clientX: x, clientY: y, pointerType: kind, timeStamp: time2 } = e;
   const prev = previousTap;
-  if (prev && prev.camera === p && prev.kind === kind && time2 - prev.time <= 500 && Math.hypot(x - prev.x, y - prev.y) <= (kind === "touch" ? 26 : 9)) {
+  if (prev && prev.camera === p2 && prev.kind === kind && time2 - prev.time <= 500 && Math.hypot(x - prev.x, y - prev.y) <= (kind === "touch" ? 26 : 9)) {
     const flight3 = prev.target.type === "point" && (prev.bird || drag.bird);
     trackSubject(flight3 || prev.target, true);
     return;
   }
   const rect = root.getBoundingClientRect();
   const target = focusAt((x - rect.left) / rect.width, (y - rect.top) / rect.height, kind === "touch");
-  if (target) previousTap = { x, y, time: time2, kind, target, bird: drag.bird, camera: p };
+  if (target) previousTap = { x, y, time: time2, kind, target, bird: drag.bird, camera: p2 };
 }
 root.onpointerup = (e) => {
   if (!fingers.has(e.pointerId)) return;
@@ -104856,7 +105048,7 @@ root.onpointercancel = () => {
 root.addEventListener("wheel", (e) => {
   if (pop.contains(e.target)) return;
   e.preventDefault();
-  (p.macroScale ? setMagnification : setLens)((p.macroScale || p.lens) * Math.exp(clamp13(-e.deltaY * 115e-5, -0.24, 0.24)));
+  (p2.macroScale ? setMagnification : setLens)((p2.macroScale || p2.lens) * Math.exp(clamp13(-e.deltaY * 115e-5, -0.24, 0.24)));
 }, { passive: false });
 function menu(id, title, html) {
   if (!pop.hidden && pop.dataset.anchor === id) {
@@ -104866,9 +105058,9 @@ function menu(id, title, html) {
   pop.dataset.anchor = id;
   pop.innerHTML = "<strong>" + title + "</strong>" + html;
   pop.hidden = false;
-  let from = $(id).getBoundingClientRect(), box = root.getBoundingClientRect();
-  pop.style.left = clamp13(from.left - box.left, 9, box.width - pop.offsetWidth - 9) + "px";
-  pop.style.top = clamp13(from.top - box.top < box.height * 0.5 ? from.bottom - box.top + 9 : from.top - box.top - pop.offsetHeight - 9, 7, box.height - pop.offsetHeight - 7) + "px";
+  let from = $(id).getBoundingClientRect(), box2 = root.getBoundingClientRect();
+  pop.style.left = clamp13(from.left - box2.left, 9, box2.width - pop.offsetWidth - 9) + "px";
+  pop.style.top = clamp13(from.top - box2.top < box2.height * 0.5 ? from.bottom - box2.top + 9 : from.top - box2.top - pop.offsetHeight - 9, 7, box2.height - pop.offsetHeight - 7) + "px";
   return true;
 }
 document.addEventListener("pointerdown", (e) => {
@@ -104882,7 +105074,7 @@ var preview = null;
 var compareBar = $("lightPreview");
 function previewLabel() {
   const { style } = preview, details = effects[style];
-  $("hourLabel").textContent = hours[p.look];
+  $("hourLabel").textContent = hours[p2.look];
   $("lightDetail").textContent = details.description + " · " + (details.ms / 1e3).toFixed(1) + " s";
   $("useLight").textContent = "Use " + details.name.toLowerCase();
   all2("[data-lightstyle]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.lightstyle === style)));
@@ -104891,15 +105083,15 @@ function showComparison() {
   if (preview) return;
   if (document.body.classList.contains?.("expanded")) $("expand").click();
   pop.hidden = true;
-  preview = { style: preference, original: { ...p }, next: 0, anchor: engine?.savedFocus?.() };
+  preview = { style: preference, original: { ...p2 }, next: 0, anchor: engine?.savedFocus?.() };
   compareBar.hidden = false;
   $("strip").hidden = true;
   $("hint").hidden = true;
   $("subjects").hidden = true;
   release();
-  p = sceneState(19);
-  p.showCastle = true;
-  p.pitch = -45e-4;
+  p2 = sceneState(19);
+  p2.showCastle = true;
+  p2.pitch = -45e-4;
   frameLandscape();
   root.classList.add("comparing");
   engine?.track(null);
@@ -104910,7 +105102,7 @@ function showComparison() {
 function showComparisonTime(i) {
   preview.next = 0;
   preview.minClock = clock + (i === 1 ? 1.98 : 0);
-  p.look = i;
+  p2.look = i;
   sync();
   previewLabel();
 }
@@ -104928,9 +105120,9 @@ function finishPreview(keep) {
   transition.clear();
   lastFrame = null;
   root.classList.remove("comparing");
-  p = original;
-  if (p.tracking === "point") engine?.track(anchor);
-  showSet(p.view);
+  p2 = original;
+  if (p2.tracking === "point") engine?.track(anchor);
+  showSet(p2.view);
   frameLandscape();
   sync();
   if (keep) toast(effects[style].name + " selected");
@@ -104941,7 +105133,7 @@ all2("[data-lightstyle]").forEach((b) => b.onclick = () => {
   if (!preview) return;
   preview.style = b.dataset.lightstyle;
   preview.first = true;
-  showComparisonTime((p.look + 1) % 3);
+  showComparisonTime((p2.look + 1) % 3);
 });
 function changeLight(i) {
   pop.hidden = true;
@@ -104950,51 +105142,51 @@ function changeLight(i) {
     showComparisonTime(i);
     return;
   }
-  p.look = i;
-  if (i !== 1 && (p.tracking === "owl" || p.tracking === "fox")) {
-    const key2 = p.tracking;
-    p.tracking = null;
-    p.autofocus = false;
-    p.follow = false;
-    p.explicitFollow = false;
-    p.encounterFrame = false;
+  p2.look = i;
+  if (i !== 1 && (p2.tracking === "owl" || p2.tracking === "fox")) {
+    const key2 = p2.tracking;
+    p2.tracking = null;
+    p2.autofocus = false;
+    p2.follow = false;
+    p2.explicitFollow = false;
+    p2.encounterFrame = false;
     engine?.track(null);
     setMarker(0.5, 0.5, false);
     toast("The " + names[key2] + " only appears at golden hour", "Golden hour", () => trackSubject({ type: key2 }));
-  } else if (i === 1 && [24, 30].includes(p.view) && !p.tracking) trackSubject({ type: scenes[p.view].subject });
+  } else if (i === 1 && [24, 30].includes(p2.view) && !p2.tracking) trackSubject({ type: scenes[p2.view].subject });
   sync();
 }
 $("lighting").onclick = () => {
-  const studio = isStudio(p.view);
+  const studio = isStudio(p2.view);
   const setups = studio ? ["Softbox pair", "Warm side light", "Cool rim light"] : hours;
   const extra = !studio && !preview && engine ? '<button id="compareLight">Preview transitions</button>' : "";
-  if (!menu("lighting", studio ? "Studio lights" : "Light", setups.map((n, i) => '<button data-look="' + i + '" class="' + (i === p.look ? "selected" : "") + '">' + n + (p.look === i ? icon("check") : "") + "</button>").join("") + extra)) return;
+  if (!menu("lighting", studio ? "Studio lights" : "Light", setups.map((n, i) => '<button data-look="' + i + '" class="' + (i === p2.look ? "selected" : "") + '">' + n + (p2.look === i ? icon("check") : "") + "</button>").join("") + extra)) return;
   all2("[data-look]").forEach((b, i) => b.onclick = () => changeLight(i));
   if (extra) $("compareLight").onclick = showComparison;
 };
 $("white").onclick = () => {
-  if (!menu("white", "White balance", '<div class="row">Cool <b id="degrees">' + p.temp + ' K</b> Warm</div><input aria-label="Kelvin" id="kelvin" type="range" min="2500" max="9500" step="250" value="' + p.temp + '"><button id="day">Daylight · 5500 K</button>')) return;
+  if (!menu("white", "White balance", '<div class="row">Cool <b id="degrees">' + p2.temp + ' K</b> Warm</div><input aria-label="Kelvin" id="kelvin" type="range" min="2500" max="9500" step="250" value="' + p2.temp + '"><button id="day">Daylight · 5500 K</button>')) return;
   $("kelvin").oninput = (e) => {
-    p.temp = +e.target.value;
-    $("degrees").textContent = p.temp + " K";
+    p2.temp = +e.target.value;
+    $("degrees").textContent = p2.temp + " K";
     sync();
   };
   $("day").onclick = () => {
-    p.temp = 5500;
+    p2.temp = 5500;
     pop.hidden = true;
     sync();
   };
 };
 $("focusing").onclick = () => {
-  const options = { 28: ["mouse", "stagBeetle", "ants"], 25: ["grebe", "grebe2", "grebeChick1", "grebeChick2"], 26: ["swan", "swan2", "cygnet1", "cygnet2", "cygnet3"], 20: ["carp", "trout", "rudd"], 15: ["damselfly"], 16: ["dragonfly"], 17: ["caterpillar", "larva"], 0: ["eagle", "squirrel", "otter", "crayfish"], 13: ["eagle"], 14: ["crossbill", "redstart"], 2: ["bee"], 6: ["squirrel"], 7: ["otter", "cub1", "cub2"], 8: ["crayfish"], 9: ["butterfly", ...engine?.hawkmoth.root.visible ? ["hawkmoth"] : []], 10: ["spider"], 11: ["flower", "beetle"] }[p.view] || (scenes[p.view].subject ? [scenes[p.view].subject] : []);
-  if (p.view === 31 && engine?.outing) {
+  const options = { 28: ["mouse", "stagBeetle", "ants"], 25: ["grebe", "grebe2", "grebeChick1", "grebeChick2"], 26: ["swan", "swan2", "cygnet1", "cygnet2", "cygnet3"], 20: ["carp", "trout", "rudd"], 15: ["damselfly"], 16: ["dragonfly"], 17: ["caterpillar", "larva"], 0: ["eagle", "squirrel", "otter", "crayfish"], 13: ["eagle"], 14: ["crossbill", "redstart"], 2: ["bee"], 6: ["squirrel"], 7: ["otter", "cub1", "cub2"], 8: ["crayfish"], 9: ["butterfly", ...engine?.hawkmoth.root.visible ? ["hawkmoth"] : []], 10: ["spider"], 11: ["flower", "beetle"] }[p2.view] || (scenes[p2.view].subject ? [scenes[p2.view].subject] : []);
+  if (p2.view === 31 && engine?.outing) {
     if (!engine.outing.active) options.length = 0;
     if (engine.outing.people.wife.root.visible) options.push("wife");
   }
-  if (p.view === 0 && engine?.acoustics.flight && engine.acoustics.flight !== "absent") options.unshift("osprey");
+  if (p2.view === 0 && engine?.acoustics.flight && engine.acoustics.flight !== "absent") options.unshift("osprey");
   const eyeId = (i) => i ? "eyeAF" + i : "eyeAF";
-  const eye = options.map((key2, i) => '<button id="' + eyeId(i) + '" class="' + (p.tracking === key2 ? "selected" : "") + '">' + (key2 === "flower" ? "Focus on flower centre" : key2 === "squirrel" ? "Follow red squirrel" : key2 === "eagle" ? "Follow golden eagle" : key2 === "osprey" ? "Follow osprey" : p.view === 14 || p.view === 20 || scenes[p.view].close ? "Follow " + names[key2] : "Track " + names[key2] + "’s eye") + "</button>").join("");
-  if (!menu("focusing", "Focus", eye + '<button id="once">Centre focus</button><button id="servo">' + (p.autofocus ? "Hold focus" : "Continuous centre AF") + '</button><div style="margin-top:14px" class="row">Manual <b id="metres">' + distance2(p.focus) + '</b></div><input id="manual" type="range" aria-label="Focus distance" min="-2.12" max="8.16" step=".002" value="' + Math.log(p.focus) + '">')) return;
+  const eye = options.map((key2, i) => '<button id="' + eyeId(i) + '" class="' + (p2.tracking === key2 ? "selected" : "") + '">' + (key2 === "flower" ? "Focus on flower centre" : key2 === "squirrel" ? "Follow red squirrel" : key2 === "eagle" ? "Follow golden eagle" : key2 === "osprey" ? "Follow osprey" : p2.view === 14 || p2.view === 20 || scenes[p2.view].close ? "Follow " + names[key2] : "Track " + names[key2] + "’s eye") + "</button>").join("");
+  if (!menu("focusing", "Focus", eye + '<button id="once">Centre focus</button><button id="servo">' + (p2.autofocus ? "Hold focus" : "Continuous centre AF") + '</button><div style="margin-top:14px" class="row">Manual <b id="metres">' + distance2(p2.focus) + '</b></div><input id="manual" type="range" aria-label="Focus distance" min="-2.12" max="8.16" step=".002" value="' + Math.log(p2.focus) + '">')) return;
   options.forEach((type, i) => $(eyeId(i)).onclick = () => {
     trackSubject({ type });
     pop.hidden = true;
@@ -105004,45 +105196,45 @@ $("focusing").onclick = () => {
     pop.hidden = true;
   };
   $("servo").onclick = () => {
-    p.autofocus = !p.autofocus;
-    p.tracking = null;
-    p.follow = false;
+    p2.autofocus = !p2.autofocus;
+    p2.tracking = null;
+    p2.follow = false;
     engine?.track(null);
-    p.manual = false;
+    p2.manual = false;
     pop.hidden = true;
     setMarker(0.5, 0.5, false);
-    if (p.autofocus && engine) p.focus = engine.pick(0, 0);
+    if (p2.autofocus && engine) p2.focus = engine.pick(0, 0);
     sync();
   };
   $("manual").oninput = (e) => {
-    p.autofocus = false;
-    p.manual = true;
-    p.tracking = null;
-    p.follow = false;
+    p2.autofocus = false;
+    p2.manual = true;
+    p2.tracking = null;
+    p2.follow = false;
     engine?.track(null);
     setMarker(0.5, 0.5, false);
-    p.focus = Math.exp(+e.target.value);
+    p2.focus = Math.exp(+e.target.value);
     sync();
-    $("metres").textContent = distance2(p.focus);
+    $("metres").textContent = distance2(p2.focus);
     $("servo").textContent = "Continuous centre AF";
     options.forEach((_, i) => $(eyeId(i)).classList.remove("selected"));
   };
 };
 $("ev").onclick = () => {
-  const [near, far] = depth2(p);
-  const measure = (d) => p.macroScale ? (1e3 * d).toFixed(2) + " mm" : distance2(d);
-  const optics = p.macroScale ? p.macroScale + "× magnification" + (superMacro(p) ? " (super macro)" : "") : p.lens + " mm";
-  panel("Exposure and focus", "<h3>" + ["Manual", "Aperture priority", "Shutter priority"][p.mode] + "</h3><p>" + (p.mode ? "Choose a target offset in stops. The automatic dial moves to the closest available setting." : "The meter shows your exposure relative to the daylight starting point. In Av or Tv, use this button to set exposure compensation.") + "</p>" + (p.mode ? '<label class="option">Compensation<select id="bias">' + [-3, -2, -1, 0, 1, 2, 3].map((v2) => "<option " + (p.comp === v2 ? "selected" : "") + ' value="' + v2 + '">' + (v2 > 0 ? "+" : "") + v2 + " EV</option>").join("") + "</select></label>" : "") + "<h3>Frame at the focus distance</h3><p>At " + distance2(p.focus) + " and " + optics + ", the frame covers " + measure(frameWidth(p, aspect2())) + " across by " + measure(frameWidth(p, aspect2()) / aspect2()) + " high.</p><h3>Estimated depth of field</h3><p>" + measure(near) + " to " + measure(far) + " at f/" + exposure(p) + ". This estimate uses a thin lens and a circle of confusion of " + (p.crop ? "0.019" : "0.030") + " mm.</p>");
+  const [near, far] = depth2(p2);
+  const measure = (d) => p2.macroScale ? (1e3 * d).toFixed(2) + " mm" : distance2(d);
+  const optics = p2.macroScale ? p2.macroScale + "× magnification" + (superMacro(p2) ? " (super macro)" : "") : p2.lens + " mm";
+  panel("Exposure and focus", "<h3>" + ["Manual", "Aperture priority", "Shutter priority"][p2.mode] + "</h3><p>" + (p2.mode ? "Choose a target offset in stops. The automatic dial moves to the closest available setting." : "The meter shows your exposure relative to the daylight starting point. In Av or Tv, use this button to set exposure compensation.") + "</p>" + (p2.mode ? '<label class="option">Compensation<select id="bias">' + [-3, -2, -1, 0, 1, 2, 3].map((v2) => "<option " + (p2.comp === v2 ? "selected" : "") + ' value="' + v2 + '">' + (v2 > 0 ? "+" : "") + v2 + " EV</option>").join("") + "</select></label>" : "") + "<h3>Frame at the focus distance</h3><p>At " + distance2(p2.focus) + " and " + optics + ", the frame covers " + measure(frameWidth(p2, aspect2())) + " across by " + measure(frameWidth(p2, aspect2()) / aspect2()) + " high.</p><h3>Estimated depth of field</h3><p>" + measure(near) + " to " + measure(far) + " at f/" + exposure(p2) + ". This estimate uses a thin lens and a circle of confusion of " + (p2.crop ? "0.019" : "0.030") + " mm.</p>");
   if ($("bias")) $("bias").onchange = (e) => {
-    p.comp = +e.target.value;
+    p2.comp = +e.target.value;
     sync();
     modal.close();
   };
 };
 $("sensor").onclick = () => {
-  p.crop = !p.crop;
+  p2.crop = !p2.crop;
   sync();
-  toast(p.crop ? "APS-C · 1.6× crop" : "Full frame · 36 mm");
+  toast(p2.crop ? "APS-C · 1.6× crop" : "Full frame · 36 mm");
 };
 function recordFrame() {
   const c2 = document.createElement("canvas"), g = c2.getContext("2d", { willReadFrequently: true });
@@ -105052,9 +105244,9 @@ function recordFrame() {
       c2.height = frame3.height;
       g.drawImage(frame3, 0, 0);
     };
-    if (engine.expose) engine.expose(p, clock, copy);
+    if (engine.expose) engine.expose(p2, clock, copy);
     else {
-      engine.render(p, clock);
+      engine.render(p2, clock);
       copy(canvas);
     }
   } else {
@@ -105087,9 +105279,9 @@ async function shoot() {
   snapping = true;
   pop.hidden = true;
   try {
-    sound.fx("shutter", 1 / shutters[p.s]);
+    sound.fx("shutter", 1 / shutters[p2.s]);
     const { c: c2, graph, low, high } = recordFrame();
-    const shot2 = { state: { ...p }, title: p.explicitFollow && groups[p.view]?.find(([key2]) => key2 === p.tracking)?.[1] || scenes[p.view].title, graph, low, high, w: c2.width, h: c2.height, num: ++serial };
+    const shot2 = { state: { ...p2 }, title: p2.explicitFollow && groups[p2.view]?.find(([key2]) => key2 === p2.tracking)?.[1] || scenes[p2.view].title, graph, low, high, w: c2.width, h: c2.height, num: ++serial };
     const flash = $("flash");
     flash.classList.remove("pop");
     void flash.offsetHeight;
@@ -105130,10 +105322,10 @@ function review(q) {
   $("back").onclick = album;
 }
 var lessons = [
-  { view: 1, setup: { mode: 1, a: 8 }, title: "Separate the foxgloves", info: "Start at f/16 and open up to f/2.8. Watch the background soften as Av speeds up the shutter.", goal: "Open the aperture to f/2.8", pass: () => p.a === 3 && p.mode === 1, done: "A wider aperture gives you less depth of field." },
-  { view: 3, setup: { mode: 2, s: 0, i: 1 }, title: "Freeze the windmill", info: "Try 1/8 s and 1/500 s in Tv. Watch the tips of the sails and the aperture dial.", goal: "Set the shutter to 1/500 s", pass: () => p.s === 6 && p.mode === 2, done: "A short exposure stops the motion of the sails." },
-  { view: 0, setup: { mode: 0, a: 4, s: 4, i: 0 }, title: "Read the meter", info: "The scene starts one stop dark. Keep f/4 and 1/125 s, then raise ISO until the meter sits at zero.", goal: "Raise ISO until the meter reads 0 EV", pass: () => !p.mode && p.a === 4 && p.s === 4 && p.i === 1, done: "Doubling ISO brightened the image by one stop." },
-  { view: 5, setup: { mode: 1, a: 3, focus: 0.8 }, title: "Find the front element", info: "The focus is behind the camera. Tap the glass in the middle of the lens to bring it into focus.", goal: "Tap the glass of the vintage lens", pass: () => !p.manual && p.focus > 0.33 && p.focus < 0.406, done: "The lens is sharp. Compare the dials behind it." }
+  { view: 1, setup: { mode: 1, a: 8 }, title: "Separate the foxgloves", info: "Start at f/16 and open up to f/2.8. Watch the background soften as Av speeds up the shutter.", goal: "Open the aperture to f/2.8", pass: () => p2.a === 3 && p2.mode === 1, done: "A wider aperture gives you less depth of field." },
+  { view: 3, setup: { mode: 2, s: 0, i: 1 }, title: "Freeze the windmill", info: "Try 1/8 s and 1/500 s in Tv. Watch the tips of the sails and the aperture dial.", goal: "Set the shutter to 1/500 s", pass: () => p2.s === 6 && p2.mode === 2, done: "A short exposure stops the motion of the sails." },
+  { view: 0, setup: { mode: 0, a: 4, s: 4, i: 0 }, title: "Read the meter", info: "The scene starts one stop dark. Keep f/4 and 1/125 s, then raise ISO until the meter sits at zero.", goal: "Raise ISO until the meter reads 0 EV", pass: () => !p2.mode && p2.a === 4 && p2.s === 4 && p2.i === 1, done: "Doubling ISO brightened the image by one stop." },
+  { view: 5, setup: { mode: 1, a: 3, focus: 0.8 }, title: "Find the front element", info: "The focus is behind the camera. Tap the glass in the middle of the lens to bring it into focus.", goal: "Tap the glass of the vintage lens", pass: () => !p2.manual && p2.focus > 0.33 && p2.focus < 0.406, done: "The lens is sharp. Compare the dials behind it." }
 ];
 var lesson = null;
 root.insertAdjacentHTML("beforeend", '<div id="task" hidden><span role="status"></span><button id="endtask" aria-label="End exercise">' + icon("close") + "</button></div>");
@@ -105153,17 +105345,17 @@ function startGuide(i) {
   const task = lessons[i];
   pickView(task.view);
   lesson = task;
-  Object.assign(p, task.setup);
+  Object.assign(p2, task.setup);
   sync();
   root.scrollIntoView({ block: "nearest" });
 }
 function tipCard(tip) {
   return '<section class="tipCard"><h3>' + tip.title + "</h3><p>" + tip.advice + '</p><div class="shotRows">' + tip.shots.map((shot2, i) => '<button data-recipe="' + i + '"><strong>' + shot2.label + "</strong><small>" + describe(shot2) + "</small>" + icon("check") + "</button>").join("") + "</div></section>";
 }
-function showTip(tip = tipFor(p)) {
+function showTip(tip = tipFor(p2)) {
   panel("Photo tips", tipCard(tip) + '<p class="tipNote">Choose a starting exposure to switch to Manual. Your zoom, framing and focus stay in place.</p><button class="browseTips" id="moreTips">All subjects</button>');
   all2("[data-recipe]").forEach((b, i) => b.onclick = () => {
-    applyShot(p, tip.shots[i]);
+    applyShot(p2, tip.shots[i]);
     modal.close();
     sync();
     sound.fx("dial");
@@ -105208,7 +105400,7 @@ $("settings").onclick = () => {
       $("vol-" + k).textContent = v2 + "%";
       hintZoom();
     };
-    if (k === "camera") $("mix-camera").onchange = () => sound.fx("shutter", 1 / shutters[p.s]);
+    if (k === "camera") $("mix-camera").onchange = () => sound.fx("shutter", 1 / shutters[p2.s]);
   }
   const hintZoom = () => {
     $("tryZoom").innerHTML = icon("volume") + (sound.prefs.muted || !sound.prefs.camera ? "Enable sound and test zoom" : "Test power zoom");
@@ -105248,7 +105440,7 @@ document.addEventListener("keydown", (e) => {
   }
   if ("123456".includes(k)) {
     const i = +k - 1, key2 = ["a", "s", "i"][Math.floor(i / 2)], node = $(key2);
-    if (!node.disabled) turnDial(key2, p[key2] + (i % 2 ? 1 : -1));
+    if (!node.disabled) turnDial(key2, p2[key2] + (i % 2 ? 1 : -1));
     return;
   }
   const actions = { b: "browse", t: "tips", n: "sound", r: "reset", x: "expand", g: "grid", h: "learn", j: "gallery" };
@@ -105256,8 +105448,8 @@ document.addEventListener("keydown", (e) => {
     if (!e.repeat) $(actions[k]).click();
     return;
   }
-  if (k === "m") changeMode((p.mode + 1) % 3);
-  if (k === "v") pickView(viewOrder[(viewOrder.indexOf(p.view) + 1) % viewOrder.length], true);
+  if (k === "m") changeMode((p2.mode + 1) % 3);
+  if (k === "v") pickView(viewOrder[(viewOrder.indexOf(p2.view) + 1) % viewOrder.length], true);
   if (k === "f") focusAt(0.5, 0.5);
   if (engine && ["w", "s", "a", "d", "q", "e", "z", "arrowleft", "arrowright", "arrowup", "arrowdown"].includes(k)) {
     if (k.startsWith("arrow") && e.target.matches("input")) return;
@@ -105265,7 +105457,7 @@ document.addEventListener("keydown", (e) => {
     if (e.shiftKey) held.add("shift");
     else held.delete("shift");
     if (!held.has(k)) {
-      moveCamera(p, /* @__PURE__ */ new Set([...held, k]), 0.025, aspect2());
+      moveCamera(p2, /* @__PURE__ */ new Set([...held, k]), 0.025, aspect2());
       dirty = true;
       updatePosition();
     }
@@ -105277,30 +105469,30 @@ document.addEventListener("visibilitychange", release);
 window.addEventListener("blur", release);
 function updatePosition() {
   if (pop.hidden || pop.dataset.anchor !== "move" || !$("height")) return;
-  $("height").value = cameraHeight(p);
-  $("elev").textContent = distance2(cameraHeight(p));
+  $("height").value = cameraHeight(p2);
+  $("elev").textContent = distance2(cameraHeight(p2));
 }
 $("move").onclick = () => {
   if (!engine) return;
-  const [lo, hi] = heightRange(p);
-  if (!menu("move", "Camera position", '<div id="stepper">' + [["a", "Left"], ["w", "Forward"], ["d", "Right"], ["q", "Lower"], ["s", "Back"], ["e", "Raise"]].map(([k, n]) => '<button data-step="' + k + '"><b>' + k.toUpperCase() + "</b>" + n + "</button>").join("") + '</div><div class="row heightline"><label for="height">Height</label><span id="elev"></span></div><input id="height" type="range" min="' + lo + '" max="' + hi + '" step=".001">' + (p.view === 0 ? '<button id="meadow">Low meadow · 24 mm</button>' : "") + '<button id="origin">Reset position</button>')) return;
+  const [lo, hi] = heightRange(p2);
+  if (!menu("move", "Camera position", '<div id="stepper">' + [["a", "Left"], ["w", "Forward"], ["d", "Right"], ["q", "Lower"], ["s", "Back"], ["e", "Raise"]].map(([k, n]) => '<button data-step="' + k + '"><b>' + k.toUpperCase() + "</b>" + n + "</button>").join("") + '</div><div class="row heightline"><label for="height">Height</label><span id="elev"></span></div><input id="height" type="range" min="' + lo + '" max="' + hi + '" step=".001">' + (p2.view === 0 ? '<button id="meadow">Low meadow · 24 mm</button>' : "") + '<button id="origin">Reset position</button>')) return;
   updatePosition();
-  if (p.view === 0) $("meadow").onclick = () => {
+  if (p2.view === 0) $("meadow").onclick = () => {
     release();
     pop.hidden = true;
-    Object.assign(p, { follow: false, dx: 0, dy: 1.25 - scenes[0].eye[1], dz: 0, pitch: -0.115, yaw: 0, crop: false, focus: 3.4, manual: false, tracking: null, autofocus: false });
+    Object.assign(p2, { follow: false, dx: 0, dy: 1.25 - scenes[0].eye[1], dz: 0, pitch: -0.115, yaw: 0, crop: false, focus: 3.4, manual: false, tracking: null, autofocus: false });
     engine.track(null);
     setLens(24);
   };
   $("height").oninput = (e) => {
-    p.dy = +e.target.value - scenes[p.view].eye[1];
+    p2.dy = +e.target.value - scenes[p2.view].eye[1];
     updatePosition();
     dirty = true;
-    if (!p.autofocus) setMarker(0.5, 0.5, false);
+    if (!p2.autofocus) setMarker(0.5, 0.5, false);
   };
   $("origin").onclick = () => {
     release();
-    p.dx = p.dy = p.dz = p.yaw = p.pitch = 0;
+    p2.dx = p2.dy = p2.dz = p2.yaw = p2.pitch = 0;
     setMarker(0.5, 0.5, false);
     dirty = true;
     updatePosition();
@@ -105310,14 +105502,14 @@ $("move").onclick = () => {
     b.onpointerdown = (e) => {
       b.setPointerCapture(e.pointerId);
       held.add(k);
-      moveCamera(p, held, 0.04, aspect2());
+      moveCamera(p2, held, 0.04, aspect2());
       dirty = true;
       updatePosition();
     };
     b.onpointerup = b.onpointercancel = b.onlostpointercapture = () => held.delete(k);
     b.onclick = (e) => {
       if (!e.detail) {
-        moveCamera(p, /* @__PURE__ */ new Set([k]), 0.085, aspect2());
+        moveCamera(p2, /* @__PURE__ */ new Set([k]), 0.085, aspect2());
         dirty = true;
         updatePosition();
       }
@@ -105329,9 +105521,9 @@ var initialView = requestedSubject ? scenes.findIndex((v2) => v2.subject === req
 if (requestedSubject === "light" || requestedSubject === "castle") {
   pickView(19);
   if (requestedSubject === "castle") {
-    p.look = 1;
-    p.showCastle = true;
-    p.pitch = -45e-4;
+    p2.look = 1;
+    p2.showCastle = true;
+    p2.pitch = -45e-4;
     frameLandscape();
     sync();
   }
@@ -105342,7 +105534,7 @@ else if (requestedSubject === "feeding") {
 } else if (requestedSubject === "studio") pickView(12);
 else if (requestedSubject === "stagBeetle") {
   pickView(28);
-  Object.assign(p, { tracking: "stagBeetle", explicitFollow: true, lens: clamp13(Math.round(529 * gateWidth(p, aspect2()) / 36), 140, 529) });
+  Object.assign(p2, { tracking: "stagBeetle", explicitFollow: true, lens: clamp13(Math.round(529 * gateWidth(p2, aspect2()) / 36), 140, 529) });
   sync();
 } else if (initialView > 0) pickView(initialView);
 else {
