@@ -1,0 +1,89 @@
+<!doctype html><!-- Shutterfell v5.1 by Spooner Photography. Paste into Wix: Embed Code > Embed HTML -->
+<html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<style>#sfBlocked{display:none}.sfBlocked body{margin:0;background:#101214}.sfBlocked body>*{display:none!important}.sfBlocked #sfBlocked{display:grid!important;place-content:center;min-height:100vh;box-sizing:border-box;padding:32px;text-align:center;color:#e9ecee;font:17px/1.55 system-ui,sans-serif}#sfBlocked b{font-size:24px;color:#ffc04d}#sfBlocked p{max-width:30em;margin:10px auto 0}</style>
+<script>function sfBlocked(){document.documentElement.classList.add("sfBlocked")}</script>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@main/shutterfell/v5.1/shutterfell.css" onerror="sfBlocked()"></head><body>
+<div id="sfBlocked"><b>Shutterfell can’t load here</b><p>This page is blocking the simulator’s files, or you’re offline. Claude’s file preview does this. Paste this code into a Wix Embed HTML box and view it on your site.</p></div>
+<header>
+  <div class="brand"><svg viewBox="0 0 40 40" fill="none" aria-hidden="true"><defs><path id="blade" d="M19.2 2.2A18 18 0 0 0 5.6 9.4L13 22.1Z" fill="currentColor"/></defs><use href="#blade"/><use href="#blade" transform="rotate(60 20 20)"/><use href="#blade" transform="rotate(120 20 20)"/><use href="#blade" transform="rotate(180 20 20)"/><use href="#blade" transform="rotate(240 20 20)"/><use href="#blade" transform="rotate(300 20 20)"/></svg>Shutterfell</div>
+  <div class="maker">Spooner Photography</div>
+  <nav>
+    <button id="learn" aria-label="Field guide" data-icon="book"><span>Field guide</span></button>
+    <button id="gallery" aria-label="Photo gallery" data-icon="image"><span>Gallery</span><b id="count">0</b></button>
+    <button id="quickQuality" aria-label="Quality" title="Render quality" aria-haspopup="dialog"><span>Quality</span><b id="liveQuality">Auto</b></button>
+    <button id="sound" aria-label="Mute sound" title="Mute sound (N)"></button>
+    <button id="settings" aria-label="Preferences" title="Preferences" data-icon="settings"></button>
+  </nav>
+</header>
+<main>
+  <section class="stage" aria-label="Viewfinder and locations">
+    <div id="finder" tabindex="0" aria-label="Live view. Drag to aim, tap to focus, double-click or double-tap to track and scroll to zoom.">
+      <img id="standin"  alt="">
+      <canvas id="camera" aria-label="Live view from the camera"></canvas>
+      <canvas id="lightFrame" width="1" height="1" hidden aria-hidden="true"></canvas>
+      <div id="lightVeil" hidden aria-hidden="true"></div>
+      <div id="gridlines" hidden></div>
+      <div class="tint"></div>
+      <div class="viewtop"><span id="viewtitle"><i data-icon="pin"></i><span id="name">Mill Island</span></span>
+        <div class="tools"><button id="fullTips" data-icon="tip" aria-label="Photo tips in expanded view" title="Photo tips (T)"></button>
+          <button id="move" data-icon="move" title="Camera position (WASD, Q/E)" aria-label="Camera position"></button>
+          <button id="lighting" data-icon="sun" title="Light and atmosphere" aria-label="Light and atmosphere"></button>
+          <button id="grid" data-icon="grid" title="Rule of thirds (G)" aria-label="Rule of thirds" aria-pressed="false"></button>
+          <button id="expand" data-icon="expand" title="Expand view (X)" aria-label="Expand view"></button>
+        </div>
+      </div>
+      <div id="raptorWin" hidden role="status"><i data-icon="award"></i><div><strong>Well done!</strong><span id="raptorMessage"></span></div></div>
+      <span id="tripStatus" hidden></span><button id="incoming" hidden>Follow osprey</button>
+      <div id="focusmark" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="readout">
+        <button id="focusing" title="Focus controls"><b id="af">AF-S</b><span id="focus">32.8 m</span></button>
+        <div class="meter" title="Exposure relative to daylight"><div class="tickmarks"><span id="needle"></span></div><div class="numbers"><span>−3</span><span>2</span><span>1</span><strong>0</strong><span>1</span><span>2</span><span>+3</span></div></div>
+        <button id="white" title="White balance" data-icon="thermo"><span id="wb">5500 K</span></button>
+      </div>
+      <div id="startup" role="status"><span></span>Starting camera</div>
+      <div id="flash"></div>
+      <div id="popover" hidden></div>
+      <button id="quick" data-icon="camera" aria-label="Take photo" title="Take photo"></button>
+      <span id="still" hidden>Photo study</span>
+    </div>
+    <section class="locations"><div class="row"><div id="cats" role="group" aria-label="Type of scene"></div><button id="browse" data-icon="tiles" title="All scenes (B)">All scenes</button><button id="tips" data-icon="tip" title="Photo tips (T)" aria-label="Photo tips">Photo tips</button><div id="subjects" role="group" aria-label="Choose a subject" hidden></div><span class="hint" id="hint"><i data-icon="pan"></i> WASD move <em></em> Q / E height <em></em> Click to focus <em></em> Double-click to track</span></div>
+      <section id="lightPreview" aria-label="Preview light transitions" hidden>
+        <div class="lightHeading"><div><strong id="hourLabel" aria-live="polite"></strong><span id="lightDetail"></span></div><button id="endPreview" aria-label="Close preview" data-icon="close"></button></div>
+        <div class="lightChoices" role="group" aria-label="Choose a transition">
+          <button data-lightstyle="dissolve">Dissolve</button>
+          <button data-lightstyle="mist">Loch mist</button>
+          <button data-lightstyle="fade">Fade to dark</button>
+          <button id="useLight">Use dissolve</button>
+        </div>
+      </section>
+      <div class="strip" id="strip" aria-label="Viewpoints"></div>
+    </section>
+  </section>
+  <aside aria-label="Camera controls">
+    <div class="paneltop"><h2>Camera settings</h2><button id="reset" aria-label="Reset camera" title="Reset camera (R)" data-icon="reset">Reset</button></div>
+    <div class="modes" aria-label="Shooting mode">
+      <button data-mode="0" aria-pressed="true" title="Manual">M<span>Manual</span></button>
+      <button data-mode="1" aria-pressed="false" title="Aperture priority">Av<span>Aperture</span></button>
+      <button data-mode="2" aria-pressed="false" title="Shutter priority">Tv<span>Shutter</span></button>
+    </div>
+    <div id="dialTabs" role="group" aria-label="Choose a setting"></div>
+    <div id="dials"></div>
+    <div class="extra"><button id="sensor" data-icon="sensor"><span>Full frame</span></button><button id="ev" title="Exposure meter" data-icon="ev"><span>0.0 EV</span></button></div>
+    <div class="capture">
+      <button class="shutter" id="shoot" disabled data-icon="camera">Take photo<kbd>Space</kbd></button>
+      <button id="openGallery" title="Gallery (J)" aria-label="Gallery"><i data-icon="image"></i><img id="lastShot" alt="" hidden>Gallery<b id="shotCount">0</b><kbd>J</kbd></button>
+    </div>
+  </aside>
+  <div id="dock" role="group" aria-label="Camera">
+    <button id="dockScenes" data-icon="tiles">Scenes</button>
+    <button id="dockLight" data-icon="sun">Light</button>
+    <button id="dockShoot" aria-label="Take photo"></button>
+    <button id="dockTips" data-icon="tip">Tips</button>
+    <button id="dockGallery" data-icon="image"><img id="dockShot" alt="" hidden>Gallery</button>
+  </div>
+</main>
+<div id="toast" hidden role="status"></div>
+<dialog id="modal" aria-labelledby="heading"><div class="modhead"><h2 id="heading"></h2><button id="close" aria-label="Close" data-icon="close"></button></div><div id="body"></div></dialog>
+<script type="module" crossorigin src="https://cdn.jsdelivr.net/gh/Dspoonage/spooner-tools@main/shutterfell/v5.1/shutterfell.js" onerror="sfBlocked()"></script>
+</body></html>
