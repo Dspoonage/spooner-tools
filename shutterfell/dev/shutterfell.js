@@ -102254,7 +102254,7 @@ var init_osprey = __esm({
 });
 
 // bundle/lab/pace.js
-function aimPace(camera, height2, { active = null, all: all3 = false } = {}) {
+function aimPace(camera, height2, { active = null, all: all3 = false, light: light2 = false } = {}) {
   inverse3.copy(camera.matrixWorldInverse);
   const e = camera.projectionMatrix.elements;
   lens.x = 1 / e[0];
@@ -102262,6 +102262,7 @@ function aimPace(camera, height2, { active = null, all: all3 = false } = {}) {
   lens.scale = height2 * e[5];
   lens.ready = true;
   state.all = all3;
+  state.light = light2;
   state.active = active;
 }
 function seen(root2, radius4, mirror) {
@@ -102290,7 +102291,7 @@ function paced(owner, { method = "update", roots = () => [owner.root], radius: r
         px2 = Math.max(px2, seen(list[i], spans[i], false));
         if (px2 < 0) echo = Math.max(echo, seen(list[i], spans[i], true));
       }
-      const gap = px2 < 0 ? echo < 0 ? hold : 1 / 15 : px2 < 9 ? 1 / 12 : px2 < 34 ? 1 / 30 : 0;
+      const gap = px2 < 0 ? echo < 0 ? hold : 1 / 12 : px2 < 14 ? 1 / 12 : px2 < (state.light ? 110 : 70) ? 1 / 30 : state.light ? 1 / 31 : 0;
       if (gap && Math.floor(t / gap + offset2) === Math.floor(last2 / gap + offset2)) return out;
     }
     last2 = t;
@@ -102302,6 +102303,14 @@ function skipSmaller(camera, height2, pixels2) {
   least = pixels2 ? pixels2 / (height2 * camera.projectionMatrix.elements[5]) : 0;
   if (least) small.setFromMatrixPosition(camera.matrixWorld);
 }
+function streamline(root2, still = []) {
+  root2.traverse((o) => {
+    for (const m of Array.isArray(o.material) ? o.material : o.material ? [o.material] : []) if (m.transparent) m.forceSinglePass = true;
+  });
+  root2.updateMatrixWorld(true);
+  for (const o of still) if (o) o.updateMatrixWorld = () => {
+  };
+}
 var inverse3, p, box, ball, lens, state, turn3, slow, inside, small, least;
 var init_pace = __esm({
   "bundle/lab/pace.js"() {
@@ -102311,7 +102320,7 @@ var init_pace = __esm({
     box = new Box3();
     ball = new Sphere();
     lens = { x: 0.5, y: 0.4, scale: 1, ready: false };
-    state = { all: true, active: null, near: 0.1 };
+    state = { all: true, active: null, light: false };
     turn3 = 0;
     slow = BufferGeometry.prototype.computeVertexNormals;
     BufferGeometry.prototype.computeVertexNormals = function() {
@@ -103113,6 +103122,8 @@ async function init(canvas2, webgl, onLoss) {
     scene.environmentIntensity = [0.62, 0.62, 1.15][p3.look];
     sun.intensity = [2.95, 3.35, 0.24][p3.look] * (1 - 0.053 * strength);
   }
+  streamline(scene, ["Loch and corries", "Mill Island • shores", "Hazels by the mill", "Wet granite shelf", "West shore castle", "Songbird branches", "Young spruce sprays", "Alder perches", "Woodland fungi", "mill"].map((n) => scene.getObjectByName(n)));
+  scene.matrixWorldAutoUpdate = false;
   const fx = lensPass(), ray = new Raycaster(), look = new Euler(0, 0, 0, "YXZ");
   const caterpillarPatch = V26(...scenes[17].target);
   const nearObjects = [woodpecker.root, alders, owl.root, mammals.root, waterbirds.root, ...Object.values(shoal2.fish).map((a) => a.root), boat.root, castle, reeds.plants, milkParsley.plants, ...Object.values(insects).map((a) => a.root), song.perches, ...Object.values(song.birds).map((b) => b.root), eagle2.root, crayfish.root, crayfish.rocks, butterfly.root, butterfly.flowers, hawkmoth.root, sail, mill, plant, bank2, water.mesh, squirrel.root, squirrel.trees, otters.bank, ...otters.animals.map((a) => a.root)].filter(Boolean);
@@ -103163,7 +103174,7 @@ async function init(canvas2, webgl, onLoss) {
   function render(p3, seconds) {
     limitView(p3, camera.aspect);
     const preset = scenes[p3.view], eyePos = preset.eye;
-    aimPace(camera, h, { active: p3.tracking || preset.subject, all: exact || p3.view !== shownView || p3.look !== shownLook });
+    aimPace(camera, h, { active: p3.tracking || preset.subject, light: profile4.mobile, all: exact || p3.view !== shownView || p3.look !== shownLook });
     shownView = p3.view;
     shownLook = p3.look;
     inside2 = isStudio(p3.view);
@@ -103173,6 +103184,7 @@ async function init(canvas2, webgl, onLoss) {
         bench = equipStudio(studio, profile4.textureSize);
         for (const id of ["spider", "flower", "beetle"]) wildlife.set(bench[id].root, id);
         studio.updateMatrixWorld(true);
+        streamline(studio);
       }
       const subject2 = preset.macro || p3.specimen || "spider";
       bench.update(seconds, subject2, p3.look);
@@ -103397,6 +103409,7 @@ async function init(canvas2, webgl, onLoss) {
     water.polariser.value = p3.view === 20 || shoal2.fish[p3.tracking] ? 0.68 : 0;
     if (!inside2) {
       skipSmaller(camera, h, exact ? 1 : 3);
+      scene.updateMatrixWorld();
       water.update(m, camera, seconds, k !== last2 || exact, software ? 0 : quality2, !sun.shadow.needsUpdate);
     }
     last2 = k;
